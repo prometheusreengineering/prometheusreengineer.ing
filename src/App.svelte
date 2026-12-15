@@ -3,7 +3,7 @@
   import { downloads, faq, links, montage, patches, sections, statement, steps, suites, tools, unitTests } from './content.ts'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
-  import { countUp, playInView, reducedMotion } from './lib/motion.ts'
+  import { countUp, entering, playInView, reducedMotion, scrub, track, wordByWord } from './lib/motion.ts'
   import { cached, load, type Stats } from './lib/stats.ts'
 
   let pages: HTMLElement
@@ -43,24 +43,17 @@
 
   onMount(() => {
     if (!cached()) void load(shipped).then((read) => (stats = read))
-    // Each section, and each element that reveals itself, animates in whenever it scrolls into view and resets once it
-    // has left, so it plays again from either direction. Without motion, or without an IntersectionObserver,
-    // everything shows from the start.
-    const targets = pages.querySelectorAll('.section, .reveal')
-    if (reducedMotion()) {
-      targets.forEach((target) => target.classList.add('in-view'))
-      return
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) entry.target.classList.toggle('in-view', entry.isIntersecting)
-      },
-      { rootMargin: '0px 0px -12% 0px' },
+    // Everything moves with the scroll: each revealed element rises in as it enters the screen (one after another
+    // when side by side, by --i), and the home screen recedes as you scroll away from it
+    // (--h, on the root so the top bar darkens with it).
+    const stops = [...pages.querySelectorAll<HTMLElement>('.reveal')].map((element) =>
+      track(element, entering(0.95, 0.65, Number(element.style.getPropertyValue('--i') || 0) * 48)),
     )
-    targets.forEach((target) => observer.observe(target))
+    stops.push(track(hero, (top, _height, screen) => -top / (screen * 0.8), (p) => document.documentElement.style.setProperty('--h', p.toFixed(3))))
+    if (reducedMotion()) return
     const heroObserver = new IntersectionObserver(([entry]) => (heroVisible = entry.isIntersecting))
     heroObserver.observe(hero)
-    return () => (observer.disconnect(), heroObserver.disconnect())
+    return () => (stops.forEach((stop) => stop()), heroObserver.disconnect())
   })
 </script>
 
@@ -131,9 +124,9 @@
 
   <section class="section statement" id="patches">
     <div class="inner">
-      <h2 class="words">
+      <h2 class="words" use:wordByWord={{ sticky: true }}>
         {#each statement.words as word, i (i)}
-          <span class:accent-word={i >= statement.accentFrom} style="--i: {i}">{word}</span>{' '}
+          <span class:accent-word={i >= statement.accentFrom}>{word}</span>{' '}
         {/each}
       </h2>
     </div>
@@ -178,7 +171,7 @@
   <section class="section tested" id="tested">
     <div class="inner">
       <p class="mono status" class:failing><span class="led"></span>{failing ? `${failing} failing this morning` : 'All passing this morning'}</p>
-      <h2 class="headline reveal" style="--i: 0"><span class="num" use:countUp={{ to: games }}>{games}</span> games,<br /><span class="accent">started every day.</span></h2>
+      <h2 class="headline" use:wordByWord><span class="num" use:countUp={{ to: games }}>{games}</span> games,<br /><span class="accent">started every day.</span></h2>
       <p class="lead reveal" style="--i: 1">
         Every Minecraft version each client ships, on Forge, NeoForge and Fabric, on Windows and Linux. Each one starts with
         the patch and checks it really unlocked everything. If one fails, we know that morning.
@@ -187,7 +180,7 @@
         {#each stats.suites as suite (suite.name)}
           <div class="suite">
             <span class="suite-name">{suite.name}</span>
-            <div class="cells" aria-hidden="true">
+            <div class="cells" aria-hidden="true" use:scrub={entering(0.95, 0.5)} style="--n: {suite.games}">
               {#each { length: suite.games }, k (k)}
                 <span class="cell" class:fail={k >= suite.passed} style="--k: {k}"></span>
               {/each}
@@ -202,7 +195,7 @@
 
   <section class="section install" id="install">
     <div class="inner">
-      <h2 class="headline reveal" style="--i: 0">Install once. <span class="accent">That's it.</span></h2>
+      <h2 class="headline" use:wordByWord>Install once. <span class="accent">That's it.</span></h2>
       <ol class="steps">
         {#each steps as step, i (step.title)}
           <li class="reveal" style="--i: {i + 1}">
@@ -222,7 +215,7 @@
   <section class="section questions" id="questions">
     <div class="inner faq-layout">
       <div class="faq-intro">
-        <h2 class="headline reveal" style="--i: 0">Straight <span class="accent">answers.</span></h2>
+        <h2 class="headline" use:wordByWord>Straight <span class="accent">answers.</span></h2>
         <p class="lead reveal" style="--i: 1">Anything else? Ask on <a href={links.discord} target="_blank" rel="noopener">Discord</a>.</p>
       </div>
       <div class="faq reveal" style="--i: 2">
@@ -238,8 +231,8 @@
 
   <section class="section support" id="support">
     <div class="inner">
-      <p class="count" use:countUp={{ to: stats.downloads, ms: 2000 }}>{stats.downloads.toLocaleString('en-US')}</p>
-      <p class="count-line">downloads. <span class="accent">Nobody paid a thing.</span></p>
+      <p class="count" use:countUp={{ to: stats.downloads }}>{stats.downloads.toLocaleString('en-US')}</p>
+      <p class="count-line" use:wordByWord>downloads. <span class="accent">Nobody paid a thing.</span></p>
       <div class="support-row">
         <p class="lead reveal" style="--i: 0">
           Prometheus took fire from the gods and gave it to people. We think knowledge should be just as free. If you can,
@@ -259,7 +252,7 @@
       <video use:playInView src={montage[1].clip.src} poster={montage[1].clip.poster} muted loop playsinline preload="none" aria-hidden="true"></video>
       <div class="finale-shade" aria-hidden="true"></div>
       <div class="finale-text">
-        <p class="take-back reveal" style="--i: 0">Take it <span class="accent">back.</span></p>
+        <p class="take-back" use:wordByWord>Take it <span class="accent">back.</span></p>
         <p class="lead reveal" style="--i: 1">Install the loader once. It does the rest.</p>
         <div class="reveal" style="--i: 2">{@render downloadButton()}</div>
       </div>

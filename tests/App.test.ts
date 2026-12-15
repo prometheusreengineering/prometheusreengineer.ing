@@ -25,12 +25,8 @@ class FakeObserver {
   show(element: Element, isIntersecting = true) {
     this.callback([{ target: element, isIntersecting } as IntersectionObserverEntry], this as unknown as IntersectionObserver)
   }
-  static watching(element: Element) {
-    return FakeObserver.all.find((o) => o.observed.includes(element))!
-  }
 }
 
-const sectionElements = () => [...document.querySelectorAll<HTMLElement>('.section')]
 const observe = () => {
   FakeObserver.all = []
   vi.stubGlobal('IntersectionObserver', FakeObserver)
@@ -90,29 +86,51 @@ describe('App', () => {
     expect(videos[2].classList.contains('current')).toBe(true)
   })
 
-  it('shows a section and its elements each time they scroll into view, and counts its numbers up from 0', () => {
+  /** Puts the element at `top` on the screen (jsdom lays nothing out), scrolls, and waits for the frame that moves it. */
+  const place = async (element: Element, top: number) => {
+    element.getBoundingClientRect = () => ({ top, height: 100 }) as DOMRect
+    window.dispatchEvent(new Event('scroll'))
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+  }
+  const progress = (element: Element) => Number((element as HTMLElement).style.getPropertyValue('--p'))
+
+  it('moves everything with the scroll, both ways: an element rises in as it enters, and the numbers count', async () => {
     observe()
     render(App)
     const tested = document.getElementById('tested')!
-    const headline = tested.querySelector('.reveal')!
-    const sectionsObserver = FakeObserver.watching(tested)
-    expect(sectionsObserver.observed).toContain(headline)
-    sectionsObserver.show(tested, false)
-    expect(tested.classList.contains('in-view')).toBe(false)
-    sectionsObserver.show(tested)
-    sectionsObserver.show(headline)
-    expect(tested.classList.contains('in-view')).toBe(true)
-    expect(headline.classList.contains('in-view')).toBe(true)
-    // Out of view it resets, so it plays again when it comes back.
-    sectionsObserver.show(headline, false)
-    expect(headline.classList.contains('in-view')).toBe(false)
-    expect(tested.querySelector('.num')!.textContent).toBe('0')
+    const lead = tested.querySelector('.lead.reveal')!
+    const num = tested.querySelector('.num')!
+    await place(lead, window.innerHeight)
+    await place(num, window.innerHeight)
+    expect(progress(lead)).toBe(0)
+    expect(num.textContent).toBe('0')
+    await place(lead, window.innerHeight * 0.8)
+    expect(progress(lead)).toBeGreaterThan(0)
+    expect(progress(lead)).toBeLessThan(1)
+    await place(lead, 0)
+    await place(num, 0)
+    expect(progress(lead)).toBe(1)
+    expect(num.textContent).toBe(String(games))
+    // Scrolling back up plays it backwards.
+    await place(lead, window.innerHeight)
+    expect(progress(lead)).toBe(0)
   })
 
-  it('shows everything at once, final numbers included, when the user asked for less motion', () => {
+  it('lights a headline word by word', async () => {
+    observe()
+    render(App)
+    const headline = document.querySelector('#install h2')!
+    const words = [...headline.querySelectorAll<HTMLElement>('.w')].map((w) => w.textContent)
+    expect(words).toEqual(['Install', 'once.', "That's", 'it.'])
+    expect(headline.textContent).toBe("Install once. That's it.")
+    await place(headline, window.innerHeight)
+    expect(progress(headline)).toBe(0)
+  })
+
+  it('shows everything as it ends, final numbers included, when the user asked for less motion', () => {
     media.reduceMotion = true
     render(App)
-    expect(sectionElements().every((s) => s.classList.contains('in-view'))).toBe(true)
+    expect([...document.querySelectorAll('.reveal, .scrub-words')].every((e) => !(e as HTMLElement).style.getPropertyValue('--p'))).toBe(true)
     expect(document.querySelector('.num')!.textContent).toBe(String(games))
     expect(document.querySelector('.count')!.textContent).toBe(downloads.toLocaleString('en-US'))
   })
@@ -122,7 +140,8 @@ describe('App', () => {
     delete (window as { IntersectionObserver?: unknown }).IntersectionObserver
     try {
       render(App)
-      expect(sectionElements().every((s) => s.classList.contains('in-view'))).toBe(true)
+      expect(document.querySelector('.num')!.textContent).toBe(String(games))
+      expect(document.querySelector('.reveal')!.getAttribute('style')).not.toContain('--p')
     } finally {
       if (saved) Object.defineProperty(window, 'IntersectionObserver', saved)
     }

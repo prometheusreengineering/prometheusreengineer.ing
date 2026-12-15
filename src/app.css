@@ -54,6 +54,10 @@ video { display: block; }
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
   padding: 16px var(--side);
   background: linear-gradient(rgb(0 0 0 / 0.7), rgb(0 0 0 / 0));
+  /* Clear over the home clip; a dark, blurred strip once you scroll away from it (--h). */
+  background-color: rgb(0 0 0 / calc(min(1, var(--h, 0) * 1.5) * 0.75));
+  backdrop-filter: blur(calc(min(1, var(--h, 0) * 1.5) * 14px));
+  border-bottom: 1px solid rgb(248 248 248 / calc(min(1, var(--h, 0) * 1.5) * 0.06));
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); font-family: var(--display); font-weight: 700; font-size: 18px; }
 .brand img { border-radius: 8px; }
@@ -98,12 +102,13 @@ video { display: block; }
 .dot:hover { background: var(--ice); }
 .scroll-cue { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; font-size: 12px; color: var(--muted); text-decoration: none; }
 
-/* The statement lights up word by word, then the clips below it rise in, each a little lower than the last. */
-.statement .inner { min-height: 100vh; justify-content: center; gap: 32px; }
+/* The statement stays on screen while you scroll through its tall section, lighting up word by word. */
+.statement { height: 260vh; }
+.statement .inner { position: sticky; top: 0; height: 100vh; justify-content: center; gap: 32px; }
 .words { font-size: clamp(52px, 8.9vw, 128px); line-height: 1; letter-spacing: -0.045em; max-width: 1240px; }
-.words span { color: var(--line); transition: color 0.6s var(--ease); transition-delay: calc(var(--i) * 140ms + 200ms); }
-.statement.in-view .words span { color: var(--white); }
-.statement.in-view .words .accent-word { color: var(--frost); }
+.words .accent-word { color: var(--frost); }
+/* Words light up one by one with the scroll (wordByWord in lib/motion.ts): word --w of --n at progress --p. */
+.scrub-words .w { opacity: clamp(0.14, calc(var(--p, 1) * (var(--n) + 1) - var(--w)), 1); }
 
 .reels-section { border-top: 0 !important; }
 .reels-section .inner { padding-top: 40px; gap: 72px; }
@@ -135,9 +140,10 @@ video { display: block; }
 .suite-name { font-size: 17px; font-weight: 500; }
 /* Whole-pixel squares, as many to a row as fit: a fraction of the width rounds to squares of uneven sizes. */
 .cells { display: grid; grid-template-columns: repeat(auto-fill, 8px); gap: 3px; }
-.cell { aspect-ratio: 1; background: var(--line); transition: background-color 0.3s; transition-delay: calc(var(--k) * 12ms + 400ms); }
-.tested.in-view .cell { background: var(--pass); }
-.tested.in-view .cell.fail { background: var(--fail); }
+/* Squares light one by one as the rows scroll in: square --k of --n at progress --p. */
+.cell { position: relative; aspect-ratio: 1; background: var(--line); }
+.cell::after { content: ''; position: absolute; inset: 0; background: var(--pass); opacity: clamp(0, calc(var(--p, 1) * var(--n) * 1.05 - var(--k)), 1); }
+.cell.fail::after { background: var(--fail); }
 .suite-count { justify-self: end; color: var(--ice); }
 
 /* Install: three numbered steps. */
@@ -186,18 +192,22 @@ video { display: block; }
 .legal p:first-child { max-width: 760px; }
 .legal p:last-child { white-space: nowrap; }
 
-/* Each section's contents rise in, one after another, each time they scroll into view. */
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: calc(var(--i, 0) * 110ms); }
-.reveal.in-view { opacity: 1; transform: none; }
-/* The home screen animates in as the page loads, and again whenever it scrolls back into view: the clip fades and
-   settles, then the rest rises in turn (--d). The fixed top bar drops in once. */
-.bar.enter { animation: drop 1s var(--ease) var(--d, 0ms) both; }
-@keyframes drop { from { opacity: 0; transform: translateY(-16px); } }
-.hero .enter { opacity: 0; }
-.hero.in-view .enter { opacity: 1; animation: enter 1s var(--ease) var(--d, 0ms) both; }
-.hero.in-view .montage.enter { animation: settle 1.8s var(--ease) both; }
+/* Each element rises in as it scrolls onto the screen, and sinks back as it scrolls off: --p is its progress
+   (lib/motion.ts). The clips slide in from their own side of the zigzag. */
+.reveal { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 48px); }
+.reel.reveal { translate: calc((1 - var(--p, 1)) * -96px) 0; }
+.reel.reveal:nth-child(even) { translate: calc((1 - var(--p, 1)) * 96px) 0; }
+/* The home screen animates in as the page loads: the clip fades and settles, the top bar drops, then the rest rises in
+   turn (--d). Scrolling away, it recedes with the scroll (--h): the text lifts and fades, the clip zooms in. */
+.enter { animation: enter 1s var(--ease) var(--d, 0ms) both; }
+.montage.enter { animation: settle 1.8s var(--ease) both; }
+.bar.enter { animation-name: drop; }
 @keyframes enter { from { opacity: 0; transform: translateY(24px); } }
 @keyframes settle { from { opacity: 0; transform: scale(1.06); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-16px); } }
+.montage { scale: calc(1 + var(--h, 0) * 0.12); }
+.hero-text { opacity: calc(1 - var(--h, 0) * 2.2); translate: 0 calc(var(--h, 0) * -120px); }
+.now-playing, .scroll-cue { filter: opacity(max(0, calc(1 - var(--h, 0) * 2))); }
 .button { transition-property: opacity, transform, border-color, background-color; }
 
 /* Narrow windows: the columns stack, the clip centers on the character, and the reels line up. */
