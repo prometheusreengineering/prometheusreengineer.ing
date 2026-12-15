@@ -51,17 +51,21 @@ export const patches: { client: string; text: string; clip: Clip; href: string }
   },
 ]
 
-/** The games each repository's CI starts every morning, from its badges (December 2026). */
-export const suites: { name: string; games: number }[] = [
-  { name: 'Lunar Client', games: 64 },
-  { name: 'Essential Mod', games: 70 },
-  { name: 'Dawn Client', games: 75 },
-  { name: 'The loader', games: 146 },
+/**
+ * The games each repository's CI starts every morning. The page reads them live from the badges (lib/stats.ts); these
+ * are the numbers of December 2026, shown until that answers or when it can't.
+ */
+export type Suite = { name: string; repo: string; passed: number; games: number }
+export const suites: Suite[] = [
+  { name: 'Lunar Client', repo: 'minecraft-lunar', passed: 64, games: 64 },
+  { name: 'Essential Mod', repo: 'minecraft-essential', passed: 70, games: 70 },
+  { name: 'Dawn Client', repo: 'minecraft-dawn', passed: 75, games: 75 },
+  { name: 'The loader', repo: 'prometheus-minecraft', passed: 146, games: 146 },
 ]
-export const games = suites.reduce((sum, suite) => sum + suite.games, 0)
+/** The unit tests of the same four repositories. */
 export const unitTests = 349
 
-/** Release downloads of the loader and the three patches on GitHub (December 2026). */
+/** Release downloads of the same four repositories on GitHub. */
 export const downloads = 37235
 
 export const steps = [

@@ -1,4 +1,4 @@
-import { afterEach, vi } from 'vitest'
+import { afterEach, beforeEach, vi } from 'vitest'
 
 // jsdom has no matchMedia; tests choose the answer with `reduceMotion`.
 export const media = { reduceMotion: false }
@@ -33,3 +33,10 @@ afterEach(() => {
 // jsdom has <video> but doesn't play media: play and pause do nothing, as a browser that has nothing to play yet.
 HTMLMediaElement.prototype.play = () => Promise.resolve()
 HTMLMediaElement.prototype.pause = () => {}
+
+// No network in tests: GitHub doesn't answer, so the page keeps the numbers it ships. A test that wants live numbers
+// stubs fetch itself. Nothing read in one test is cached for the next.
+beforeEach(() => {
+  localStorage.clear()
+  vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')))
+})

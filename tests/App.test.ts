@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { media } from './setup.ts'
 
 const { default: App } = await import('../src/App.svelte')
-const { downloads, faq, games, links, montage, patches, sections, steps, tools } = await import('../src/content.ts')
+const { downloads, faq, links, montage, patches, sections, steps, suites, tools } = await import('../src/content.ts')
+const games = suites.reduce((sum, suite) => sum + suite.games, 0)
 
 /** An IntersectionObserver the test drives by hand; `all` keeps every one the page made. */
 class FakeObserver {

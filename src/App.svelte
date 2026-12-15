@@ -1,13 +1,20 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { downloads, faq, games, links, montage, patches, sections, statement, steps, suites, tools, unitTests } from './content.ts'
+  import { downloads, faq, links, montage, patches, sections, statement, steps, suites, tools, unitTests } from './content.ts'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
   import { countUp, playInView, reducedMotion } from './lib/motion.ts'
+  import { cached, load, type Stats } from './lib/stats.ts'
 
   let pages: HTMLElement
   let hero: HTMLElement
   let downloading = $state(false)
+
+  // The numbers ship with the page and are read again from GitHub (the badges and releases) when it opens.
+  const shipped: Stats = { suites, unitTests, downloads }
+  let stats: Stats = $state(cached() ?? shipped)
+  const games = $derived(stats.suites.reduce((sum, suite) => sum + suite.games, 0))
+  const failing = $derived(stats.suites.reduce((sum, suite) => sum + suite.games - suite.passed, 0))
 
   // The home montage: one clip plays at a time, then hands over to the next; the dots pick one.
   let playing = $state(0)
@@ -35,6 +42,7 @@
   }
 
   onMount(() => {
+    if (!cached()) void load(shipped).then((read) => (stats = read))
     // A section's contents animate in the first time it scrolls into view. Without motion, or without an
     // IntersectionObserver, every section shows from the start.
     const shown = (section: Element) => section.classList.add('in-view')
@@ -187,7 +195,7 @@
     <div class="inner">
       <div class="label-row">
         <p class="mono">Tested</p>
-        <p class="mono status"><span class="led"></span>Every morning, on every version</p>
+        <p class="mono status" class:failing><span class="led"></span>{failing ? `${failing} failing this morning` : 'All passing this morning'}</p>
       </div>
       <h2 class="headline reveal" style="--i: 0"><span class="num" use:countUp={{ to: games }}>{games}</span> games,<br /><span class="accent">started every day.</span></h2>
       <p class="lead reveal" style="--i: 1">
@@ -195,19 +203,19 @@
         the patch and checks it really unlocked everything. If one fails, we know that morning.
       </p>
       <div class="suites reveal" style="--i: 2">
-        {#each suites as suite (suite.name)}
+        {#each stats.suites as suite (suite.name)}
           <div class="suite">
             <span class="suite-name">{suite.name}</span>
             <div class="cells" aria-hidden="true">
               {#each { length: suite.games }, k (k)}
-                <span class="cell" style="--k: {k}"></span>
+                <span class="cell" class:fail={k >= suite.passed} style="--k: {k}"></span>
               {/each}
             </div>
-            <span class="mono suite-count">{suite.games}/{suite.games} passed</span>
+            <span class="mono suite-count">{suite.passed}/{suite.games} passed</span>
           </div>
         {/each}
       </div>
-      <p class="small reveal" style="--i: 3">Plus {unitTests} unit tests on Windows and Linux.</p>
+      <p class="small reveal" style="--i: 3">Plus {stats.unitTests} unit tests on Windows and Linux.</p>
     </div>
   </section>
 
@@ -252,7 +260,7 @@
   <section class="section support" id="support">
     <div class="inner">
       <p class="mono">Support us</p>
-      <p class="count" use:countUp={{ to: downloads, ms: 2000 }}>{downloads.toLocaleString('en-US')}</p>
+      <p class="count" use:countUp={{ to: stats.downloads, ms: 2000 }}>{stats.downloads.toLocaleString('en-US')}</p>
       <p class="count-line">downloads. <span class="accent">Nobody paid a thing.</span></p>
       <div class="support-row">
         <p class="lead reveal" style="--i: 0">
