@@ -1,0 +1,127 @@
+import { cleanup, render, screen, within } from '@testing-library/svelte'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { media } from './setup.ts'
+
+const started: { options: { anchors: string[]; onShow(section: HTMLElement): void } }[] = []
+const destroyed = vi.fn()
+vi.mock('../src/lib/fullpage.ts', () => ({
+  startScroller: (_element: HTMLElement, options: { reducedMotion: boolean; anchors: string[]; onShow(s: HTMLElement): void }) => {
+    if (options.reducedMotion) return null
+    started.push({ options })
+    return { destroy: destroyed }
+  },
+}))
+
+const { default: App } = await import('../src/App.svelte')
+const { links, patches, sections, tools } = await import('../src/content.ts')
+
+/** An IntersectionObserver the test drives by hand. */
+class FakeObserver {
+  static last: FakeObserver
+  observed: Element[] = []
+  constructor(private callback: IntersectionObserverCallback) {
+    FakeObserver.last = this
+  }
+  observe(element: Element) {
+    this.observed.push(element)
+  }
+  unobserve(element: Element) {
+    this.observed = this.observed.filter((e) => e !== element)
+  }
+  disconnect() {
+    this.observed = []
+  }
+  show(element: Element, isIntersecting = true) {
+    this.callback([{ target: element, isIntersecting } as IntersectionObserverEntry], this as unknown as IntersectionObserver)
+  }
+}
+
+const sectionElements = () => [...document.querySelectorAll<HTMLElement>('.section')]
+
+describe('App', () => {
+  beforeEach(() => {
+    started.length = 0
+    destroyed.mockClear()
+  })
+  afterEach(cleanup)
+
+  it('names Prometheus Reengineering in full at the top left', () => {
+    render(App)
+    const brand = within(screen.getByRole('banner')).getByRole('link', { name: 'Prometheus Reengineering' })
+    expect(brand.getAttribute('href')).toBe('#home')
+  })
+
+  it('opens GitHub and Discord in a new tab, each with its mark and the external-link icon', () => {
+    render(App)
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    for (const [name, href, mark] of [
+      ['GitHub (opens in a new tab)', links.github, 'github'],
+      ['Discord (opens in a new tab)', links.discord, 'discord'],
+    ]) {
+      const link = within(nav).getByRole('link', { name })
+      expect(link.getAttribute('href')).toBe(href)
+      expect(link.getAttribute('target')).toBe('_blank')
+      expect(link.getAttribute('rel')).toContain('noopener')
+      expect(link.querySelector(`[data-icon="${mark}"]`)).not.toBeNull()
+      expect(link.querySelector('[data-icon="external"]')).not.toBeNull()
+    }
+  })
+
+  it('has one section per anchor, in order, and every patch and tool', () => {
+    render(App)
+    expect(sectionElements().map((s) => s.dataset.anchor)).toEqual(sections.map((s) => s.anchor))
+    for (const patch of patches) expect(screen.getByText(patch.title).closest('a')!.getAttribute('href')).toBe(patch.href)
+    for (const tool of tools) expect(screen.getByText(tool.name).closest('a')!.getAttribute('href')).toBe(tool.href)
+    expect(screen.getByRole('link', { name: 'Download the loader' }).getAttribute('href')).toBe(links.loader)
+  })
+
+  it('starts fullPage.js with the anchors, shows what it lands on, and stops it on unmount', () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver)
+    const { unmount } = render(App)
+    expect(started).toHaveLength(1)
+    expect(started[0].options.anchors).toEqual(sections.map((s) => s.anchor))
+    const [home, how] = sectionElements()
+    expect(home.classList.contains('in-view')).toBe(false)
+    started[0].options.onShow(how)
+    expect(how.classList.contains('in-view')).toBe(true)
+    // fullPage.js answers the anchor links itself, so the sections have no ids.
+    expect(home.id).toBe('')
+    unmount()
+    expect(destroyed).toHaveBeenCalled()
+  })
+
+  it('shows a section the first time it scrolls into view', () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver)
+    render(App)
+    const observer = FakeObserver.last
+    const [, , patchesSection] = sectionElements()
+    observer.show(patchesSection, false)
+    expect(patchesSection.classList.contains('in-view')).toBe(false)
+    observer.show(patchesSection)
+    expect(patchesSection.classList.contains('in-view')).toBe(true)
+    expect(observer.observed).not.toContain(patchesSection)
+  })
+
+  it('shows everything at once, without fullPage.js, when the user asked for less motion', () => {
+    media.reduceMotion = true
+    render(App)
+    expect(started).toHaveLength(0)
+    expect(sectionElements().every((s) => s.classList.contains('in-view'))).toBe(true)
+    // The #anchor links then need ids to land on.
+    expect(sectionElements().map((s) => s.id)).toEqual(sections.map((s) => s.anchor))
+    expect(document.querySelector('main')!.classList.contains('still')).toBe(true)
+  })
+
+  it('shows everything when the browser has no IntersectionObserver', () => {
+    vi.stubGlobal('IntersectionObserver', undefined)
+    // `'IntersectionObserver' in window` is still true for an undefined stub: remove it for this test.
+    const saved = Object.getOwnPropertyDescriptor(window, 'IntersectionObserver')
+    delete (window as { IntersectionObserver?: unknown }).IntersectionObserver
+    try {
+      render(App)
+      expect(sectionElements().every((s) => s.classList.contains('in-view'))).toBe(true)
+    } finally {
+      if (saved) Object.defineProperty(window, 'IntersectionObserver', saved)
+    }
+  })
+})
