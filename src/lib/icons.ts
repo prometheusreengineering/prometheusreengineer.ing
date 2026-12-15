@@ -7,9 +7,13 @@ export const icons = {
   // Drawn with strokes, not fills.
   external: 'M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
   down: 'M6 9l6 6 6-6',
+  cube: 'M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10',
+  grid: 'M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z M15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z',
+  lines: 'M4 7h16 M4 12h16 M4 17h10',
+  check: 'M5 12l5 5L20 7',
 } as const
 
 export type IconName = keyof typeof icons
 
 /** Icons drawn as an outline (stroke) rather than filled. */
-export const stroked: ReadonlySet<IconName> = new Set<IconName>(['external', 'down'])
+export const stroked: ReadonlySet<IconName> = new Set<IconName>(['external', 'down', 'cube', 'grid', 'lines', 'check'])

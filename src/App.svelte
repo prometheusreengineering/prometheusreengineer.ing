@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { links, patches, sections, steps, tools } from './content.ts'
+  import { free, links, patches, sections, steps, tools } from './content.ts'
   import Icon from './lib/Icon.svelte'
   import { startScroller } from './lib/fullpage.ts'
 
@@ -72,7 +72,7 @@
   <section class="section hero" data-anchor="home">
     <div class="inner center">
       <img class="logo reveal" style="--i: 0" src="/logo.png" alt="Prometheus Reengineering logo: a hooded figure with a scythe" width="280" height="280" />
-      <h1 class="reveal" style="--i: 1">Fire, taken back.</h1>
+      <h1 class="reveal" style="--i: 1">Fire, <span class="accent">taken back.</span></h1>
       <p class="lead reveal" style="--i: 2">
         Prometheus Reengineering unlocks every cosmetic in Lunar Client, Essential Mod and Dawn Client, in your own game.
         Free, open source, and kept up to date for you.
@@ -88,31 +88,36 @@
     <a class="scroll-cue" href="#how" aria-label="Scroll to how it works"><Icon name="down" size={28} /></a>
   </section>
 
-  <section class="section band" data-anchor="how">
+  <section class="section" data-anchor="how">
     <div class="inner">
-      <h2 class="reveal" style="--i: 0">How it works</h2>
+      <h2 class="display reveal" style="--i: 0">One jar. Every patch.<br /><span class="dim">Nothing else to install.</span></h2>
       <ol class="steps">
         {#each steps as step, i (step.title)}
           <li class="reveal" style="--i: {i + 1}">
-            <span class="number">0{i + 1}</span>
+            <span class="number">{i + 1}</span>
             <h3>{step.title}</h3>
             <p>{step.text}</p>
           </li>
         {/each}
       </ol>
+      <div class="actions start reveal" style="--i: 4">
+        <a class="button primary" href={links.loader}>Get the loader <Icon name="down" /></a>
+      </div>
     </div>
   </section>
 
   <section class="section" data-anchor="patches">
     <div class="inner">
-      <h2 class="reveal" style="--i: 0">The patches</h2>
-      <p class="lead left reveal" style="--i: 1">Everything is unlocked in your game only. The loader picks the right one for your client.</p>
-      <div class="cards">
+      <h2 class="visually-hidden">Patches</h2>
+      <div class="patches">
         {#each patches as patch, i (patch.client)}
-          <a class="card reveal" style="--i: {i + 2}" href={patch.href}>
-            <span class="eyebrow">{patch.client}</span>
-            <h3>{patch.title}</h3>
-            <p>{patch.text}</p>
+          <a class="patch reveal" style="--i: {i}" href={patch.href}>
+            <span class="wordmark" aria-hidden="true">{patch.wordmark}</span>
+            <span class="about">
+              <span class="visually-hidden">{patch.client}: </span>
+              <strong>{patch.title}</strong>
+              <span>{patch.text}</span>
+            </span>
           </a>
         {/each}
       </div>
@@ -121,27 +126,41 @@
 
   <section class="section" data-anchor="tools">
     <div class="inner">
-      <h2 class="reveal" style="--i: 0">Also from us</h2>
-      <div class="tools">
+      <h2 class="display big reveal" style="--i: 0">Tools</h2>
+      <p class="lead left reveal" style="--i: 1">What we built to make the patches, open for anyone.</p>
+      <div class="cards">
         {#each tools as tool, i (tool.name)}
-          <a class="tool reveal" style="--i: {i + 1}" href={tool.href}>
-            <strong>{tool.name}</strong>
-            <span>{tool.text}</span>
+          <a class="card reveal" style="--i: {i + 2}" href={tool.href}>
+            <Icon name={tool.icon} size={48} />
+            <h3>{tool.name}</h3>
+            <p>{tool.text}</p>
+            <span class="go">{tool.action} →</span>
           </a>
         {/each}
       </div>
     </div>
   </section>
 
-  <section class="section band" data-anchor="support">
-    <div class="inner center narrow">
-      <p class="quote reveal" style="--i: 0">
-        Prometheus took fire from the gods and gave it to people. We think knowledge should be just as free.
-      </p>
-      <p class="reveal" style="--i: 1">Everything we make is free. If you can, help keep the fire burning.</p>
-      <div class="actions reveal" style="--i: 2">
-        <a class="button primary" href={links.kofi} target="_blank" rel="noopener">Support us on Ko-fi</a>
-        <a class="button" href={links.github} target="_blank" rel="noopener"><Icon name="github" /> GitHub</a>
+  <section class="section" data-anchor="support">
+    <div class="inner split">
+      <div class="pitch">
+        <h2 class="display reveal" style="--i: 0">Support us</h2>
+        <p class="quote reveal" style="--i: 1">
+          Prometheus took fire from the gods and gave it to people.
+          <span class="accent">We think knowledge should be just as free.</span>
+        </p>
+        <p class="reveal" style="--i: 2">Everything we make is free. If you can, help keep the fire burning.</p>
+      </div>
+      <div class="price reveal" style="--i: 3">
+        <p class="small">What you pay for all of it</p>
+        <p class="nothing">Nothing</p>
+        <ul>
+          {#each free as thing (thing)}
+            <li><Icon name="check" /> {thing}</li>
+          {/each}
+        </ul>
+        <a class="button primary wide" href={links.kofi} target="_blank" rel="noopener">Support us on Ko-fi</a>
+        <a class="button wide" href={links.github} target="_blank" rel="noopener"><Icon name="github" /> Star us on GitHub</a>
       </div>
     </div>
     <footer class="inner footer">

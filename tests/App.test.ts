@@ -13,7 +13,7 @@ vi.mock('../src/lib/fullpage.ts', () => ({
 }))
 
 const { default: App } = await import('../src/App.svelte')
-const { links, patches, sections, tools } = await import('../src/content.ts')
+const { free, links, patches, sections, tools } = await import('../src/content.ts')
 
 /** An IntersectionObserver the test drives by hand. */
 class FakeObserver {
@@ -71,8 +71,16 @@ describe('App', () => {
     render(App)
     expect(sectionElements().map((s) => s.dataset.anchor)).toEqual(sections.map((s) => s.anchor))
     for (const patch of patches) expect(screen.getByText(patch.title).closest('a')!.getAttribute('href')).toBe(patch.href)
-    for (const tool of tools) expect(screen.getByText(tool.name).closest('a')!.getAttribute('href')).toBe(tool.href)
+    for (const tool of tools) expect(screen.getByRole('heading', { name: tool.name }).closest('a')!.getAttribute('href')).toBe(tool.href)
     expect(screen.getByRole('link', { name: 'Download the loader' }).getAttribute('href')).toBe(links.loader)
+    expect(screen.getByRole('link', { name: 'Get the loader' }).getAttribute('href')).toBe(links.loader)
+  })
+
+  it('lists what is free next to the Ko-fi link', () => {
+    render(App)
+    const support = within(document.querySelector<HTMLElement>('[data-anchor="support"]')!)
+    for (const thing of free) expect(support.getByText(thing)).toBeTruthy()
+    expect(support.getByRole('link', { name: 'Support us on Ko-fi' }).getAttribute('href')).toBe(links.kofi)
   })
 
   it('starts fullPage.js with the anchors, shows what it lands on, and stops it on unmount', () => {

@@ -6,7 +6,7 @@ testing, the rules and releasing.
 
 ## Layout
 
-- `src/content.ts`: every fact and link on the page (links, sections and their anchors, steps, patches, tools). Change
+- `src/content.ts`: every fact and link on the page (links, sections and their anchors, steps, patches with their wordmarks, tools with their icons, and what the support section lists as free). Change
   copy here, not in the markup. Only facts the projects' READMEs state.
 - `src/App.svelte`: the fixed bar (logo, "Prometheus Reengineering", Patches, Tools, GitHub and Discord with their
   marks and an external-link icon; on phones only the marks) and the five sections (`.section`, `data-anchor`).

@@ -1,3 +1,5 @@
+import type { IconName } from './lib/icons.ts'
+
 // Everything the page says that is a fact about the projects, in one place, so the tests can check the links.
 
 export const links = {
@@ -25,38 +27,50 @@ export const steps = [
 export const patches = [
   {
     client: 'Lunar Client',
+    wordmark: 'Lunar',
     title: 'Every cosmetic, emote, spray and badge',
     text: 'Plus Lunar+ colors, cloth cloaks and staff mods. What you equip is saved and comes back after a restart.',
     href: 'https://github.com/prometheusreengineering/minecraft-lunar',
   },
   {
     client: 'Essential Mod',
+    wordmark: 'Essential',
     title: 'Every cosmetic and emote',
     text: 'Including legacy cosmetics Essential no longer sells, kept in your outfits.',
     href: 'https://github.com/prometheusreengineering/minecraft-essential',
   },
   {
     client: 'Dawn Client',
+    wordmark: 'Dawn',
     title: 'Every cosmetic in the catalog',
     text: "The whole of Dawn's catalog, in your game, on every version Dawn ships.",
     href: 'https://github.com/prometheusreengineering/minecraft-dawn',
   },
 ]
 
-export const tools = [
+export const tools: { name: string; text: string; href: string; icon: IconName; action: string }[] = [
   {
     name: 'Asset viewer',
     text: 'Every Lunar, Dawn and Essential cosmetic in 3D, on your own skin, in the browser.',
     href: 'https://assetviewer.prometheusreengineer.ing',
+    icon: 'cube',
+    action: 'Open',
   },
   {
     name: 'Verity',
     text: 'Launch many Minecraft clients in parallel to test a mod on every version and loader.',
     href: 'https://github.com/prometheusreengineering/verity',
+    icon: 'grid',
+    action: 'GitHub',
   },
   {
     name: 'Maven repository',
     text: 'minecraft-lib, jsonproxy and verity-api, for your own builds.',
     href: 'https://maven.prometheusreengineer.ing',
+    icon: 'lines',
+    action: 'Browse',
   },
 ]
+
+/** What the support section lists as free: everything above. */
+export const free = ['The loader', 'Patches for Lunar, Essential and Dawn', 'Asset viewer', 'Verity and the Maven repository']
