@@ -6,6 +6,17 @@
 
   let pages: HTMLElement
   let downloading = $state(false)
+  let picked = $state(0)
+
+  /** Arrow keys, Home and End move between the clients, as in any list of tabs. */
+  function pickWithKeys(event: KeyboardEvent) {
+    const last = patches.length - 1
+    const next = { ArrowDown: picked + 1, ArrowRight: picked + 1, ArrowUp: picked - 1, ArrowLeft: picked - 1, Home: 0, End: last }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    picked = (next + patches.length) % patches.length
+    document.getElementById(`patch-tab-${picked}`)?.focus()
+  }
 
   /** The hero's download button shows how it works first; a middle or modified click still opens the release. */
   function download(event: MouseEvent) {
@@ -82,18 +93,40 @@
 
   <section class="section" id="patches">
     <div class="inner">
-      <h2 class="visually-hidden">Patches</h2>
-      <div class="patches">
-        {#each patches as patch, i (patch.client)}
-          <a class="patch reveal" style="--i: {i}" href={patch.href}>
-            <span class="wordmark" aria-hidden="true">{patch.wordmark}</span>
-            <span class="about">
-              <span class="visually-hidden">{patch.client}: </span>
-              <strong>{patch.title}</strong>
-              <span>{patch.text}</span>
-            </span>
-          </a>
-        {/each}
+      <h2 class="display reveal" style="--i: 0">Patches</h2>
+      <div class="picker">
+        <div class="clients reveal" style="--i: 1">
+          <div role="tablist" aria-label="Clients" aria-orientation="vertical">
+            {#each patches as patch, i (patch.client)}
+              <button
+                class="client"
+                type="button"
+                role="tab"
+                id="patch-tab-{i}"
+                aria-selected={i === picked}
+                aria-controls="patch-panel"
+                tabindex={i === picked ? 0 : -1}
+                onclick={() => (picked = i)}
+                onkeydown={pickWithKeys}
+              >
+                <span class="index">0{i + 1}</span>{patch.client}
+              </button>
+            {/each}
+          </div>
+          <p class="note">The loader picks the right one for the client you play.</p>
+        </div>
+        <div class="detail reveal" style="--i: 2" id="patch-panel" role="tabpanel" aria-labelledby="patch-tab-{picked}">
+          {#key picked}
+            <div class="detail-body">
+              <p class="client-name">{patches[picked].client}</p>
+              <h3>{patches[picked].title}</h3>
+              <p>{patches[picked].text}</p>
+              <a class="button" href={patches[picked].href} target="_blank" rel="noopener">
+                <Icon name="github" /> Source on GitHub <Icon name="external" size={14} />
+              </a>
+            </div>
+          {/key}
+        </div>
       </div>
     </div>
   </section>
