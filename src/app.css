@@ -27,7 +27,8 @@ p { margin: 0; }
 .bar {
   position: fixed; inset: 0 0 auto; z-index: 100;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
-  padding: 18px clamp(20px, 4vw, 56px);
+  /* Its contents line up with the sections' (.inner: 1240px wide at most, the same side padding). */
+  padding: 18px max(clamp(20px, 4vw, 56px), calc((100% - 1240px) / 2 + clamp(20px, 4vw, 56px)));
   background: rgb(0 0 0 / 0.72); backdrop-filter: blur(10px);
   border-bottom: 1px solid rgb(56 56 72 / 0.5);
 }
