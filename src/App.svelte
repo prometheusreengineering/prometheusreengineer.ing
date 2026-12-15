@@ -109,7 +109,7 @@
                 onclick={() => (picked = i)}
                 onkeydown={pickWithKeys}
               >
-                <span class="index">0{i + 1}</span>{patch.client}
+                {patch.client}
               </button>
             {/each}
           </div>
@@ -119,8 +119,12 @@
           {#key picked}
             <div class="detail-body">
               <p class="client-name">{patches[picked].client}</p>
-              <h3>{patches[picked].title}</h3>
-              <p>{patches[picked].text}</p>
+              <h3>What it unlocks</h3>
+              <ul class="unlocks">
+                {#each patches[picked].unlocks as unlock (unlock)}
+                  <li>{unlock}</li>
+                {/each}
+              </ul>
               <a class="button" href={patches[picked].href} target="_blank" rel="noopener">
                 <Icon name="github" /> Source on GitHub <Icon name="external" size={14} />
               </a>

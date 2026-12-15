@@ -102,14 +102,13 @@ h2 { font-size: clamp(34px, 4.4vw, 56px); letter-spacing: -0.02em; }
 }
 .client:hover { color: var(--white); background: var(--raised); }
 .client[aria-selected='true'] { color: var(--white); background: var(--card); border-color: var(--line); }
-.index { font-size: 14px; color: var(--muted); }
-.client[aria-selected='true'] .index { color: var(--frost); }
 .note { padding: 0 24px; font-size: 15px; line-height: 1.6; color: var(--muted); }
 .detail { min-height: 440px; display: flex; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
 .detail-body { display: flex; flex-direction: column; gap: 20px; padding: 48px; animation: swap 0.35s var(--ease); }
 .client-name { font-size: 15px; color: var(--frost); }
 .detail h3 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.1; max-width: 560px; }
-.detail-body > p:not(.client-name) { font-size: 18px; line-height: 1.6; color: var(--ice); max-width: 520px; }
+.unlocks { display: flex; flex-wrap: wrap; gap: 12px; max-width: 640px; list-style: none; padding: 0; margin: 0; }
+.unlocks li { padding: 12px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); font-family: var(--display); font-size: 20px; font-weight: 500; color: var(--white); }
 .detail .button { align-self: flex-start; margin-top: auto; }
 @keyframes swap { from { opacity: 0; transform: translateY(8px); } }
 

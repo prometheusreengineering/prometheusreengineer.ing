@@ -26,23 +26,17 @@ export const steps = [
 export const patches = [
   {
     client: 'Lunar Client',
-    wordmark: 'Lunar',
-    title: 'Every cosmetic, emote, spray and badge',
-    text: 'Plus Lunar+ colors, cloth cloaks and staff mods. What you equip is saved and comes back after a restart.',
+    unlocks: ['Cosmetics', 'Emotes', 'Sprays', 'Badges', 'Lunar+ colors', 'Cloth cloaks', 'Staff mods', 'Saved outfits'],
     href: 'https://github.com/prometheusreengineering/minecraft-lunar',
   },
   {
     client: 'Essential Mod',
-    wordmark: 'Essential',
-    title: 'Every cosmetic and emote',
-    text: 'Including legacy cosmetics Essential no longer sells, kept in your outfits.',
+    unlocks: ['Cosmetics', 'Emotes', 'Legacy cosmetics', 'Saved outfits'],
     href: 'https://github.com/prometheusreengineering/minecraft-essential',
   },
   {
     client: 'Dawn Client',
-    wordmark: 'Dawn',
-    title: 'Every cosmetic in the catalog',
-    text: "The whole of Dawn's catalog, in your game, on every version Dawn ships.",
+    unlocks: ['Cosmetics', 'The whole catalog', 'Every Dawn version'],
     href: 'https://github.com/prometheusreengineering/minecraft-dawn',
   },
 ]

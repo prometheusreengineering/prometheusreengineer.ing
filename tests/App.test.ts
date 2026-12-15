@@ -72,7 +72,7 @@ describe('App', () => {
   it('has one section per anchor, in order, and every patch and tool', () => {
     render(App)
     expect(sectionElements().map((s) => s.dataset.anchor)).toEqual(sections.map((s) => s.anchor))
-    for (const patch of patches) expect(screen.getByText(patch.title).closest('a')!.getAttribute('href')).toBe(patch.href)
+    for (const patch of patches) expect(screen.getByRole('tab', { name: patch.client })).toBeTruthy()
     for (const tool of tools) expect(screen.getByRole('heading', { name: tool.name }).closest('a')!.getAttribute('href')).toBe(tool.href)
     expect(screen.getByRole('link', { name: 'Download the loader' }).getAttribute('href')).toBe(links.loader)
     expect(screen.getByRole('link', { name: 'Get the loader' }).getAttribute('href')).toBe(links.loader)
