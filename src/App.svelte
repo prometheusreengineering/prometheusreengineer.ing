@@ -43,26 +43,21 @@
 
   onMount(() => {
     if (!cached()) void load(shipped).then((read) => (stats = read))
-    // A section's contents animate in the first time it scrolls into view. Without motion, or without an
-    // IntersectionObserver, every section shows from the start.
-    const shown = (section: Element) => section.classList.add('in-view')
-    const sectionElements = pages.querySelectorAll('.section')
+    // Each section, and each element that reveals itself, animates in whenever it scrolls into view and resets once it
+    // has left, so it plays again from either direction. Without motion, or without an IntersectionObserver,
+    // everything shows from the start.
+    const targets = pages.querySelectorAll('.section, .reveal')
     if (reducedMotion()) {
-      sectionElements.forEach(shown)
+      targets.forEach((target) => target.classList.add('in-view'))
       return
     }
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            shown(entry.target)
-            observer.unobserve(entry.target)
-          }
-        }
+        for (const entry of entries) entry.target.classList.toggle('in-view', entry.isIntersecting)
       },
-      { threshold: 0.25 },
+      { rootMargin: '0px 0px -12% 0px' },
     )
-    sectionElements.forEach((section) => observer.observe(section))
+    targets.forEach((target) => observer.observe(target))
     const heroObserver = new IntersectionObserver(([entry]) => (heroVisible = entry.isIntersecting))
     heroObserver.observe(hero)
     return () => (observer.disconnect(), heroObserver.disconnect())

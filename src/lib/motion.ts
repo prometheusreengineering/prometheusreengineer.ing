@@ -14,8 +14,8 @@ function watch(node: Element, enter: () => void, leave = () => {}, threshold = 0
 const format = (n: number) => n.toLocaleString('en-US')
 
 /**
- * Counts the element's text up from 0 to `to`, easing out over `ms`, the first time it shows. When `to` changes later
- * (the live numbers arrive), it counts on from what it shows to the new number.
+ * Counts the element's text up from 0 to `to`, easing out over `ms`, each time it scrolls into view; out of view it
+ * goes back to 0. When `to` changes while it shows (the live numbers arrive), it counts on to the new number.
  */
 export function countUp(node: HTMLElement, { to, ms = 1600 }: { to: number; ms?: number }) {
   if (reducedMotion()) {
@@ -24,31 +24,41 @@ export function countUp(node: HTMLElement, { to, ms = 1600 }: { to: number; ms?:
   }
   let value = 0
   let target = to
-  let seen = false
+  let visible = false
   let frame = 0
-  node.textContent = format(0)
+  const show = (n: number) => {
+    value = n
+    node.textContent = format(n)
+  }
   const run = (duration: number) => {
     cancelAnimationFrame(frame)
     const from = value
     const start = performance.now()
     const tick = (now: number) => {
       const t = Math.min((now - start) / duration, 1)
-      value = Math.round(from + (target - from) * (1 - Math.pow(1 - t, 3)))
-      node.textContent = format(value)
+      show(Math.round(from + (target - from) * (1 - Math.pow(1 - t, 3))))
       if (t < 1) frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
   }
-  const stop = watch(node, () => {
-    stop()
-    seen = true
-    run(ms)
-  })
+  show(0)
+  const stop = watch(
+    node,
+    () => {
+      visible = true
+      run(ms)
+    },
+    () => {
+      visible = false
+      cancelAnimationFrame(frame)
+      show(0)
+    },
+  )
   return {
     update(next: { to: number }) {
       if (next.to === target) return
       target = next.to
-      if (seen) run(800)
+      if (visible) run(800)
     },
     destroy: () => (stop(), cancelAnimationFrame(frame)),
   }

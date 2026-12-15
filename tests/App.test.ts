@@ -90,16 +90,22 @@ describe('App', () => {
     expect(videos[2].classList.contains('current')).toBe(true)
   })
 
-  it('shows a section the first time it scrolls into view, and counts its numbers up from 0', () => {
+  it('shows a section and its elements each time they scroll into view, and counts its numbers up from 0', () => {
     observe()
     render(App)
     const tested = document.getElementById('tested')!
+    const headline = tested.querySelector('.reveal')!
     const sectionsObserver = FakeObserver.watching(tested)
+    expect(sectionsObserver.observed).toContain(headline)
     sectionsObserver.show(tested, false)
     expect(tested.classList.contains('in-view')).toBe(false)
     sectionsObserver.show(tested)
+    sectionsObserver.show(headline)
     expect(tested.classList.contains('in-view')).toBe(true)
-    expect(sectionsObserver.observed).not.toContain(tested)
+    expect(headline.classList.contains('in-view')).toBe(true)
+    // Out of view it resets, so it plays again when it comes back.
+    sectionsObserver.show(headline, false)
+    expect(headline.classList.contains('in-view')).toBe(false)
     expect(tested.querySelector('.num')!.textContent).toBe('0')
   })
 

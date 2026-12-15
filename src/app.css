@@ -186,14 +186,16 @@ video { display: block; }
 .legal p:first-child { max-width: 760px; }
 .legal p:last-child { white-space: nowrap; }
 
-/* Each section's contents rise in, one after another, the first time it shows. */
+/* Each section's contents rise in, one after another, each time they scroll into view. */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: calc(var(--i, 0) * 110ms); }
-.section.in-view .reveal { opacity: 1; transform: none; }
-/* The home screen animates in as the page loads: the clip fades and settles, then the rest rises in turn (--d). */
-.enter { animation: enter 1s var(--ease) var(--d, 0ms) both; }
-.montage.enter { animation: settle 1.8s var(--ease) both; }
-.bar.enter { animation-name: drop; }
+.reveal.in-view { opacity: 1; transform: none; }
+/* The home screen animates in as the page loads, and again whenever it scrolls back into view: the clip fades and
+   settles, then the rest rises in turn (--d). The fixed top bar drops in once. */
+.bar.enter { animation: drop 1s var(--ease) var(--d, 0ms) both; }
 @keyframes drop { from { opacity: 0; transform: translateY(-16px); } }
+.hero .enter { opacity: 0; }
+.hero.in-view .enter { opacity: 1; animation: enter 1s var(--ease) var(--d, 0ms) both; }
+.hero.in-view .montage.enter { animation: settle 1.8s var(--ease) both; }
 @keyframes enter { from { opacity: 0; transform: translateY(24px); } }
 @keyframes settle { from { opacity: 0; transform: scale(1.06); } }
 .button { transition-property: opacity, transform, border-color, background-color; }
