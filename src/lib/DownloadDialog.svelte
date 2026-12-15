@@ -1,14 +1,20 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { links, steps } from '../content.ts'
   import Icon from './Icon.svelte'
 
   /** Opens over the page from the hero's download button: the three steps, one after another, then the release link. */
   let { open = $bindable(false) }: { open?: boolean } = $props()
   let dialog: HTMLDialogElement
+  // Counts the openings: the contents are rebuilt for each, so the steps play from the start, and stay while the
+  // dialog fades out.
+  let shown = $state(0)
 
   $effect(() => {
-    if (open && !dialog.open) dialog.showModal()
-    else if (!open && dialog.open) dialog.close()
+    if (open && !dialog.open) {
+      untrack(() => shown++)
+      dialog.showModal()
+    } else if (!open && dialog.open) dialog.close()
   })
 </script>
 
@@ -23,8 +29,7 @@
     if (event.target === dialog) open = false
   }}
 >
-  <!-- Rendered only while open, so the steps play from the start every time. -->
-  {#if open}
+  {#key shown}
     <div class="body">
       <div class="top">
         <h2 id="download-title">How it works</h2>
@@ -52,11 +57,19 @@
         Download from GitHub <Icon name="external" size={14} />
       </a>
     </div>
-  {/if}
+  {/key}
 </dialog>
 
 <style>
+  /* Fades and rises in, and back out; the backdrop fades with it. */
   .download {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.35s var(--ease),
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
     width: min(560px, calc(100% - 40px));
     max-height: calc(100% - 40px);
     padding: 0;
@@ -65,9 +78,34 @@
     background: var(--raised);
     color: var(--white);
   }
+  .download[open] {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .download[open] {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+  }
   .download::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0);
+    transition:
+      background-color 0.35s var(--ease),
+      backdrop-filter 0.35s var(--ease),
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+  .download[open]::backdrop {
     background: rgb(0 0 0 / 0.72);
     backdrop-filter: blur(4px);
+  }
+  @starting-style {
+    .download[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+      backdrop-filter: blur(0);
+    }
   }
   .body {
     display: flex;
@@ -117,7 +155,7 @@
     animation-delay: calc(var(--i) * 1s + 300ms);
   }
   .get {
-    align-self: flex-start;
+    width: 100%;
     animation-delay: calc(var(--i) * 1s + 600ms);
   }
   li {

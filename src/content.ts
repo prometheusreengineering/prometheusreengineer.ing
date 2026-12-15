@@ -66,7 +66,7 @@ export const tools: { name: string; text: string; href: string; icon: IconName; 
     name: 'Maven repository',
     text: 'minecraft-lib, jsonproxy and verity-api, for your own builds.',
     href: 'https://maven.prometheusreengineer.ing',
-    icon: 'lines',
+    icon: 'package',
     action: 'Browse',
   },
 ]

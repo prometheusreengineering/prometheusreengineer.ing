@@ -3,6 +3,7 @@
 
   let { name, size = 18 }: { name: IconName; size?: number } = $props()
   const outline = $derived(stroked.has(name))
+
 </script>
 
 <!-- Decorative: the link around it carries the label. -->
@@ -18,7 +19,7 @@
   stroke-linecap="round"
   stroke-linejoin="round"
   data-icon={name}
-><path d={icons[name]} /></svg>
+>{#each [icons[name]].flat() as d (d)}<path {d} />{/each}</svg>
 
 <style>
   .icon {
