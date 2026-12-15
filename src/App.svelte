@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { free, links, patches, sections, steps, tools } from './content.ts'
+  import { free, links, patches, sections, tools } from './content.ts'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
   import { startScroller, type Scroller } from './lib/fullpage.ts'
@@ -101,25 +101,7 @@
       </div>
       <p class="small reveal" style="--i: 4">Forge, NeoForge and Fabric · Windows, macOS and Linux</p>
     </div>
-    <a class="scroll-cue" href="#how" aria-label="Scroll to how it works"><Icon name="down" size={28} /></a>
-  </section>
-
-  <section class="section" data-anchor="how">
-    <div class="inner">
-      <h2 class="display reveal" style="--i: 0">One jar. Every patch.<br /><span class="dim">Nothing else to install.</span></h2>
-      <ol class="steps">
-        {#each steps as step, i (step.title)}
-          <li class="reveal" style="--i: {i + 1}">
-            <span class="number">{i + 1}</span>
-            <h3>{step.title}</h3>
-            <p>{step.text}</p>
-          </li>
-        {/each}
-      </ol>
-      <div class="actions start reveal" style="--i: 4">
-        <a class="button primary" href={links.loader}>Get the loader <Icon name="down" /></a>
-      </div>
-    </div>
+    <a class="scroll-cue" href="#patches" aria-label="Scroll to the patches"><Icon name="down" size={28} /></a>
   </section>
 
   <section class="section" data-anchor="patches">

@@ -12,7 +12,6 @@ export const links = {
 /** The page's sections, in order: fullPage.js anchors (the URL's #) and the navigation dots' tooltips. */
 export const sections = [
   { anchor: 'home', label: 'Home' },
-  { anchor: 'how', label: 'How it works' },
   { anchor: 'patches', label: 'Patches' },
   { anchor: 'tools', label: 'Tools' },
   { anchor: 'support', label: 'Support us' },
