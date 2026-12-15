@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { links, patches, sections, steps, tools } from '../src/content.ts'
+import { links, patches, sections, steps } from '../src/content.ts'
 
-const allLinks = [...Object.values(links), ...patches.map((p) => p.href), ...tools.map((t) => t.href)]
+const allLinks = Object.values(links)
 
 describe('content', () => {
   it('links only over https, to our own places or the services we name', () => {
@@ -21,9 +21,8 @@ describe('content', () => {
     }
   })
 
-  it('has one patch for each client, each with its own repository', () => {
+  it('has one patch for each client', () => {
     expect(patches.map((p) => p.client)).toEqual(['Lunar Client', 'Essential Mod', 'Dawn Client'])
-    expect(new Set(patches.map((p) => p.href)).size).toBe(patches.length)
   })
 
   it('names each section once, with a plain #anchor', () => {

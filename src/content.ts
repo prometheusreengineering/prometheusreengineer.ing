@@ -28,27 +28,24 @@ export const montage: { client: string; clip: Clip }[] = [
   { client: 'Essential Mod', clip: clip('essential-home') },
 ]
 
-/** The statement before the patches, lit word by word; the words from `accentFrom` on are in the accent. */
-export const statement = { words: ['Every', 'cosmetic.', 'Every', 'client', 'you', 'play.', 'For', 'free.'], accentFrom: 7 }
+/** The statement before the patches, lit word by word, a line for each sentence; the words from `accentFrom` on are in the accent. */
+export const statement = { words: ['Every', 'cosmetic.', 'Every', 'client', 'you', 'play.', 'For', 'free.'], accentFrom: 6 }
 
-export const patches: { client: string; text: string; clip: Clip; href: string }[] = [
+export const patches: { client: string; text: string; clip: Clip }[] = [
   {
     client: 'Lunar Client',
     text: 'Cosmetics, emotes, sprays, badges, Lunar+ colors, cloth cloaks and staff mods.',
     clip: clip('lunar-wardrobe'),
-    href: 'https://github.com/prometheusreengineering/minecraft-lunar',
   },
   {
     client: 'Essential Mod',
     text: 'Cosmetics and emotes, including legacy ones rotated out of the shop.',
     clip: clip('essential-wardrobe'),
-    href: 'https://github.com/prometheusreengineering/minecraft-essential',
   },
   {
     client: 'Dawn Client',
     text: 'Cosmetics.',
     clip: clip('dawn-wardrobe'),
-    href: 'https://github.com/prometheusreengineering/minecraft-dawn',
   },
 ]
 
@@ -82,11 +79,4 @@ export const faq = [
   { q: 'Can I get banned?', a: "Using a patch may go against a client's terms of service, and that risk is yours. We won't pretend otherwise." },
   { q: 'Does it cost anything?', a: "No. Not the loader, not the patches, not the tools. It's all free." },
   { q: 'How does it stay up to date?', a: 'Every launch, the loader asks GitHub for the latest patches. We typically resolve issues within a day or two after breaking changes.' },
-]
-
-/** The tools, listed in the footer. */
-export const tools: { name: string; href: string }[] = [
-  { name: 'Asset viewer', href: 'https://assetviewer.prometheusreengineer.ing' },
-  { name: 'Verity', href: 'https://github.com/prometheusreengineering/verity' },
-  { name: 'Maven repository', href: 'https://maven.prometheusreengineer.ing' },
 ]

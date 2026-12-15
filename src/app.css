@@ -1,8 +1,7 @@
-/* The logo's colors: black (its background, exactly), slate, ice, frost and white. */
+/* The logo's colors: black (its background, exactly), slate, ice, frost and white. Spacing keeps to a 4px grid. */
 :root {
   --black: #000;
   --raised: #0d0f13;
-  --card: #11141a;
   --line: #23272f;
   --slate: #383848;
   --ice: #a8b8c8;
@@ -15,38 +14,29 @@
   --body: 'Inter Variable', system-ui, sans-serif;
   --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* The sections' side padding, and the bar's: their contents line up. */
+  /* The sections' side padding: their contents line up. */
   --side: clamp(20px, 6vw, 100px);
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-/* A slim frost scrollbar on the page's black, without arrow buttons. Chrome, Edge and Safari take the
+/* A slim frost scrollbar over the page, its track see-through, without arrow buttons. Chrome, Edge and Safari take the
    ::-webkit-scrollbar rules (the standard properties would bring Chrome's arrows back); Firefox the standard ones. */
 @supports not selector(::-webkit-scrollbar) {
-  html { scrollbar-width: thin; scrollbar-color: var(--frost) var(--black); }
+  html { scrollbar-width: thin; scrollbar-color: var(--frost) transparent; }
 }
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
 ::-webkit-scrollbar-button { display: none; }
-::-webkit-scrollbar-track { background: var(--black); }
-::-webkit-scrollbar-thumb { background: var(--frost); border: 2px solid var(--black); border-radius: 3.75px; }
-::-webkit-scrollbar-thumb:hover { background: var(--white); }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--frost); background-clip: padding-box; border: 2px solid transparent; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--white); }
 /* The page holds still behind the download dialog. */
 :root:has(dialog[open]) { overflow: hidden; }
 body { margin: 0; background: var(--black); color: var(--white); font-family: var(--body); }
 a { color: var(--frost); transition: color 0.2s; }
 a:hover { color: var(--white); }
-/* Text links draw an underline in from the left on hover. */
-.footer-col a, .caption-head a {
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  transition: color 0.2s, background-size 0.35s var(--ease);
-}
-.footer-col a:hover, .caption-head a:hover { background-size: 100% 1px; }
-/* The selected world's name slides in when the home clip changes. */
-.swap { display: inline-block; animation: swap 0.5s var(--ease) both; }
-@keyframes swap { from { opacity: 0; transform: translateY(8px); } }
-:focus-visible { outline: 2px solid var(--frost); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--frost); outline-offset: 4px; border-radius: 6px; }
 h1, h2, h3 { font-family: var(--display); font-weight: 500; margin: 0; }
 p { margin: 0; }
 video { display: block; }
@@ -55,11 +45,28 @@ video { display: block; }
 .mono { font-family: var(--mono); font-size: 13px; color: var(--muted); }
 .small { font-size: 15px; color: var(--muted); }
 .lead { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.6; color: var(--ice); max-width: 640px; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.headline { font-size: clamp(48px, 7.2vw, 112px); line-height: 1; letter-spacing: -0.045em; }
+/* The selected world's name slides in when the home clip changes. */
+.swap { display: inline-block; animation: swap 0.5s var(--ease) both; }
+@keyframes swap { from { opacity: 0; transform: translateY(8px); } }
 
-/* The bar stays over every section, see-through over the home clips and dark once you scroll past them. */
+/* Buttons: 52px tall, 10px corners; side by side they sit 12px apart, a note next to one a little further. */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.actions > .small { margin-left: 12px; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px;
+  padding: 0 24px; border-radius: 10px; border: 1px solid var(--slate);
+  color: var(--white); text-decoration: none; font-weight: 600; font-size: 16px;
+  transition: transform 0.25s var(--ease), background-color 0.25s, border-color 0.25s, opacity 0.25s;
+}
+.button:hover { transform: translateY(-2px); border-color: var(--ice); color: var(--white); }
+.button.primary { background: var(--frost); border-color: var(--frost); color: var(--black); }
+.button.primary:hover { background: var(--white); border-color: var(--white); color: var(--black); }
+.button.glass { background: rgb(0 0 0 / 0.3); backdrop-filter: blur(6px); }
+
+/* The bar: floating over the page, centered, rounded like the buttons (16px outside, 10px for what sits 6px inside).
+   See-through over the home clip, darker once you scroll away from it (--h). */
 .bar {
-  /* A bar floating over the page, rounded like the buttons (16px outside, 10px for what sits 6px inside), centered: see-through over the home clip, darker once you scroll away (--h). */
   position: fixed; top: 16px; left: 50%; translate: -50% 0; z-index: 100; max-width: calc(100% - 32px);
   display: flex; align-items: center; gap: 4px; padding: 6px;
   border-radius: 16px; border: 1px solid rgb(248 248 248 / 0.1);
@@ -67,43 +74,26 @@ video { display: block; }
   backdrop-filter: blur(16px) saturate(140%);
   box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
 }
-.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); font-family: var(--display); font-weight: 700; font-size: 18px; }
-.brand img { border-radius: 8px; }
-.bar .brand { position: relative; z-index: 1; width: 40px; height: 40px; justify-content: center; border-radius: 10px; transition: background-color 0.2s; }
+.bar .brand { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; transition: background-color 0.2s; }
 .bar .brand img { border-radius: 6px; }
-.bar nav { display: flex; align-items: center; gap: 2px; font-size: 14px; }
-.bar nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 10px; text-decoration: none; color: var(--ice); transition: color 0.2s, background-color 0.2s; }
+.bar nav { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+.bar nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 10px; text-decoration: none; color: var(--ice); transition: color 0.2s, background-color 0.2s; }
 .bar nav a:hover, .bar nav a.current { color: var(--white); }
+.bar nav a.external { padding: 0 10px; }
 /* Every link lights up under the pointer, as the pill does for the current one. */
 .bar nav a:not(.current):hover, .bar .brand:not(.current):hover { background: rgb(248 248 248 / 0.06); }
-.bar nav a.external { padding: 0 10px; }
 .pill {
   position: absolute; top: 6px; left: 0; height: 40px; width: 0; border-radius: 10px; background: rgb(248 248 248 / 0.1); opacity: 0;
   transition: translate 0.45s var(--ease), width 0.45s var(--ease), opacity 0.3s;
 }
 .pill.shown { opacity: 1; }
-.divider { width: 1px; height: 20px; margin: 0 6px; background: rgb(248 248 248 / 0.12); }
-.button.small { min-height: 0; height: 40px; padding: 0 18px; font-size: 14px; border-radius: 10px; margin-left: 4px; }
+.divider { width: 1px; height: 20px; margin: 0 8px; background: rgb(248 248 248 / 0.12); }
+.button.small { height: 40px; padding: 0 16px; font-size: 14px; margin-left: 4px; }
 .button.small:hover { transform: none; }
 
 .section { position: relative; }
 .section + .section { border-top: 1px solid var(--line); }
-.inner { width: 100%; max-width: 1440px; margin: 0 auto; padding: 140px var(--side) 120px; display: flex; flex-direction: column; gap: 28px; }
-.headline { font-size: clamp(48px, 7.2vw, 112px); line-height: 1; letter-spacing: -0.045em; }
-
-/* Buttons side by side sit close together; a note next to a button keeps a little more room. */
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.actions > .small { margin-left: 12px; }
-.button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px;
-  padding: 0 28px; border-radius: 10px; border: 1px solid var(--slate);
-  color: var(--white); text-decoration: none; font-weight: 600; font-size: 16px;
-  transition: transform 0.25s var(--ease), background-color 0.25s, border-color 0.25s;
-}
-.button:hover { transform: translateY(-2px); border-color: var(--ice); color: var(--white); }
-.button.primary { background: var(--frost); border-color: var(--frost); color: var(--black); }
-.button.primary:hover { background: var(--white); border-color: var(--white); color: var(--black); }
-.button.glass { background: rgb(0 0 0 / 0.3); backdrop-filter: blur(6px); }
+.inner { width: 100%; max-width: 1440px; margin: 0 auto; padding: 128px var(--side); display: flex; flex-direction: column; gap: 24px; }
 
 /* Home: the clips fill the window, the character on the right; the headline sits on the shaded left. */
 .hero { height: 100vh; min-height: 640px; overflow: hidden; }
@@ -114,19 +104,20 @@ video { display: block; }
   position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.7) 38%, rgb(0 0 0 / 0) 70%), linear-gradient(0deg, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0) 30%);
 }
-.hero-text { position: absolute; left: var(--side); bottom: 120px; width: min(640px, calc(100% - 2 * var(--side))); display: flex; flex-direction: column; gap: 28px; }
-.hero h1 { font-size: clamp(64px, 8.4vw, 120px); line-height: 0.95; letter-spacing: -0.045em; }
+.hero-text { position: absolute; left: var(--side); bottom: 128px; width: min(640px, calc(100% - 2 * var(--side))); display: flex; flex-direction: column; gap: 24px; }
+/* One line, sized to fit beside the character. */
+.hero h1 { font-size: clamp(40px, 6.6vw, 112px); line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
 .hero .actions { padding-top: 8px; }
-.now-playing { position: absolute; right: var(--side); bottom: 120px; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+.now-playing { position: absolute; right: var(--side); bottom: 128px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .now-playing .mono { font-size: 12px; color: var(--ice); text-transform: uppercase; letter-spacing: 0.04em; }
 .dots { display: flex; gap: 8px; }
-.dot { width: 16px; height: 4px; padding: 0; border: 0; border-radius: 2px; background: var(--slate); cursor: pointer; transition: width 0.3s var(--ease), background-color 0.3s; }
-.dot.current { width: 40px; background: var(--frost); }
-.dot:hover { background: var(--ice); }
-.scroll-cue { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; font-size: 12px; color: var(--muted); text-decoration: none; }
+.dot { width: 16px; height: 4px; padding: 0; border: 0; border-radius: 2px; background: rgb(248 248 248 / 0.3); cursor: pointer; transition: width 0.3s var(--ease), background-color 0.3s; }
+.dot:hover { background: rgb(248 248 248 / 0.6); }
+.dot.current { width: 40px; background: var(--white); }
+.scroll-cue { position: absolute; left: 50%; bottom: 32px; translate: -50% 0; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); text-decoration: none; }
 
-/* The statement and the clips. Without motion they follow each other down the page: the statement, then the clips in
-   a zigzag (each two thirds of the width, its caption the rest, alternating sides). */
+/* The statement, a line a sentence, and the clips. Without motion they follow each other down the page: the
+   statement, then the clips in a zigzag (each two thirds of the width, its caption the rest, alternating sides). */
 .statement-inner { min-height: 100vh; justify-content: center; }
 .words { font-size: clamp(52px, 8.9vw, 128px); line-height: 1; letter-spacing: -0.045em; max-width: 1240px; }
 .words .accent-word { color: var(--frost); }
@@ -136,41 +127,38 @@ video { display: block; }
 .reel { margin: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 .reel:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 .reel:nth-child(even) .frame { order: 2; }
-.reel figcaption { display: flex; flex-direction: column; gap: 16px; max-width: 400px; }
-.aside { max-width: 1440px; margin: 0 auto; padding: 72px var(--side) 120px; font-size: 18px; color: var(--muted); }
+.reel figcaption { display: flex; flex-direction: column; gap: 12px; max-width: 400px; }
+.reel-client { font-family: var(--display); font-size: 28px; font-weight: 500; }
+.reel p { font-size: 16px; line-height: 1.6; color: var(--ice); }
+.frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--raised); transition: border-color 0.3s; }
+.frame video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: scale 0.6s var(--ease); }
+.reel:hover .frame { border-color: var(--slate); }
+.reel:hover .frame video { scale: 1.02; }
+.track { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgb(248 248 248 / 0.12); }
+.fill { height: 100%; background: var(--frost); transform-origin: 0 50%; transition: transform 0.25s linear; }
+.aside { max-width: 1440px; margin: 0 auto; padding: 64px var(--side) 128px; font-size: 18px; color: var(--muted); }
 /* With motion, the section is a long scroll whose stage stays on screen (stage() in App.svelte): the statement lights
-   up, then each clip comes up over it as a card, the earlier ones pushed back underneath. */
+   up, then each clip comes up over it as a card, the earlier ones pushed back underneath. Its corners nest the
+   frame's: 32px outside, 16px for the frame 16px inside. */
 .statement.staged { height: 600vh; }
 .staged .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .staged .statement-inner { height: 100vh; transform-origin: 50% 50%; }
 .staged .reels { position: absolute; inset: 0; padding: 0; max-width: none; pointer-events: none; }
+.staged .reel:nth-child(even) { padding: 16px 16px 16px 32px; }
 .staged .reel {
   position: absolute; left: 50%; top: 50%; width: min(1180px, calc(100% - 2 * var(--side)));
-  padding: 24px; border-radius: 24px; border: 1px solid var(--line); background: var(--raised);
+  padding: 16px 32px 16px 16px; border-radius: 32px; border: 1px solid var(--line); background: var(--raised);
   box-shadow: 0 -24px 64px rgb(0 0 0 / 0.6); pointer-events: auto; visibility: hidden;
 }
 .staged .aside { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--side) 32px; text-align: center; opacity: 0; }
-.frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--raised); transition: border-color 0.3s; }
-.frame video { transition: scale 0.6s var(--ease); }
-.reel:hover .frame { border-color: var(--slate); }
-.reel:hover .frame video { scale: 1.02; }
-.frame video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(248 248 248 / 0.12); }
-.fill { height: 100%; background: var(--frost); transform-origin: 0 50%; transition: transform 0.25s linear; }
-.caption-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-.reel-client { font-family: var(--display); font-size: 28px; font-weight: 500; }
-.caption-head a { font-size: 15px; color: var(--ice); text-decoration: none; }
-.caption-head a:hover { color: var(--white); }
-.reel p { font-size: 16px; line-height: 1.6; color: var(--ice); }
-.aside { font-size: 18px; color: var(--muted); }
 
 /* Tested: one square per game, lit one after another. */
-.status { display: flex; align-items: center; gap: 10px; color: var(--ice); }
+.status { display: flex; align-items: center; gap: 8px; color: var(--ice); }
 .led { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); }
 .status.failing .led { background: var(--fail); }
 .num { font-variant-numeric: tabular-nums; }
 .tested .lead { max-width: 760px; }
-.suites { display: flex; flex-direction: column; gap: 18px; margin-top: 28px; }
+.suites { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
 .suite { display: grid; grid-template-columns: 200px minmax(0, 1fr) 140px; align-items: center; gap: 24px; }
 .suite-name { font-size: 17px; font-weight: 500; }
 /* Whole-pixel squares, as many to a row as fit: a fraction of the width rounds to squares of uneven sizes. */
@@ -182,62 +170,42 @@ video { display: block; }
 .suite-count { justify-self: end; color: var(--ice); }
 
 /* Install: three numbered steps. */
-.steps { margin: 52px 0 36px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
-.steps li { display: flex; flex-direction: column; gap: 16px; padding-top: 28px; border-top: 1px solid var(--slate); }
+.steps { margin: 48px 0 32px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+.steps li { display: flex; flex-direction: column; gap: 16px; padding-top: 32px; border-top: 1px solid var(--slate); }
 .step-number { font-family: var(--display); font-size: 72px; line-height: 1; font-weight: 500; color: var(--frost); }
 .step-title { font-family: var(--display); font-size: 26px; font-weight: 500; }
 .step-text { font-size: 17px; line-height: 1.6; color: var(--ice); }
 
 /* Questions: one answer open at a time (details with the same name). */
 .faq-layout { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 80px; align-items: start; }
-.faq-intro { display: flex; flex-direction: column; gap: 28px; }
+.faq-intro { display: flex; flex-direction: column; gap: 24px; }
 .faq-intro .headline { font-size: clamp(48px, 6vw, 88px); }
-.faq { border-top: 1px solid var(--line); }
+.faq { border-top: 1px solid var(--line); interpolate-size: allow-keywords; }
 .faq details { border-bottom: 1px solid var(--line); }
 .faq summary {
-  display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 26px 0; cursor: pointer; list-style: none;
-  font-family: var(--display); font-size: clamp(20px, 2vw, 26px); font-weight: 500;
+  display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 0; cursor: pointer; list-style: none;
+  font-family: var(--display); font-size: clamp(20px, 2vw, 26px); font-weight: 500; transition: color 0.2s;
 }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary { transition: color 0.2s; }
 .faq summary:hover { color: var(--frost); }
+.plus { display: flex; color: var(--frost); transition: transform 0.3s var(--ease); }
+.faq details[open] .plus { transform: rotate(45deg); }
 /* An answer slides open and shut (where the browser can animate a details' height; elsewhere it opens at once), its
    text rising in as it opens. */
-.faq { interpolate-size: allow-keywords; }
 .faq details::details-content {
   block-size: 0; overflow: hidden;
   transition: block-size 0.45s var(--ease), content-visibility 0.45s allow-discrete;
 }
 .faq details[open]::details-content { block-size: auto; }
+.faq details p { padding: 0 80px 24px 0; font-size: 18px; line-height: 1.6; color: var(--ice); }
 .faq details[open] p { animation: answer 0.5s var(--ease) 0.08s both; }
-@keyframes answer { from { opacity: 0; transform: translateY(-10px); } }
-.plus { font-size: 28px; color: var(--frost); transition: transform 0.3s var(--ease); }
-.faq details[open] .plus { transform: rotate(45deg); }
-.faq details p { padding: 0 80px 28px 0; font-size: 18px; line-height: 1.6; color: var(--ice); }
+@keyframes answer { from { opacity: 0; transform: translateY(-12px); } }
 
-/* Support: the downloads, counted up. */
-.support .inner { min-height: 90vh; justify-content: center; gap: 20px; }
-.count { font-family: var(--display); font-size: clamp(88px, 14vw, 200px); line-height: 0.9; font-weight: 500; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; margin-top: 8px; }
+/* Support: the downloads, counted up; the page ends here. */
+.support .inner { min-height: 100vh; justify-content: center; gap: 24px; }
+.count { font-family: var(--display); font-size: clamp(88px, 14vw, 200px); line-height: 0.9; font-weight: 500; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .count-line { font-family: var(--display); font-size: clamp(32px, 3.9vw, 56px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em; }
-.support-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; margin-top: 36px; flex-wrap: wrap; }
-
-/* Footer: the clip once more behind the last call, then the links. */
-.finale { position: relative; height: 640px; overflow: hidden; }
-.finale video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.finale-shade { position: absolute; inset: 0; background: linear-gradient(0deg, #000 0%, rgb(0 0 0 / 0.75) 45%, rgb(0 0 0 / 0.55) 100%); }
-.finale-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; padding: 0 var(--side); }
-.take-back { font-family: var(--display); font-size: clamp(72px, 11vw, 160px); line-height: 0.95; font-weight: 500; letter-spacing: -0.05em; }
-.finale .lead { max-width: none; }
-.footer-body { padding-top: 64px; padding-bottom: 48px; gap: 56px; }
-.footer-grid { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 200px); gap: 48px; }
-.footer-grid .brand { align-self: start; font-size: 20px; }
-.footer-col { display: flex; flex-direction: column; gap: 14px; }
-.footer-col p { font-size: 14px; color: var(--muted); }
-.footer-col a { font-size: 16px; color: var(--white); text-decoration: none; }
-.footer-col a:hover { color: var(--frost); }
-.legal { padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 48px; font-size: 13px; line-height: 1.6; color: var(--muted); }
-.legal p:first-child { max-width: 760px; }
-.legal p:last-child { white-space: nowrap; }
+.support-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; margin-top: 32px; flex-wrap: wrap; }
 
 /* Each element rises in as it scrolls onto the screen, and sinks back as it scrolls off: --p is its progress
    (lib/motion.ts). */
@@ -253,7 +221,6 @@ video { display: block; }
 .montage { scale: calc(1 + var(--h, 0) * 0.12); }
 .hero-text { opacity: calc(1 - var(--h, 0) * 2.2); translate: 0 calc(var(--h, 0) * -120px); }
 .now-playing, .scroll-cue { filter: opacity(max(0, calc(1 - var(--h, 0) * 2))); }
-.button { transition-property: opacity, transform, border-color, background-color; }
 
 /* Narrow windows: the columns stack, the clip centers on the character, and the reels line up. */
 @media (max-width: 900px) {
@@ -261,24 +228,17 @@ video { display: block; }
   .montage video { width: 100%; }
   .shade { background: linear-gradient(0deg, rgb(0 0 0 / 0.95) 0%, rgb(0 0 0 / 0.6) 55%, rgb(0 0 0 / 0.2) 100%); }
   .hero-text { bottom: 96px; }
-  .now-playing { left: var(--side); right: auto; bottom: 40px; align-items: flex-start; }
+  .now-playing { left: var(--side); right: auto; bottom: 40px; }
   .scroll-cue { display: none; }
   .reels { gap: 48px; }
   .reel, .reel:nth-child(even) { grid-template-columns: 1fr; gap: 16px; }
   .reel:nth-child(even) .frame { order: 0; }
-  .suite { grid-template-columns: 1fr; gap: 10px; }
+  .suite { grid-template-columns: 1fr; gap: 8px; }
   .suite-count { justify-self: start; }
   .steps { grid-template-columns: 1fr; gap: 32px; }
   .faq-layout { grid-template-columns: 1fr; gap: 40px; }
   .faq details p { padding-right: 0; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
-  .footer-grid .brand { grid-column: 1 / -1; }
-  .legal { flex-direction: column; gap: 12px; }
-  .inner { padding-top: 104px; padding-bottom: 88px; }
-}
-
-@media (max-width: 600px) {
-  .brand { font-size: 16px; }
+  .inner { padding-top: 96px; padding-bottom: 96px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { media } from './setup.ts'
 
 const { default: App } = await import('../src/App.svelte')
-const { downloads, faq, links, montage, patches, sections, steps, suites, tools } = await import('../src/content.ts')
+const { downloads, faq, links, montage, patches, sections, statement, steps, suites } = await import('../src/content.ts')
 const games = suites.reduce((sum, suite) => sum + suite.games, 0)
 
 /** An IntersectionObserver the test drives by hand; `all` keeps every one the page made. */
@@ -59,15 +59,16 @@ describe('App', () => {
     }
   })
 
-  it('shows each patch with its clip and source, and every tool in the footer', () => {
+  it('shows each patch with its clip, and the statement a line a sentence', () => {
     render(App)
     for (const patch of patches) {
       const figure = screen.getByText(patch.client, { selector: '.reel-client' }).closest('figure')!
       expect(figure.querySelector('video')!.getAttribute('src')).toBe(patch.clip.src)
-      expect(within(figure).getByRole('link', { name: 'Source ↗' }).getAttribute('href')).toBe(patch.href)
+      expect(figure.querySelector('a')).toBeNull()
     }
-    const footer = within(document.querySelector<HTMLElement>('footer')!)
-    for (const tool of tools) expect(footer.getByRole('link', { name: tool.name }).getAttribute('href')).toBe(tool.href)
+    const sentences = statement.words.join(' ').split(/(?<=\.) /)
+    expect(document.querySelectorAll('.words br')).toHaveLength(sentences.length - 1)
+    expect(document.querySelector('footer')).toBeNull()
     expect(screen.getByRole('link', { name: 'Support us on Ko-fi' }).getAttribute('href')).toBe(links.kofi)
     for (const item of faq) expect(screen.getByText(item.q)).toBeTruthy()
   })

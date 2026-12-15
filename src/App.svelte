@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { downloads, faq, links, montage, patches, sections, statement, steps, suites, tools, unitTests } from './content.ts'
+  import { downloads, faq, links, montage, patches, sections, statement, steps, suites, unitTests } from './content.ts'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
   import { bySection, countUp, playInView, reducedMotion, scrub, track, wordByWord } from './lib/motion.ts'
@@ -10,8 +10,7 @@
   let hero: HTMLElement
   let downloading = $state(false)
 
-  // The bar lights the link of the section in the middle of the screen: the logo for the home screen, and the last
-  // link (Support) through the footer.
+  // The bar lights the link of the section in the middle of the screen, the logo for the home screen.
   let current = $state('home')
   let bar: HTMLElement | undefined = $state()
   const navLinks: Record<string, HTMLAnchorElement> = $state({})
@@ -76,6 +75,8 @@
   $effect(() => {
     const still = reducedMotion()
     clips.forEach((video, i) => {
+      // The home clips play a fifth faster than recorded, to keep the montage moving.
+      video.playbackRate = 1.2
       if (i === playing && heroVisible && !still) {
         void video.play().catch(() => {})
       } else {
@@ -168,7 +169,7 @@
     </div>
     <div class="shade" aria-hidden="true"></div>
     <div class="hero-text">
-      <h1 class="enter" style="--d: 300ms">Fire,<br /><span class="accent">taken back.</span></h1>
+      <h1 class="enter" style="--d: 300ms">Fire, <span class="accent">taken back.</span></h1>
       <p class="lead enter" style="--d: 450ms">
         Prometheus for Minecraft unlocks every cosmetic in Lunar Client, Essential Mod and Dawn Client, client-side.
         Free, open source, and kept up to date for you.
@@ -181,14 +182,14 @@
       </div>
     </div>
     <div class="now-playing enter" style="--d: 750ms">
-      <p class="mono" aria-live="polite">Now playing · {#key playing}<span class="swap">{montage[playing].client}</span>{/key}</p>
+      <p class="mono" aria-live="polite">Now playing: {#key playing}<span class="swap">{montage[playing].client}</span>{/key}</p>
       <div class="dots">
         {#each montage as shot, i (shot.client)}
           <button type="button" class="dot" class:current={i === playing} aria-label="Show {shot.client}" aria-pressed={i === playing} onclick={() => (playing = i)}></button>
         {/each}
       </div>
     </div>
-    <a class="scroll-cue mono enter" style="--d: 900ms" href="#patches">scroll ↓</a>
+    <a class="scroll-cue mono enter" style="--d: 900ms" href="#patches">Scroll <Icon name="arrow-down" size={14} /></a>
   </section>
 
   <!-- The statement and the clips share one long section whose inside stays on screen: scrolling through it lights the
@@ -198,7 +199,7 @@
       <div class="inner statement-inner" bind:this={statementInner}>
         <h2 class="words" use:wordByWord={{ manual: true }} bind:this={statementWords}>
           {#each statement.words as word, i (i)}
-            <span class:accent-word={i >= statement.accentFrom}>{word}</span>{' '}
+            <span class:accent-word={i >= statement.accentFrom}>{word}</span>{#if word.endsWith('.') && i < statement.words.length - 1}<br />{:else}{' '}{/if}
           {/each}
         </h2>
       </div>
@@ -223,10 +224,7 @@
               <div class="track" aria-hidden="true"><div class="fill" style="transform: scaleX({progress[i]})"></div></div>
             </div>
             <figcaption>
-              <div class="caption-head">
-                <span class="reel-client">{patch.client}</span>
-                <a href={patch.href} target="_blank" rel="noopener">Source ↗</a>
-              </div>
+              <span class="reel-client">{patch.client}</span>
               <p>{patch.text}</p>
             </figcaption>
           </figure>
@@ -275,7 +273,7 @@
       </ol>
       <div class="actions start reveal" style="--i: 4">
         {@render downloadButton()}
-        <span class="small">Forge, NeoForge and Fabric · Windows, macOS and Linux</span>
+        <span class="small">Forge, NeoForge and Fabric, on Windows, macOS and Linux</span>
       </div>
     </div>
   </section>
@@ -289,7 +287,7 @@
       <div class="faq reveal" style="--i: 2">
         {#each faq as item, i (item.q)}
           <details name="faq" open={i === 0}>
-            <summary>{item.q}<span class="plus" aria-hidden="true">+</span></summary>
+            <summary>{item.q}<span class="plus"><Icon name="plus" size={24} /></span></summary>
             <p>{item.a}</p>
           </details>
         {/each}
@@ -308,51 +306,13 @@
         </p>
         <div class="actions start reveal" style="--i: 1">
           <a class="button primary" href={links.kofi} target="_blank" rel="noopener">Support us on Ko-fi</a>
-          <a class="button" href={links.discord} target="_blank" rel="noopener">Join the Discord ↗</a>
-          <a class="button" href={links.github} target="_blank" rel="noopener">Star us on GitHub ↗</a>
+          <a class="button" href={links.discord} target="_blank" rel="noopener"><Icon name="discord" /> Join the Discord</a>
+          <a class="button" href={links.github} target="_blank" rel="noopener"><Icon name="github" /> Star us on GitHub</a>
         </div>
       </div>
     </div>
   </section>
 
-  <footer class="section footer">
-    <div class="finale">
-      <video use:playInView src={montage[1].clip.src} poster={montage[1].clip.poster} muted loop playsinline preload="none" aria-hidden="true"></video>
-      <div class="finale-shade" aria-hidden="true"></div>
-      <div class="finale-text">
-        <p class="take-back" use:wordByWord>Take it <span class="accent">back.</span></p>
-        <p class="lead reveal" style="--i: 1">Install the loader once. It does the rest.</p>
-        <div class="reveal" style="--i: 2">{@render downloadButton()}</div>
-      </div>
-    </div>
-    <div class="inner footer-body">
-      <div class="footer-grid">
-        <a class="brand" href="#home"><img src="/logo.png" alt="" width="40" height="40" /><span>Prometheus Reengineering</span></a>
-        <div class="footer-col">
-          <p>Patches</p>
-          {#each patches as patch (patch.client)}<a href={patch.href} target="_blank" rel="noopener">{patch.client}</a>{/each}
-        </div>
-        <div class="footer-col">
-          <p>Tools</p>
-          {#each tools as tool (tool.name)}<a href={tool.href} target="_blank" rel="noopener">{tool.name}</a>{/each}
-        </div>
-        <div class="footer-col">
-          <p>Community</p>
-          <a href={links.github} target="_blank" rel="noopener">GitHub ↗</a>
-          <a href={links.discord} target="_blank" rel="noopener">Discord ↗</a>
-          <a href={links.kofi} target="_blank" rel="noopener">Ko-fi ↗</a>
-        </div>
-      </div>
-      <div class="legal">
-        <p>
-          For educational purposes only. Not affiliated with or endorsed by Mojang, Microsoft, Lunar Client, Essential Mod,
-          Dawn Client or their developers. Using a patch may go against a client's terms of service: you use it at your own
-          risk.
-        </p>
-        <p>AGPL-3.0-or-later © Prometheus Reengineering</p>
-      </div>
-    </div>
-  </footer>
 </main>
 
 <DownloadDialog bind:open={downloading} />
