@@ -92,6 +92,8 @@ describe('App', () => {
     window.dispatchEvent(new Event('scroll'))
     await new Promise((resolve) => requestAnimationFrame(resolve))
   }
+  /** Puts a tall section just below the screen, so its elements wait for their own place on screen. */
+  const below = (section: Element) => (section.getBoundingClientRect = () => ({ top: window.innerHeight, height: 2000 }) as DOMRect)
   const progress = (element: Element) => Number((element as HTMLElement).style.getPropertyValue('--p'))
 
   it('moves everything with the scroll, both ways: an element rises in as it enters, and the numbers count', async () => {
@@ -100,6 +102,7 @@ describe('App', () => {
     const tested = document.getElementById('tested')!
     const lead = tested.querySelector('.lead.reveal')!
     const num = tested.querySelector('.num')!
+    below(tested)
     await place(lead, window.innerHeight)
     await place(num, window.innerHeight)
     expect(progress(lead)).toBe(0)
@@ -123,8 +126,14 @@ describe('App', () => {
     const words = [...headline.querySelectorAll<HTMLElement>('.w')].map((w) => w.textContent)
     expect(words).toEqual(['Install', 'once.', "That's", 'it.'])
     expect(headline.textContent).toBe("Install once. That's it.")
+    const install = headline.closest('.section')!
+    below(install)
     await place(headline, window.innerHeight)
     expect(progress(headline)).toBe(0)
+    // Once its section is centered on screen it's lit, wherever the headline itself is.
+    install.getBoundingClientRect = () => ({ top: window.innerHeight / 2 - 1000, height: 2000 }) as DOMRect
+    await place(headline, window.innerHeight)
+    expect(progress(headline)).toBe(1)
   })
 
   it('shows everything as it ends, final numbers included, when the user asked for less motion', () => {

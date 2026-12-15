@@ -14,8 +14,23 @@ export const entering =
   (top, _height, screen) =>
     (screen * from - top - offset) / (screen * (from - to))
 
-/** Across a tall section with a sticky inside: from its top at the screen's top to its bottom at the screen's bottom. */
-export const through: Range = (top, height, screen) => -top / Math.max(1, height - screen)
+/**
+ * The element's own range, but done at the latest once its section is centered on screen, or wholly on screen when
+ * it's shorter than the screen (the last one can't reach the middle). Nothing waits for its section to scroll past.
+ */
+export function bySection(node: Element, range: Range): Range {
+  const section = node.closest('.section')
+  if (!section) return range
+  return (top, height, screen) => {
+    const box = section.getBoundingClientRect()
+    const end = Math.max(screen / 2 - box.height / 2, screen - box.height)
+    return Math.max(range(top, height, screen), (screen - box.top) / Math.max(1, screen - end))
+  }
+}
+
+/** Across a tall section with a sticky inside: from its top at the screen's top until three quarters through, so the
+ * finished state holds on screen for the last quarter before the section scrolls away. */
+export const through: Range = (top, height, screen) => -top / Math.max(1, (height - screen) * 0.75)
 
 type Tracked = { range: Range; apply: (p: number) => void; measure: Element }
 const tracked = new Set<Tracked>()
@@ -59,9 +74,9 @@ export function track(node: HTMLElement, range: Range, apply = setProgress(node,
   }
 }
 
-/** Svelte action: tracks the element with `range` (entering the screen by default), setting --p. */
+/** Svelte action: tracks the element with `range` (entering the screen by default) or its section, setting --p. */
 export function scrub(node: HTMLElement, range: Range = entering()) {
-  return { destroy: track(node, range) }
+  return { destroy: track(node, bySection(node, range)) }
 }
 
 /**
@@ -101,7 +116,7 @@ export function wordByWord(node: HTMLElement, { sticky = false }: { sticky?: boo
   node.classList.add('scrub-words')
   node.style.setProperty('--n', String(n))
   const section = sticky ? (node.closest('.section') ?? node) : node
-  return { destroy: track(node, sticky ? through : entering(0.92, 0.4), setProgress(node, '--p'), section) }
+  return { destroy: track(node, sticky ? through : bySection(node, entering(0.92, 0.4)), setProgress(node, '--p'), section) }
 }
 
 const format = (n: number) => n.toLocaleString('en-US')
@@ -112,7 +127,7 @@ export function countUp(node: HTMLElement, { to }: { to: number }) {
   let progress = reducedMotion() ? 1 : 0
   const show = () => (node.textContent = format(Math.round(target * (1 - Math.pow(1 - progress, 2)))))
   show()
-  const stop = track(node, entering(1, 0.45), (p) => {
+  const stop = track(node, bySection(node, entering(1, 0.45)), (p) => {
     progress = p
     show()
   })

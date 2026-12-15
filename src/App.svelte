@@ -3,7 +3,7 @@
   import { downloads, faq, links, montage, patches, sections, statement, steps, suites, tools, unitTests } from './content.ts'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
-  import { countUp, entering, playInView, reducedMotion, scrub, track, wordByWord } from './lib/motion.ts'
+  import { bySection, countUp, entering, playInView, reducedMotion, scrub, track, wordByWord } from './lib/motion.ts'
   import { cached, load, type Stats } from './lib/stats.ts'
 
   let pages: HTMLElement
@@ -44,10 +44,10 @@
   onMount(() => {
     if (!cached()) void load(shipped).then((read) => (stats = read))
     // Everything moves with the scroll: each revealed element rises in as it enters the screen (one after another
-    // when side by side, by --i), and the home screen recedes as you scroll away from it
+    // when side by side, by --i), and is in place once its section is centered, and the home screen recedes as you scroll away from it
     // (--h, on the root so the top bar darkens with it).
     const stops = [...pages.querySelectorAll<HTMLElement>('.reveal')].map((element) =>
-      track(element, entering(0.95, 0.65, Number(element.style.getPropertyValue('--i') || 0) * 48)),
+      track(element, bySection(element, entering(0.95, 0.65, Number(element.style.getPropertyValue('--i') || 0) * 48))),
     )
     stops.push(track(hero, (top, _height, screen) => -top / (screen * 0.8), (p) => document.documentElement.style.setProperty('--h', p.toFixed(3))))
     if (reducedMotion()) return
