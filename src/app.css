@@ -91,7 +91,9 @@ video { display: block; }
 .inner { width: 100%; max-width: 1440px; margin: 0 auto; padding: 140px var(--side) 120px; display: flex; flex-direction: column; gap: 28px; }
 .headline { font-size: clamp(48px, 7.2vw, 112px); line-height: 1; letter-spacing: -0.045em; }
 
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+/* Buttons side by side sit close together; a note next to a button keeps a little more room. */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.actions > .small { margin-left: 12px; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px;
   padding: 0 28px; border-radius: 10px; border: 1px solid var(--slate);
