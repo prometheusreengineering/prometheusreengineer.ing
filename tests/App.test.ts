@@ -96,26 +96,31 @@ describe('App', () => {
   const below = (section: Element) => (section.getBoundingClientRect = () => ({ top: window.innerHeight, height: 2000 }) as DOMRect)
   const progress = (element: Element) => Number((element as HTMLElement).style.getPropertyValue('--p'))
 
-  it('moves everything with the scroll, both ways: an element rises in as it enters, and the numbers count', async () => {
+  it('moves everything with the scroll, both ways: an element rises in as its section comes up, and the numbers count', async () => {
     observe()
     render(App)
     const tested = document.getElementById('tested')!
     const lead = tested.querySelector('.lead.reveal')!
     const num = tested.querySelector('.num')!
-    below(tested)
-    await place(lead, window.innerHeight)
-    await place(num, window.innerHeight)
+    const screen = window.innerHeight
+    /** Scrolls the section's top to `top`, its lead and number a little below it. */
+    const at = async (top: number) => {
+      tested.getBoundingClientRect = () => ({ top, height: screen }) as DOMRect
+      num.getBoundingClientRect = () => ({ top: top + 60, height: 100 }) as DOMRect
+      await place(lead, top + 160)
+    }
+    await at(screen)
     expect(progress(lead)).toBe(0)
     expect(num.textContent).toBe('0')
-    await place(lead, window.innerHeight * 0.8)
+    await at(screen * 0.6)
     expect(progress(lead)).toBeGreaterThan(0)
     expect(progress(lead)).toBeLessThan(1)
-    await place(lead, 0)
-    await place(num, 0)
+    // In place once the section is centered (here, as tall as the screen, at the top).
+    await at(0)
     expect(progress(lead)).toBe(1)
     expect(num.textContent).toBe(String(games))
     // Scrolling back up plays it backwards.
-    await place(lead, window.innerHeight)
+    await at(screen)
     expect(progress(lead)).toBe(0)
   })
 

@@ -15,16 +15,21 @@ export const entering =
     (screen * from - top - offset) / (screen * (from - to))
 
 /**
- * The element's own range, but done at the latest once its section is centered on screen, or wholly on screen when
- * it's shorter than the screen (the last one can't reach the middle). Nothing waits for its section to scroll past.
+ * Progress from the element's section, spread over its whole scroll: the section runs from its top at the screen's
+ * bottom to centered on screen (or wholly on screen when shorter than the screen, as the last one can't reach the
+ * middle), and each element plays over a stretch of that set by how far down the section it sits, plus `delay` for
+ * elements side by side. So every element is in place once its section is centered, and none finishes early.
  */
-export function bySection(node: Element, range: Range): Range {
+export function bySection(node: Element, delay = 0): Range {
   const section = node.closest('.section')
-  if (!section) return range
-  return (top, height, screen) => {
+  if (!section) return entering(0.95, 0.5, delay * 400)
+  return (top, _height, screen) => {
     const box = section.getBoundingClientRect()
     const end = Math.max(screen / 2 - box.height / 2, screen - box.height)
-    return Math.max(range(top, height, screen), (screen - box.top) / Math.max(1, screen - end))
+    const progress = (screen - box.top) / Math.max(1, screen - end)
+    const depth = Math.min(1, Math.max(0, (top - box.top) / Math.max(1, box.height)))
+    const start = Math.min(0.55, 0.6 * depth + delay)
+    return (progress - start) / Math.max(0.05, 1 - start - 0.05)
   }
 }
 
@@ -70,9 +75,9 @@ export function track(node: HTMLElement, range: Range, apply = setProgress(node,
   }
 }
 
-/** Svelte action: tracks the element with `range` (entering the screen by default) or its section, setting --p. */
-export function scrub(node: HTMLElement, range: Range = entering()) {
-  return { destroy: track(node, bySection(node, range)) }
+/** Svelte action: tracks the element with `range`, or its place in its section (bySection), setting --p. */
+export function scrub(node: HTMLElement, range?: Range) {
+  return { destroy: track(node, range ?? bySection(node)) }
 }
 
 /**
@@ -112,7 +117,7 @@ export function wordByWord(node: HTMLElement, { manual = false }: { manual?: boo
   node.classList.add('scrub-words')
   node.style.setProperty('--n', String(n))
   if (manual) return
-  return { destroy: track(node, bySection(node, entering(0.92, 0.4))) }
+  return { destroy: track(node, bySection(node)) }
 }
 
 const format = (n: number) => n.toLocaleString('en-US')
@@ -123,7 +128,7 @@ export function countUp(node: HTMLElement, { to }: { to: number }) {
   let progress = reducedMotion() ? 1 : 0
   const show = () => (node.textContent = format(Math.round(target * (1 - Math.pow(1 - progress, 2)))))
   show()
-  const stop = track(node, bySection(node, entering(1, 0.45)), (p) => {
+  const stop = track(node, bySection(node), (p) => {
     progress = p
     show()
   })

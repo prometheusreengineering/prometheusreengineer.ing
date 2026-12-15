@@ -3,7 +3,7 @@
   import { downloads, faq, links, montage, patches, sections, statement, steps, suites, tools, unitTests } from './content.ts'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
-  import { bySection, countUp, entering, playInView, reducedMotion, scrub, track, wordByWord } from './lib/motion.ts'
+  import { bySection, countUp, playInView, reducedMotion, scrub, track, wordByWord } from './lib/motion.ts'
   import { cached, load, type Stats } from './lib/stats.ts'
 
   let pages: HTMLElement
@@ -72,7 +72,7 @@
     // when side by side, by --i), and is in place once its section is centered, and the home screen recedes as you scroll away from it
     // (--h, on the root so the top bar darkens with it).
     const stops = [...pages.querySelectorAll<HTMLElement>('.reveal')].map((element) =>
-      track(element, bySection(element, entering(0.95, 0.65, Number(element.style.getPropertyValue('--i') || 0) * 48))),
+      track(element, bySection(element, Number(element.style.getPropertyValue('--i') || 0) * 0.06)),
     )
     if (!reducedMotion()) {
       staged = true
@@ -208,7 +208,7 @@
         {#each stats.suites as suite (suite.name)}
           <div class="suite">
             <span class="suite-name">{suite.name}</span>
-            <div class="cells" aria-hidden="true" use:scrub={entering(0.95, 0.5)} style="--n: {suite.games}">
+            <div class="cells" aria-hidden="true" use:scrub style="--n: {suite.games}">
               {#each { length: suite.games }, k (k)}
                 <span class="cell" class:fail={k >= suite.passed} style="--k: {k}"></span>
               {/each}
