@@ -22,6 +22,31 @@
   const clips: HTMLVideoElement[] = $state([])
   const progress: number[] = $state(patches.map(() => 0))
 
+  // The statement's stage: words, then the three clips one by one, then the aside, as you scroll through it.
+  let staged = $state(false)
+  let stageSection: HTMLElement
+  let statementInner: HTMLElement
+  let statementWords: HTMLElement
+  let aside: HTMLElement
+  const reelElements: HTMLElement[] = []
+  const part = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p - from) / (to - from)))
+  function stage(p: number) {
+    statementWords.style.setProperty('--p', part(p, 0, 0.2).toFixed(3))
+    // Card k rises from below the screen to the middle; each later one pushes the ones under it back a little.
+    const cards = reelElements.map((_, k) => part(p, 0.26 + 0.22 * k, 0.42 + 0.22 * k))
+    statementInner.style.opacity = String(1 - 0.8 * cards[0])
+    statementInner.style.scale = String(1 - 0.06 * cards[0])
+    reelElements.forEach((reel, k) => {
+      const behind = cards.slice(k + 1).reduce((sum, q) => sum + q, 0)
+      const rise = 1 - Math.pow(1 - cards[k], 3)
+      reel.style.translate = `-50% calc(-50% + ${((1 - rise) * 110).toFixed(2)}vh + ${(k * 28 - 28).toFixed(0)}px)`
+      reel.style.scale = String(1 - 0.05 * behind)
+      reel.style.filter = `brightness(${(1 - 0.4 * behind).toFixed(3)})`
+      reel.style.visibility = cards[k] > 0 ? 'visible' : 'hidden'
+    })
+    aside.style.opacity = part(p, 0.88, 0.94).toFixed(3)
+  }
+
   $effect(() => {
     const still = reducedMotion()
     clips.forEach((video, i) => {
@@ -49,6 +74,10 @@
     const stops = [...pages.querySelectorAll<HTMLElement>('.reveal')].map((element) =>
       track(element, bySection(element, entering(0.95, 0.65, Number(element.style.getPropertyValue('--i') || 0) * 48))),
     )
+    if (!reducedMotion()) {
+      staged = true
+      stops.push(track(stageSection, (top, height, screen) => -top / Math.max(1, height - screen), stage))
+    }
     stops.push(track(hero, (top, _height, screen) => -top / (screen * 0.8), (p) => document.documentElement.style.setProperty('--h', p.toFixed(3))))
     if (reducedMotion()) return
     const heroObserver = new IntersectionObserver(([entry]) => (heroVisible = entry.isIntersecting))
@@ -122,21 +151,20 @@
     <a class="scroll-cue mono enter" style="--d: 900ms" href="#patches">scroll ↓</a>
   </section>
 
-  <section class="section statement" id="patches">
-    <div class="inner">
-      <h2 class="words" use:wordByWord={{ sticky: true }}>
-        {#each statement.words as word, i (i)}
-          <span class:accent-word={i >= statement.accentFrom}>{word}</span>{' '}
-        {/each}
-      </h2>
-    </div>
-  </section>
-
-  <section class="section reels-section">
-    <div class="inner">
+  <!-- The statement and the clips share one long section whose inside stays on screen: scrolling through it lights the
+       statement word by word, then brings each client's clip out over it, one after another (stage() below). -->
+  <section class="section statement" id="patches" class:staged bind:this={stageSection}>
+    <div class="stage">
+      <div class="inner statement-inner" bind:this={statementInner}>
+        <h2 class="words" use:wordByWord={{ manual: true }} bind:this={statementWords}>
+          {#each statement.words as word, i (i)}
+            <span class:accent-word={i >= statement.accentFrom}>{word}</span>{' '}
+          {/each}
+        </h2>
+      </div>
       <div class="reels">
         {#each patches as patch, i (patch.client)}
-          <figure class="reel reveal" style="--i: {i}">
+          <figure class="reel" bind:this={reelElements[i]}>
             <div class="frame">
               <video
                 use:playInView
@@ -164,7 +192,7 @@
           </figure>
         {/each}
       </div>
-      <p class="aside reveal" style="--i: 3">Only you see them: nothing changes for other players.</p>
+      <p class="aside" bind:this={aside}>Only you see them: nothing changes for other players.</p>
     </div>
   </section>
 

@@ -111,22 +111,31 @@ video { display: block; }
 .dot:hover { background: var(--ice); }
 .scroll-cue { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; font-size: 12px; color: var(--muted); text-decoration: none; }
 
-/* The statement stays on screen while you scroll through its tall section, lighting up word by word. */
-.statement { height: 260vh; }
-.statement .inner { position: sticky; top: 0; height: 100vh; justify-content: center; gap: 32px; }
+/* The statement and the clips. Without motion they follow each other down the page: the statement, then the clips in
+   a zigzag (each two thirds of the width, its caption the rest, alternating sides). */
+.statement-inner { min-height: 100vh; justify-content: center; }
 .words { font-size: clamp(52px, 8.9vw, 128px); line-height: 1; letter-spacing: -0.045em; max-width: 1240px; }
 .words .accent-word { color: var(--frost); }
 /* Words light up one by one with the scroll (wordByWord in lib/motion.ts): word --w of --n at progress --p. */
 .scrub-words .w { opacity: clamp(0.14, calc(var(--p, 1) * (var(--n) + 1) - var(--w)), 1); }
-
-.reels-section { border-top: 0 !important; }
-.reels-section .inner { padding-top: 40px; gap: 72px; }
-/* A zigzag: each clip takes two thirds of the width, its caption the rest, alternating sides. */
-.reels { display: flex; flex-direction: column; gap: 96px; }
+.reels { display: flex; flex-direction: column; gap: 96px; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--side); }
 .reel { margin: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 .reel:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 .reel:nth-child(even) .frame { order: 2; }
 .reel figcaption { display: flex; flex-direction: column; gap: 16px; max-width: 400px; }
+.aside { max-width: 1440px; margin: 0 auto; padding: 72px var(--side) 120px; font-size: 18px; color: var(--muted); }
+/* With motion, the section is a long scroll whose stage stays on screen (stage() in App.svelte): the statement lights
+   up, then each clip comes up over it as a card, the earlier ones pushed back underneath. */
+.statement.staged { height: 600vh; }
+.staged .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.staged .statement-inner { height: 100vh; transform-origin: 50% 50%; }
+.staged .reels { position: absolute; inset: 0; padding: 0; max-width: none; pointer-events: none; }
+.staged .reel {
+  position: absolute; left: 50%; top: 50%; width: min(1180px, calc(100% - 2 * var(--side)));
+  padding: 24px; border-radius: 24px; border: 1px solid var(--line); background: var(--raised);
+  box-shadow: 0 -24px 64px rgb(0 0 0 / 0.6); pointer-events: auto; visibility: hidden;
+}
+.staged .aside { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--side) 32px; text-align: center; opacity: 0; }
 .frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--raised); transition: border-color 0.3s; }
 .frame video { transition: scale 0.6s var(--ease); }
 .reel:hover .frame { border-color: var(--slate); }
@@ -217,10 +226,8 @@ video { display: block; }
 .legal p:last-child { white-space: nowrap; }
 
 /* Each element rises in as it scrolls onto the screen, and sinks back as it scrolls off: --p is its progress
-   (lib/motion.ts). The clips slide in from their own side of the zigzag. */
+   (lib/motion.ts). */
 .reveal { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 48px); }
-.reel.reveal { translate: calc((1 - var(--p, 1)) * -96px) 0; }
-.reel.reveal:nth-child(even) { translate: calc((1 - var(--p, 1)) * 96px) 0; }
 /* The home screen animates in as the page loads: the clip fades and settles, the top bar drops, then the rest rises in
    turn (--d). Scrolling away, it recedes with the scroll (--h): the text lifts and fades, the clip zooms in. */
 .enter { animation: enter 1s var(--ease) var(--d, 0ms) both; }

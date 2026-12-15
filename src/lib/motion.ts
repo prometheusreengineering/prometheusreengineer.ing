@@ -28,10 +28,6 @@ export function bySection(node: Element, range: Range): Range {
   }
 }
 
-/** Across a tall section with a sticky inside: from its top at the screen's top until three quarters through, so the
- * finished state holds on screen for the last quarter before the section scrolls away. */
-export const through: Range = (top, height, screen) => -top / Math.max(1, (height - screen) * 0.75)
-
 type Tracked = { range: Range; apply: (p: number) => void; measure: Element }
 const tracked = new Set<Tracked>()
 let frame = 0
@@ -81,10 +77,10 @@ export function scrub(node: HTMLElement, range: Range = entering()) {
 
 /**
  * Svelte action: lights the element's words one by one as it scrolls in. Each word becomes a span with its index
- * (--w), the element gets the count (--n) and its progress (--p). A `.num` counter is lit as one word. `sticky` tracks
- * the element's section instead, for a tall section whose inside stays on screen while you scroll through it.
+ * (--w), the element gets the count (--n) and its progress (--p). A `.num` counter is lit as one word. `manual` leaves
+ * --p to the caller, for a headline that lights as part of something larger.
  */
-export function wordByWord(node: HTMLElement, { sticky = false }: { sticky?: boolean } = {}) {
+export function wordByWord(node: HTMLElement, { manual = false }: { manual?: boolean } = {}) {
   let n = 0
   const word = (element: HTMLElement) => element.style.setProperty('--w', String(n++))
   const walk = (parent: Node) => {
@@ -115,8 +111,8 @@ export function wordByWord(node: HTMLElement, { sticky = false }: { sticky?: boo
   walk(node)
   node.classList.add('scrub-words')
   node.style.setProperty('--n', String(n))
-  const section = sticky ? (node.closest('.section') ?? node) : node
-  return { destroy: track(node, sticky ? through : bySection(node, entering(0.92, 0.4)), setProgress(node, '--p'), section) }
+  if (manual) return
+  return { destroy: track(node, bySection(node, entering(0.92, 0.4))) }
 }
 
 const format = (n: number) => n.toLocaleString('en-US')
