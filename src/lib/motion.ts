@@ -15,21 +15,23 @@ export const entering =
     (screen * from - top - offset) / (screen * (from - to))
 
 /**
- * Progress from the element's section, spread over its whole scroll: the section runs from its top at the screen's
- * bottom to centered on screen (or wholly on screen when shorter than the screen, as the last one can't reach the
- * middle), and each element plays over a stretch of that set by how far down the section it sits, plus `delay` for
- * elements side by side. So every element is in place once its section is centered, and none finishes early.
+ * Progress from the element's section: each element starts as it comes onto the screen (plus `delay`, for elements
+ * side by side) and finishes as its section is centered on screen, or as far up as the page can scroll it, for the
+ * last one, which can't reach the middle. So nothing is in place before its section is centered, and everything is.
  */
 export function bySection(node: Element, delay = 0): Range {
   const section = node.closest('.section')
   if (!section) return entering(0.95, 0.5, delay * 400)
   return (top, _height, screen) => {
     const box = section.getBoundingClientRect()
-    const end = Math.max(screen / 2 - box.height / 2, screen - box.height)
-    const progress = (screen - box.top) / Math.max(1, screen - end)
-    const depth = Math.min(1, Math.max(0, (top - box.top) / Math.max(1, box.height)))
-    const start = Math.min(0.55, 0.6 * depth + delay)
-    return (progress - start) / Math.max(0.05, 1 - start - 0.05)
+    const furthest = box.top - (document.documentElement.scrollHeight - screen - window.scrollY)
+    const end = Math.max(screen / 2 - box.height / 2, furthest)
+    const span = Math.max(1, screen - end)
+    const progress = (screen - box.top) / span
+    // The section's progress when this element's top is 8% above the screen's bottom.
+    const appears = (screen - (screen * 0.92 - (top - box.top))) / span
+    const start = Math.min(0.85, Math.max(0, appears) + delay)
+    return (progress - start) / (1 - start)
   }
 }
 

@@ -103,9 +103,11 @@ describe('App', () => {
     const lead = tested.querySelector('.lead.reveal')!
     const num = tested.querySelector('.num')!
     const screen = window.innerHeight
+    // A long page, so the section can scroll to the middle (jsdom's page has no height).
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 100 * screen })
     /** Scrolls the section's top to `top`, its lead and number a little below it. */
-    const at = async (top: number) => {
-      tested.getBoundingClientRect = () => ({ top, height: screen }) as DOMRect
+    const at = async (top: number, height = screen) => {
+      tested.getBoundingClientRect = () => ({ top, height }) as DOMRect
       num.getBoundingClientRect = () => ({ top: top + 60, height: 100 }) as DOMRect
       await place(lead, top + 160)
     }
@@ -115,7 +117,11 @@ describe('App', () => {
     await at(screen * 0.6)
     expect(progress(lead)).toBeGreaterThan(0)
     expect(progress(lead)).toBeLessThan(1)
-    // In place once the section is centered (here, as tall as the screen, at the top).
+    // A section half the screen tall isn't done when it's wholly on screen, only once it's centered.
+    await at(screen / 2, screen / 2)
+    expect(progress(lead)).toBeLessThan(1)
+    await at(screen / 4, screen / 2)
+    expect(progress(lead)).toBe(1)
     await at(0)
     expect(progress(lead)).toBe(1)
     expect(num.textContent).toBe(String(games))
