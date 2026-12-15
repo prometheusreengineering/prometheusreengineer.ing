@@ -17,12 +17,16 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-/* A slim scrollbar in the logo's slate, on the page's black. */
-html { scrollbar-width: thin; scrollbar-color: var(--slate) var(--black); }
+/* A slim frost scrollbar on the page's black, without arrow buttons. Chrome, Edge and Safari take the
+   ::-webkit-scrollbar rules (the standard properties would bring Chrome's arrows back); Firefox the standard ones. */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--frost) var(--black); }
+}
 ::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-button { display: none; }
 ::-webkit-scrollbar-track { background: var(--black); }
-::-webkit-scrollbar-thumb { background: var(--slate); border: 2px solid var(--black); border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+::-webkit-scrollbar-thumb { background: var(--frost); border: 2px solid var(--black); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--white); }
 /* The page holds still behind the download dialog. */
 :root:has(dialog[open]) { overflow: hidden; }
 body { margin: 0; background: var(--black); color: var(--white); font-family: var(--body); }
