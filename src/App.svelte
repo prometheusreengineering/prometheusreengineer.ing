@@ -1,24 +1,33 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { free, links, patches, tools } from './content.ts'
+  import { downloads, faq, games, links, montage, patches, sections, statement, steps, suites, tools, unitTests } from './content.ts'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
+  import { countUp, playInView, reducedMotion } from './lib/motion.ts'
 
   let pages: HTMLElement
+  let hero: HTMLElement
   let downloading = $state(false)
-  let picked = $state(0)
 
-  /** Arrow keys, Home and End move between the clients, as in any list of tabs. */
-  function pickWithKeys(event: KeyboardEvent) {
-    const last = patches.length - 1
-    const next = { ArrowDown: picked + 1, ArrowRight: picked + 1, ArrowUp: picked - 1, ArrowLeft: picked - 1, Home: 0, End: last }[event.key]
-    if (next === undefined) return
-    event.preventDefault()
-    picked = (next + patches.length) % patches.length
-    document.getElementById(`patch-tab-${picked}`)?.focus()
-  }
+  // The home montage: one clip plays at a time, then hands over to the next; the dots pick one.
+  let playing = $state(0)
+  let heroVisible = $state(true)
+  const clips: HTMLVideoElement[] = $state([])
+  const progress: number[] = $state(patches.map(() => 0))
 
-  /** The hero's download button shows how it works first; a middle or modified click still opens the release. */
+  $effect(() => {
+    const still = reducedMotion()
+    clips.forEach((video, i) => {
+      if (i === playing && heroVisible && !still) {
+        void video.play().catch(() => {})
+      } else {
+        video.pause()
+        if (i !== playing) video.currentTime = 0
+      }
+    })
+  })
+
+  /** The download buttons show how it works first; a middle or modified click still opens the release. */
   function download(event: MouseEvent) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -30,7 +39,7 @@
     // IntersectionObserver, every section shows from the start.
     const shown = (section: Element) => section.classList.add('in-view')
     const sectionElements = pages.querySelectorAll('.section')
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    if (reducedMotion()) {
       sectionElements.forEach(shown)
       return
     }
@@ -46,141 +55,257 @@
       { threshold: 0.25 },
     )
     sectionElements.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
+    const heroObserver = new IntersectionObserver(([entry]) => (heroVisible = entry.isIntersecting))
+    heroObserver.observe(hero)
+    return () => (observer.disconnect(), heroObserver.disconnect())
   })
 </script>
 
+{#snippet downloadButton()}
+  <a class="button primary" href={links.loader} onclick={download}>Download the loader</a>
+{/snippet}
+
 <header class="bar">
   <a class="brand" href="#home">
-    <img src="/logo.png" alt="" width="40" height="40" />
+    <img src="/logo.png" alt="" width="34" height="34" />
     <span>Prometheus Reengineering</span>
   </a>
   <nav aria-label="Main">
-    <a href="#patches">Patches</a>
-    <a href="#tools">Tools</a>
+    {#each sections as section (section.anchor)}
+      <a class="inside" href="#{section.anchor}">{section.label}</a>
+    {/each}
     <a class="external" href={links.github} target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)">
       <Icon name="github" />
       <span>GitHub</span>
-      <Icon name="external" size={13} />
     </a>
     <a class="external" href={links.discord} target="_blank" rel="noopener" aria-label="Discord (opens in a new tab)">
       <Icon name="discord" />
       <span>Discord</span>
-      <Icon name="external" size={13} />
     </a>
   </nav>
 </header>
 
 <main bind:this={pages}>
-  <section class="section hero" id="home">
-    <div class="inner center">
-      <img class="logo reveal" style="--i: 0" src="/logo.png" alt="Prometheus Reengineering logo: a hooded figure with a scythe" width="280" height="280" />
-      <h1 class="reveal" style="--i: 1">Fire, <span class="accent">taken back.</span></h1>
-      <p class="lead reveal" style="--i: 2">
+  <section class="section hero" id="home" bind:this={hero}>
+    <div class="montage" aria-hidden="true">
+      {#each montage as shot, i (shot.client)}
+        <video
+          bind:this={clips[i]}
+          class:current={i === playing}
+          src={shot.clip.src}
+          poster={shot.clip.poster}
+          muted
+          playsinline
+          preload={i === 0 ? 'auto' : 'metadata'}
+          onended={() => (playing = (i + 1) % montage.length)}
+        ></video>
+      {/each}
+    </div>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="hero-text">
+      <h1 class="reveal" style="--i: 0">Fire,<br /><span class="accent">taken back.</span></h1>
+      <p class="lead reveal" style="--i: 1">
         Prometheus for Minecraft unlocks every cosmetic in Lunar Client, Essential Mod and Dawn Client, in your own game.
         Free, open source, and kept up to date for you.
       </p>
-      <div class="actions reveal" style="--i: 3">
-        <a class="button primary" href={links.loader} onclick={download}>Download the loader</a>
-        <a class="button" href={links.discord} target="_blank" rel="noopener">
+      <div class="actions reveal" style="--i: 2">
+        {@render downloadButton()}
+        <a class="button glass" href={links.discord} target="_blank" rel="noopener">
           <Icon name="discord" /> Join the Discord
         </a>
       </div>
-      <p class="small reveal" style="--i: 4">Forge, NeoForge and Fabric · Windows, macOS and Linux</p>
     </div>
-    <a class="scroll-cue" href="#patches" aria-label="Scroll to the patches"><Icon name="down" size={28} /></a>
+    <div class="now-playing reveal" style="--i: 3">
+      <p class="mono" aria-live="polite">Now playing · {montage[playing].client}</p>
+      <div class="dots">
+        {#each montage as shot, i (shot.client)}
+          <button type="button" class="dot" class:current={i === playing} aria-label="Show {shot.client}" aria-pressed={i === playing} onclick={() => (playing = i)}></button>
+        {/each}
+      </div>
+    </div>
+    <a class="scroll-cue mono" href="#patches">scroll ↓</a>
   </section>
 
-  <section class="section" id="patches">
+  <section class="section statement" id="patches">
     <div class="inner">
-      <h2 class="display reveal" style="--i: 0">Patches</h2>
-      <div class="picker">
-        <div class="clients reveal" style="--i: 1">
-          <div role="tablist" aria-label="Clients" aria-orientation="vertical">
-            {#each patches as patch, i (patch.client)}
-              <button
-                class="client"
-                type="button"
-                role="tab"
-                id="patch-tab-{i}"
-                aria-selected={i === picked}
-                aria-controls="patch-panel"
-                tabindex={i === picked ? 0 : -1}
-                onclick={() => (picked = i)}
-                onkeydown={pickWithKeys}
-              >
-                {patch.client}
-              </button>
-            {/each}
-          </div>
-          <p class="note">The loader picks the right one for the client you play and supports multi-patches simultaneously.</p>
-        </div>
-        <div class="detail reveal" style="--i: 2" id="patch-panel" role="tabpanel" aria-labelledby="patch-tab-{picked}">
-          {#key picked}
-            <div class="detail-body">
-              <ul class="unlocks" aria-label="What it unlocks">
-                {#each patches[picked].unlocks as unlock (unlock.name)}
-                  <li><Icon name={unlock.icon} size={28} /> {unlock.name}</li>
-                {/each}
-              </ul>
-              <a class="button" href={patches[picked].href} target="_blank" rel="noopener">
-                <Icon name="github" /> Source on GitHub <Icon name="external" size={14} />
-              </a>
+      <p class="mono">Patches</p>
+      <h2 class="words">
+        {#each statement.words as word, i (i)}
+          <span class:accent-word={i >= statement.accentFrom} style="--i: {i}">{word}</span>{' '}
+        {/each}
+      </h2>
+    </div>
+  </section>
+
+  <section class="section reels-section">
+    <div class="inner">
+      <div class="reels">
+        {#each patches as patch, i (patch.client)}
+          <figure class="reel reveal" style="--i: {i}">
+            <div class="frame">
+              <video
+                use:playInView
+                src={patch.clip.src}
+                poster={patch.clip.poster}
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                aria-label="{patch.client}'s wardrobe with every cosmetic unlocked"
+                ontimeupdate={(event) => {
+                  const video = event.currentTarget
+                  progress[i] = video.duration ? video.currentTime / video.duration : 0
+                }}
+              ></video>
+              <div class="track" aria-hidden="true"><div class="fill" style="transform: scaleX({progress[i]})"></div></div>
             </div>
-          {/key}
-        </div>
+            <figcaption>
+              <div class="caption-head">
+                <span class="reel-client">{patch.client}</span>
+                <a href={patch.href} target="_blank" rel="noopener">Source ↗</a>
+              </div>
+              <p>{patch.text}</p>
+            </figcaption>
+          </figure>
+        {/each}
+      </div>
+      <p class="aside reveal" style="--i: 3">Only you see them: nothing changes for other players.</p>
+    </div>
+  </section>
+
+  <section class="section craft">
+    <div class="inner">
+      <p class="mono scrambled reveal" style="--i: 0">HHICICROOC.IICOHRCCOH(Z)V → StaffMods.unlock()</p>
+      <p class="big-line reveal" style="--i: 1">
+        Lunar scrambles its code with every update. <span class="accent">We find what we need by its shape, not its name.</span>
+      </p>
+      <p class="lead reveal" style="--i: 2">That's the reengineering in our name, and why an update rarely breaks a patch.</p>
+    </div>
+  </section>
+
+  <section class="section tested" id="tested">
+    <div class="inner">
+      <div class="label-row">
+        <p class="mono">Tested</p>
+        <p class="mono status"><span class="led"></span>Every morning, on every version</p>
+      </div>
+      <h2 class="headline reveal" style="--i: 0"><span class="num" use:countUp={{ to: games }}>{games}</span> games,<br /><span class="accent">started every day.</span></h2>
+      <p class="lead reveal" style="--i: 1">
+        Every Minecraft version each client ships, on Forge, NeoForge and Fabric, on Windows and Linux. Each one starts with
+        the patch and checks it really unlocked everything. If one fails, we know that morning.
+      </p>
+      <div class="suites reveal" style="--i: 2">
+        {#each suites as suite (suite.name)}
+          <div class="suite">
+            <span class="suite-name">{suite.name}</span>
+            <div class="cells" aria-hidden="true">
+              {#each { length: suite.games }, k (k)}
+                <span class="cell" style="--k: {k}"></span>
+              {/each}
+            </div>
+            <span class="mono suite-count">{suite.games}/{suite.games} passed</span>
+          </div>
+        {/each}
+      </div>
+      <p class="small reveal" style="--i: 3">Plus {unitTests} unit tests on Windows and Linux.</p>
+    </div>
+  </section>
+
+  <section class="section install" id="install">
+    <div class="inner">
+      <p class="mono">Install</p>
+      <h2 class="headline reveal" style="--i: 0">Install once. <span class="accent">That's it.</span></h2>
+      <ol class="steps">
+        {#each steps as step, i (step.title)}
+          <li class="reveal" style="--i: {i + 1}">
+            <span class="step-number">{i + 1}</span>
+            <span class="step-title">{step.title}</span>
+            <span class="step-text">{step.text}</span>
+          </li>
+        {/each}
+      </ol>
+      <div class="actions start reveal" style="--i: 4">
+        {@render downloadButton()}
+        <span class="small">Forge, NeoForge and Fabric · Windows, macOS and Linux</span>
       </div>
     </div>
   </section>
 
-  <section class="section" id="tools">
-    <div class="inner">
-      <h2 class="display big reveal" style="--i: 0">Tools</h2>
-      <p class="lead left reveal" style="--i: 1">What we built to make the patches, open for anyone.</p>
-      <div class="cards">
-        {#each tools as tool, i (tool.name)}
-          <a class="card reveal" style="--i: {i + 2}" href={tool.href}>
-            <Icon name={tool.icon} size={48} />
-            <h3>{tool.name}</h3>
-            <p>{tool.text}</p>
-            <span class="go">{tool.action} →</span>
-          </a>
+  <section class="section questions" id="questions">
+    <div class="inner faq-layout">
+      <div class="faq-intro">
+        <p class="mono">Questions</p>
+        <h2 class="headline reveal" style="--i: 0">Straight <span class="accent">answers.</span></h2>
+        <p class="lead reveal" style="--i: 1">Anything else? Ask on <a href={links.discord} target="_blank" rel="noopener">Discord</a>.</p>
+      </div>
+      <div class="faq reveal" style="--i: 2">
+        {#each faq as item, i (item.q)}
+          <details name="faq" open={i === 0}>
+            <summary>{item.q}<span class="plus" aria-hidden="true">+</span></summary>
+            <p>{item.a}</p>
+          </details>
         {/each}
       </div>
     </div>
   </section>
 
-  <section class="section" id="support">
-    <div class="inner split">
-      <div class="pitch">
-        <h2 class="display reveal" style="--i: 0">Support us</h2>
-        <p class="quote reveal" style="--i: 1">
-          Prometheus took fire from the gods and gave it to people.
-          <span class="accent">We think knowledge should be just as free.</span>
+  <section class="section support" id="support">
+    <div class="inner">
+      <p class="mono">Support us</p>
+      <p class="count" use:countUp={{ to: downloads, ms: 2000 }}>{downloads.toLocaleString('en-US')}</p>
+      <p class="count-line">downloads. <span class="accent">Nobody paid a thing.</span></p>
+      <div class="support-row">
+        <p class="lead reveal" style="--i: 0">
+          Prometheus took fire from the gods and gave it to people. We think knowledge should be just as free. If you can,
+          help keep the fire burning.
         </p>
-        <p class="reveal" style="--i: 2">Everything we make is free. If you can, help keep the fire burning.</p>
-      </div>
-      <div class="price reveal" style="--i: 3">
-        <p class="small">What you pay for all of it</p>
-        <p class="nothing">Nothing</p>
-        <ul>
-          {#each free as thing (thing)}
-            <li><Icon name="check" /> {thing}</li>
-          {/each}
-        </ul>
-        <a class="button primary wide" href={links.kofi} target="_blank" rel="noopener">Support us on Ko-fi</a>
-        <a class="button wide" href={links.github} target="_blank" rel="noopener"><Icon name="github" /> Star us on GitHub</a>
+        <div class="actions start reveal" style="--i: 1">
+          <a class="button primary" href={links.kofi} target="_blank" rel="noopener">Support us on Ko-fi</a>
+          <a class="button" href={links.discord} target="_blank" rel="noopener">Join the Discord ↗</a>
+          <a class="button" href={links.github} target="_blank" rel="noopener">Star on GitHub ↗</a>
+        </div>
       </div>
     </div>
-    <footer class="inner footer">
-      <p>
-        For educational purposes only. Not affiliated with or endorsed by Mojang, Microsoft, Lunar Client, Essential Mod,
-        Dawn Client or their developers. Using a patch may go against a client's terms of service: you use it at your own
-        risk.
-      </p>
-      <p>AGPL-3.0-or-later © Prometheus Reengineering</p>
-    </footer>
   </section>
+
+  <footer class="section footer">
+    <div class="finale">
+      <video use:playInView src={montage[1].clip.src} poster={montage[1].clip.poster} muted loop playsinline preload="none" aria-hidden="true"></video>
+      <div class="finale-shade" aria-hidden="true"></div>
+      <div class="finale-text">
+        <p class="take-back reveal" style="--i: 0">Take it <span class="accent">back.</span></p>
+        <p class="lead reveal" style="--i: 1">Install the loader once. It does the rest.</p>
+        <div class="reveal" style="--i: 2">{@render downloadButton()}</div>
+      </div>
+    </div>
+    <div class="inner footer-body">
+      <div class="footer-grid">
+        <a class="brand" href="#home"><img src="/logo.png" alt="" width="40" height="40" /><span>Prometheus Reengineering</span></a>
+        <div class="footer-col">
+          <p>Patches</p>
+          {#each patches as patch (patch.client)}<a href={patch.href} target="_blank" rel="noopener">{patch.client}</a>{/each}
+        </div>
+        <div class="footer-col">
+          <p>Tools</p>
+          {#each tools as tool (tool.name)}<a href={tool.href} target="_blank" rel="noopener">{tool.name}</a>{/each}
+        </div>
+        <div class="footer-col">
+          <p>Community</p>
+          <a href={links.github} target="_blank" rel="noopener">GitHub ↗</a>
+          <a href={links.discord} target="_blank" rel="noopener">Discord ↗</a>
+          <a href={links.kofi} target="_blank" rel="noopener">Ko-fi ↗</a>
+        </div>
+      </div>
+      <div class="legal">
+        <p>
+          For educational purposes only. Not affiliated with or endorsed by Mojang, Microsoft, Lunar Client, Essential Mod,
+          Dawn Client or their developers. Using a patch may go against a client's terms of service: you use it at your own
+          risk.
+        </p>
+        <p>AGPL-3.0-or-later © Prometheus Reengineering</p>
+      </div>
+    </div>
+  </footer>
 </main>
 
 <DownloadDialog bind:open={downloading} />

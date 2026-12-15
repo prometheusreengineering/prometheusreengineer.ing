@@ -29,3 +29,7 @@ afterEach(() => {
   media.reduceMotion = false
   vi.unstubAllGlobals()
 })
+
+// jsdom has <video> but doesn't play media: play and pause do nothing, as a browser that has nothing to play yet.
+HTMLMediaElement.prototype.play = () => Promise.resolve()
+HTMLMediaElement.prototype.pause = () => {}

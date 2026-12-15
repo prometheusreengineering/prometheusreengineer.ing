@@ -26,7 +26,7 @@ describe('content', () => {
     expect(new Set(patches.map((p) => p.href)).size).toBe(patches.length)
   })
 
-  it('names each section once, with an anchor fullPage.js accepts', () => {
+  it('names each section once, with a plain #anchor', () => {
     const anchors = sections.map((s) => s.anchor)
     expect(new Set(anchors).size).toBe(anchors.length)
     for (const anchor of anchors) expect(anchor).toMatch(/^[a-z][a-z0-9-]*$/)

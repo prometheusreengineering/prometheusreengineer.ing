@@ -1,27 +1,16 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { media } from './setup.ts'
 
-const started: { options: { anchors: string[]; onShow(section: HTMLElement): void } }[] = []
-const destroyed = vi.fn()
-const paused = vi.fn()
-vi.mock('../src/lib/fullpage.ts', () => ({
-  startScroller: (_element: HTMLElement, options: { reducedMotion: boolean; anchors: string[]; onShow(s: HTMLElement): void }) => {
-    if (options.reducedMotion) return null
-    started.push({ options })
-    return { destroy: destroyed, pause: paused }
-  },
-}))
-
 const { default: App } = await import('../src/App.svelte')
-const { free, links, patches, sections, steps, tools } = await import('../src/content.ts')
+const { downloads, faq, games, links, montage, patches, sections, steps, tools } = await import('../src/content.ts')
 
-/** An IntersectionObserver the test drives by hand. */
+/** An IntersectionObserver the test drives by hand; `all` keeps every one the page made. */
 class FakeObserver {
-  static last: FakeObserver
+  static all: FakeObserver[] = []
   observed: Element[] = []
   constructor(private callback: IntersectionObserverCallback) {
-    FakeObserver.last = this
+    FakeObserver.all.push(this)
   }
   observe(element: Element) {
     this.observed.push(element)
@@ -35,16 +24,18 @@ class FakeObserver {
   show(element: Element, isIntersecting = true) {
     this.callback([{ target: element, isIntersecting } as IntersectionObserverEntry], this as unknown as IntersectionObserver)
   }
+  static watching(element: Element) {
+    return FakeObserver.all.find((o) => o.observed.includes(element))!
+  }
 }
 
 const sectionElements = () => [...document.querySelectorAll<HTMLElement>('.section')]
+const observe = () => {
+  FakeObserver.all = []
+  vi.stubGlobal('IntersectionObserver', FakeObserver)
+}
 
 describe('App', () => {
-  beforeEach(() => {
-    started.length = 0
-    destroyed.mockClear()
-    paused.mockClear()
-  })
   afterEach(cleanup)
 
   it('names Prometheus Reengineering in full at the top left', () => {
@@ -53,78 +44,73 @@ describe('App', () => {
     expect(brand.getAttribute('href')).toBe('#home')
   })
 
-  it('opens GitHub and Discord in a new tab, each with its mark and the external-link icon', () => {
+  it('links every section from the bar, and GitHub and Discord in a new tab', () => {
     render(App)
     const nav = screen.getByRole('navigation', { name: 'Main' })
-    for (const [name, href, mark] of [
-      ['GitHub (opens in a new tab)', links.github, 'github'],
-      ['Discord (opens in a new tab)', links.discord, 'discord'],
+    for (const section of sections) {
+      expect(within(nav).getByRole('link', { name: section.label }).getAttribute('href')).toBe(`#${section.anchor}`)
+      expect(document.getElementById(section.anchor)).not.toBeNull()
+    }
+    for (const [name, href] of [
+      ['GitHub (opens in a new tab)', links.github],
+      ['Discord (opens in a new tab)', links.discord],
     ]) {
       const link = within(nav).getByRole('link', { name })
       expect(link.getAttribute('href')).toBe(href)
       expect(link.getAttribute('target')).toBe('_blank')
       expect(link.getAttribute('rel')).toContain('noopener')
-      expect(link.querySelector(`[data-icon="${mark}"]`)).not.toBeNull()
-      expect(link.querySelector('[data-icon="external"]')).not.toBeNull()
     }
   })
 
-  it('has one section per anchor, in order, and every patch and tool', () => {
+  it('shows each patch with its clip and source, and every tool in the footer', () => {
     render(App)
-    expect(sectionElements().map((s) => s.dataset.anchor)).toEqual(sections.map((s) => s.anchor))
-    for (const patch of patches) expect(screen.getByRole('tab', { name: patch.client })).toBeTruthy()
-    for (const tool of tools) expect(screen.getByRole('heading', { name: tool.name }).closest('a')!.getAttribute('href')).toBe(tool.href)
-    expect(screen.getByRole('link', { name: 'Download the loader' }).getAttribute('href')).toBe(links.loader)
-    expect(screen.getByRole('link', { name: 'Get the loader' }).getAttribute('href')).toBe(links.loader)
+    for (const patch of patches) {
+      const figure = screen.getByText(patch.client, { selector: '.reel-client' }).closest('figure')!
+      expect(figure.querySelector('video')!.getAttribute('src')).toBe(patch.clip.src)
+      expect(within(figure).getByRole('link', { name: 'Source ↗' }).getAttribute('href')).toBe(patch.href)
+    }
+    const footer = within(document.querySelector<HTMLElement>('footer')!)
+    for (const tool of tools) expect(footer.getByRole('link', { name: tool.name }).getAttribute('href')).toBe(tool.href)
+    expect(screen.getByRole('link', { name: 'Support us on Ko-fi' }).getAttribute('href')).toBe(links.kofi)
+    for (const item of faq) expect(screen.getByText(item.q)).toBeTruthy()
   })
 
-  it('lists what is free next to the Ko-fi link', () => {
+  it('plays the home clips one after another, and the dots pick one', async () => {
+    observe()
     render(App)
-    const support = within(document.querySelector<HTMLElement>('[data-anchor="support"]')!)
-    for (const thing of free) expect(support.getByText(thing)).toBeTruthy()
-    expect(support.getByRole('link', { name: 'Support us on Ko-fi' }).getAttribute('href')).toBe(links.kofi)
+    const videos = [...document.querySelectorAll<HTMLVideoElement>('.montage video')]
+    expect(videos.map((v) => v.getAttribute('src'))).toEqual(montage.map((m) => m.clip.src))
+    const playing = () => document.querySelector('.now-playing .mono')!.textContent
+    expect(playing()).toContain(montage[0].client)
+    await fireEvent(videos[0], new Event('ended'))
+    expect(playing()).toContain(montage[1].client)
+    await fireEvent.click(screen.getByRole('button', { name: `Show ${montage[2].client}` }))
+    expect(playing()).toContain(montage[2].client)
+    expect(videos[2].classList.contains('current')).toBe(true)
   })
 
-  it('starts fullPage.js with the anchors, shows what it lands on, and stops it on unmount', () => {
-    vi.stubGlobal('IntersectionObserver', FakeObserver)
-    const { unmount } = render(App)
-    expect(started).toHaveLength(1)
-    expect(started[0].options.anchors).toEqual(sections.map((s) => s.anchor))
-    const [home, how] = sectionElements()
-    expect(home.classList.contains('in-view')).toBe(false)
-    started[0].options.onShow(how)
-    expect(how.classList.contains('in-view')).toBe(true)
-    // fullPage.js answers the anchor links itself, so the sections have no ids.
-    expect(home.id).toBe('')
-    unmount()
-    expect(destroyed).toHaveBeenCalled()
-  })
-
-  it('shows a section the first time it scrolls into view', () => {
-    vi.stubGlobal('IntersectionObserver', FakeObserver)
+  it('shows a section the first time it scrolls into view, and counts its numbers up from 0', () => {
+    observe()
     render(App)
-    const observer = FakeObserver.last
-    const [, , patchesSection] = sectionElements()
-    observer.show(patchesSection, false)
-    expect(patchesSection.classList.contains('in-view')).toBe(false)
-    observer.show(patchesSection)
-    expect(patchesSection.classList.contains('in-view')).toBe(true)
-    expect(observer.observed).not.toContain(patchesSection)
+    const tested = document.getElementById('tested')!
+    const sectionsObserver = FakeObserver.watching(tested)
+    sectionsObserver.show(tested, false)
+    expect(tested.classList.contains('in-view')).toBe(false)
+    sectionsObserver.show(tested)
+    expect(tested.classList.contains('in-view')).toBe(true)
+    expect(sectionsObserver.observed).not.toContain(tested)
+    expect(tested.querySelector('.num')!.textContent).toBe('0')
   })
 
-  it('shows everything at once, without fullPage.js, when the user asked for less motion', () => {
+  it('shows everything at once, final numbers included, when the user asked for less motion', () => {
     media.reduceMotion = true
     render(App)
-    expect(started).toHaveLength(0)
     expect(sectionElements().every((s) => s.classList.contains('in-view'))).toBe(true)
-    // The #anchor links then need ids to land on.
-    expect(sectionElements().map((s) => s.id)).toEqual(sections.map((s) => s.anchor))
-    expect(document.querySelector('main')!.classList.contains('still')).toBe(true)
+    expect(document.querySelector('.num')!.textContent).toBe(String(games))
+    expect(document.querySelector('.count')!.textContent).toBe(downloads.toLocaleString('en-US'))
   })
 
   it('shows everything when the browser has no IntersectionObserver', () => {
-    vi.stubGlobal('IntersectionObserver', undefined)
-    // `'IntersectionObserver' in window` is still true for an undefined stub: remove it for this test.
     const saved = Object.getOwnPropertyDescriptor(window, 'IntersectionObserver')
     delete (window as { IntersectionObserver?: unknown }).IntersectionObserver
     try {
@@ -135,18 +121,18 @@ describe('App', () => {
     }
   })
 
-  describe('the download button', () => {
+  describe('a download button', () => {
     const dialog = () => document.querySelector('dialog')!
     const open = async () => {
-      vi.stubGlobal('IntersectionObserver', FakeObserver)
+      observe()
       render(App)
-      const button = screen.getByRole('link', { name: 'Download the loader' })
+      const button = screen.getAllByRole('link', { name: 'Download the loader' })[0]
       // Its own link stays the release, for a middle click or no JavaScript.
       expect(button.getAttribute('href')).toBe(links.loader)
       await fireEvent.click(button)
     }
 
-    it('shows how it works, then links to the release in a new tab, and holds the page still', async () => {
+    it('shows how it works, then links to the release in a new tab', async () => {
       await open()
       expect(dialog().open).toBe(true)
       const box = within(dialog())
@@ -156,7 +142,6 @@ describe('App', () => {
       expect(get.getAttribute('href')).toBe(links.loader)
       expect(get.getAttribute('target')).toBe('_blank')
       expect(get.getAttribute('rel')).toContain('noopener')
-      expect(paused).toHaveBeenLastCalledWith(true)
     })
 
     it('closes from its button, the backdrop, Escape and the download link', async () => {
@@ -169,7 +154,6 @@ describe('App', () => {
         await open()
         await close()
         expect(dialog().open).toBe(false)
-        expect(paused).toHaveBeenLastCalledWith(false)
         cleanup()
       }
     })
@@ -180,13 +164,14 @@ describe('App', () => {
       expect(dialog().open).toBe(true)
     })
 
-    it('leaves a middle or modified click to the browser', async () => {
+    it('leaves a middle or modified click to the browser', () => {
       render(App)
-      const button = screen.getByRole('link', { name: 'Download the loader' })
-      for (const init of [{ button: 1 }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }]) {
-        const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init })
-        button.dispatchEvent(event)
-        expect(event.defaultPrevented).toBe(false)
+      for (const button of screen.getAllByRole('link', { name: 'Download the loader' })) {
+        for (const init of [{ button: 1 }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }]) {
+          const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init })
+          button.dispatchEvent(event)
+          expect(event.defaultPrevented).toBe(false)
+        }
       }
       expect(dialog().open).toBe(false)
     })
