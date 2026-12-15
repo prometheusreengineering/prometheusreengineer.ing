@@ -10,6 +10,22 @@
   let hero: HTMLElement
   let downloading = $state(false)
 
+  // The bar lights the link of the section in the middle of the screen.
+  let current = $state('')
+  const navLinks: Record<string, HTMLAnchorElement> = {}
+  const pill = $derived.by(() => {
+    const link = current ? navLinks[current] : undefined
+    return link ? { x: link.offsetLeft, width: link.offsetWidth } : null
+  })
+  function spy() {
+    const middle = window.innerHeight / 2
+    current =
+      sections.find(({ anchor }) => {
+        const box = document.getElementById(anchor)?.getBoundingClientRect()
+        return box && box.top <= middle && box.bottom > middle
+      })?.anchor ?? ''
+  }
+
   // The numbers ship with the page and are read again from GitHub (the badges and releases) when it opens.
   const shipped: Stats = { suites, unitTests, downloads }
   let stats: Stats = $state(cached() ?? shipped)
@@ -68,6 +84,10 @@
 
   onMount(() => {
     if (!cached()) void load(shipped).then((read) => (stats = read))
+    spy()
+    window.addEventListener('scroll', spy, { passive: true })
+    window.addEventListener('resize', spy)
+    const unspy = () => (window.removeEventListener('scroll', spy), window.removeEventListener('resize', spy))
     // Everything moves with the scroll: each revealed element rises in as it enters the screen (one after another
     // when side by side, by --i), and is in place once its section is centered, and the home screen recedes as you scroll away from it
     // (--h, on the root so the top bar darkens with it).
@@ -79,10 +99,10 @@
       stops.push(track(stageSection, (top, height, screen) => -top / Math.max(1, height - screen), stage))
     }
     stops.push(track(hero, (top, _height, screen) => -top / (screen * 0.8), (p) => document.documentElement.style.setProperty('--h', p.toFixed(3))))
-    if (reducedMotion()) return
+    if (reducedMotion()) return unspy
     const heroObserver = new IntersectionObserver(([entry]) => (heroVisible = entry.isIntersecting))
     heroObserver.observe(hero)
-    return () => (stops.forEach((stop) => stop()), heroObserver.disconnect())
+    return () => (stops.forEach((stop) => stop()), heroObserver.disconnect(), unspy())
   })
 </script>
 
@@ -91,23 +111,26 @@
 {/snippet}
 
 <header class="bar enter" style="--d: 500ms">
-  <a class="brand" href="#home">
-    <img src="/logo.png" alt="" width="34" height="34" />
-    <span>Prometheus Reengineering</span>
+  <a class="brand" href="#home" aria-label="Prometheus Reengineering">
+    <img src="/logo.png" alt="" width="26" height="26" />
   </a>
   <nav aria-label="Main">
+    <!-- A lit pill under the link of the section you're in, sliding to the next one as you scroll. -->
+    <span class="pill" class:shown={pill} aria-hidden="true" style:translate={pill ? `${pill.x}px 0` : null} style:width={pill ? `${pill.width}px` : null}></span>
     {#each sections as section (section.anchor)}
-      <a class="inside" href="#{section.anchor}">{section.label}</a>
+      <a
+        class="inside"
+        class:current={current === section.anchor}
+        aria-current={current === section.anchor ? 'location' : undefined}
+        href="#{section.anchor}"
+        bind:this={navLinks[section.anchor]}>{section.label}</a
+      >
     {/each}
-    <a class="external" href={links.github} target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)">
-      <Icon name="github" />
-      <span>GitHub</span>
-    </a>
-    <a class="external" href={links.discord} target="_blank" rel="noopener" aria-label="Discord (opens in a new tab)">
-      <Icon name="discord" />
-      <span>Discord</span>
-    </a>
+    <span class="divider" aria-hidden="true"></span>
+    <a class="external" href={links.github} target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)"><Icon name="github" /></a>
+    <a class="external" href={links.discord} target="_blank" rel="noopener" aria-label="Discord (opens in a new tab)"><Icon name="discord" /></a>
   </nav>
+  <a class="button primary small" href={links.loader} onclick={download}>Download</a>
 </header>
 
 <main bind:this={pages}>

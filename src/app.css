@@ -38,11 +38,11 @@ body { margin: 0; background: var(--black); color: var(--white); font-family: va
 a { color: var(--frost); transition: color 0.2s; }
 a:hover { color: var(--white); }
 /* Text links draw an underline in from the left on hover. */
-.bar nav a.inside, .footer-col a, .caption-head a {
+.footer-col a, .caption-head a {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   transition: color 0.2s, background-size 0.35s var(--ease);
 }
-.bar nav a.inside:hover, .footer-col a:hover, .caption-head a:hover { background-size: 100% 1px; }
+.footer-col a:hover, .caption-head a:hover { background-size: 100% 1px; }
 /* The selected world's name slides in when the home clip changes. */
 .swap { display: inline-block; animation: swap 0.5s var(--ease) both; }
 @keyframes swap { from { opacity: 0; transform: translateY(8px); } }
@@ -59,20 +59,31 @@ video { display: block; }
 
 /* The bar stays over every section, see-through over the home clips and dark once you scroll past them. */
 .bar {
-  position: fixed; inset: 0 0 auto; z-index: 100;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
-  padding: 16px var(--side);
-  background: linear-gradient(rgb(0 0 0 / 0.7), rgb(0 0 0 / 0));
-  /* Clear over the home clip; a dark, blurred strip once you scroll away from it (--h). */
-  background-color: rgb(0 0 0 / calc(min(1, var(--h, 0) * 1.5) * 0.75));
-  backdrop-filter: blur(calc(min(1, var(--h, 0) * 1.5) * 14px));
-  border-bottom: 1px solid rgb(248 248 248 / calc(min(1, var(--h, 0) * 1.5) * 0.06));
+  /* A capsule floating over the page, centered: see-through over the home clip, darker once you scroll away (--h). */
+  position: fixed; top: 16px; left: 50%; translate: -50% 0; z-index: 100; max-width: calc(100% - 32px);
+  display: flex; align-items: center; gap: 4px; padding: 6px;
+  border-radius: 28px; border: 1px solid rgb(248 248 248 / 0.1);
+  background: rgb(13 15 19 / calc(0.35 + min(1, var(--h, 0) * 1.5) * 0.45));
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); font-family: var(--display); font-weight: 700; font-size: 18px; }
 .brand img { border-radius: 8px; }
-.bar nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-size: 15px; }
-.bar nav a { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; padding: 6px 0; color: var(--ice); transition: color 0.2s; }
-.bar nav a:hover { color: var(--white); }
+.bar .brand { width: 40px; height: 40px; justify-content: center; border-radius: 20px; transition: background-color 0.2s; }
+.bar .brand:hover { background: rgb(248 248 248 / 0.08); }
+.bar .brand img { border-radius: 6px; }
+.bar nav { position: relative; display: flex; align-items: center; gap: 2px; font-size: 14px; }
+.bar nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; padding: 10px 14px; border-radius: 20px; text-decoration: none; color: var(--ice); transition: color 0.2s; }
+.bar nav a:hover, .bar nav a.current { color: var(--white); }
+.bar nav a.external { padding: 10px; }
+.pill {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 20px; background: rgb(248 248 248 / 0.1); opacity: 0;
+  transition: translate 0.45s var(--ease), width 0.45s var(--ease), opacity 0.3s;
+}
+.pill.shown { opacity: 1; }
+.divider { width: 1px; height: 20px; margin: 0 6px; background: rgb(248 248 248 / 0.12); }
+.button.small { min-height: 0; padding: 10px 18px; font-size: 14px; border-radius: 20px; margin-left: 4px; }
+.button.small:hover { transform: none; }
 
 .section { position: relative; }
 .section + .section { border-top: 1px solid var(--line); }
@@ -243,7 +254,7 @@ video { display: block; }
 
 /* Narrow windows: the columns stack, the clip centers on the character, and the reels line up. */
 @media (max-width: 900px) {
-  .bar nav a.inside { display: none; }
+  .bar nav a.inside, .bar .divider, .pill { display: none; }
   .montage video { width: 100%; }
   .shade { background: linear-gradient(0deg, rgb(0 0 0 / 0.95) 0%, rgb(0 0 0 / 0.6) 55%, rgb(0 0 0 / 0.2) 100%); }
   .hero-text { bottom: 96px; }
@@ -265,8 +276,6 @@ video { display: block; }
 
 @media (max-width: 600px) {
   .brand { font-size: 16px; }
-  /* Only the marks on a phone: the links keep their labels (aria-label). */
-  .bar nav a.external span { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
