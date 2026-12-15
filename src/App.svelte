@@ -170,7 +170,7 @@
     <div class="hero-text">
       <h1 class="enter" style="--d: 300ms">Fire,<br /><span class="accent">taken back.</span></h1>
       <p class="lead enter" style="--d: 450ms">
-        Prometheus for Minecraft unlocks every cosmetic in Lunar Client, Essential Mod and Dawn Client, in your own game.
+        Prometheus for Minecraft unlocks every cosmetic in Lunar Client, Essential Mod and Dawn Client, client-side.
         Free, open source, and kept up to date for you.
       </p>
       <div class="actions enter" style="--d: 600ms">
@@ -232,14 +232,14 @@
           </figure>
         {/each}
       </div>
-      <p class="aside" bind:this={aside}>Only you see them: nothing changes for other players.</p>
+      <p class="aside" bind:this={aside}>Client-side only: other players do not see them.</p>
     </div>
   </section>
 
   <section class="section tested" id="tested">
     <div class="inner">
       <p class="mono status" class:failing><span class="led"></span>{failing ? `${failing} failing this morning` : 'All passing this morning'}</p>
-      <h2 class="headline" use:wordByWord><span class="num" use:countUp={{ to: games }}>{games}</span> games,<br /><span class="accent">started every day.</span></h2>
+      <h2 class="headline" use:wordByWord>Tested by <span class="num" use:countUp={{ to: games }}>{games}</span> games,<br /><span class="accent">every single day.</span></h2>
       <p class="lead reveal" style="--i: 1">
         Every Minecraft version each client ships, on Forge, NeoForge and Fabric, on Windows and Linux. Each one starts with
         the patch and checks it really unlocked everything. If one fails, we know that morning.
@@ -309,7 +309,7 @@
         <div class="actions start reveal" style="--i: 1">
           <a class="button primary" href={links.kofi} target="_blank" rel="noopener">Support us on Ko-fi</a>
           <a class="button" href={links.discord} target="_blank" rel="noopener">Join the Discord ↗</a>
-          <a class="button" href={links.github} target="_blank" rel="noopener">Star on GitHub ↗</a>
+          <a class="button" href={links.github} target="_blank" rel="noopener">Star us on GitHub ↗</a>
         </div>
       </div>
     </div>

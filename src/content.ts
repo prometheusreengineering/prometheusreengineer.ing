@@ -29,7 +29,7 @@ export const montage: { client: string; clip: Clip }[] = [
 ]
 
 /** The statement before the patches, lit word by word; the words from `accentFrom` on are in the accent. */
-export const statement = { words: ['Every', 'cosmetic,', 'in', 'every', 'client', 'you', 'play.', 'For', 'nothing.'], accentFrom: 7 }
+export const statement = { words: ['Every', 'cosmetic.', 'Every', 'client', 'you', 'play.', 'For', 'free.'], accentFrom: 7 }
 
 export const patches: { client: string; text: string; clip: Clip; href: string }[] = [
   {
@@ -40,13 +40,13 @@ export const patches: { client: string; text: string; clip: Clip; href: string }
   },
   {
     client: 'Essential Mod',
-    text: 'Cosmetics and emotes, including legacy ones Essential no longer sells.',
+    text: 'Cosmetics and emotes, including legacy ones rotated out of the shop.',
     clip: clip('essential-wardrobe'),
     href: 'https://github.com/prometheusreengineering/minecraft-essential',
   },
   {
     client: 'Dawn Client',
-    text: 'Every cosmetic in its catalog.',
+    text: 'Cosmetics.',
     clip: clip('dawn-wardrobe'),
     href: 'https://github.com/prometheusreengineering/minecraft-dawn',
   },
@@ -76,12 +76,12 @@ export const steps = [
 ]
 
 export const faq = [
-  { q: 'Can other players see my cosmetics?', a: 'No. The unlock happens in your game only. To everyone else you look the same as before.' },
+  { q: 'Can other players see my cosmetics?', a: 'No. The patches are client-side only. To everyone else you look the same as before.' },
   { q: 'Is it safe?', a: 'Everything is open source, and the loader checks every patch against its published hash before it runs, so only the exact releases on GitHub ever load.' },
   { q: 'Will it crash my game?', a: 'No. If a client update moves something a patch needs, only that feature stays locked. If anything fails at startup, the game starts without the patches.' },
   { q: 'Can I get banned?', a: "Using a patch may go against a client's terms of service, and that risk is yours. We won't pretend otherwise." },
-  { q: 'Does it cost anything?', a: "No. Not the loader, not the patches, not the tools. There's nothing to buy." },
-  { q: 'How does it stay up to date?', a: 'Every launch, the loader asks GitHub for the latest patches. You never update anything by hand.' },
+  { q: 'Does it cost anything?', a: "No. Not the loader, not the patches, not the tools. It's all free." },
+  { q: 'How does it stay up to date?', a: 'Every launch, the loader asks GitHub for the latest patches. We typically resolve issues within a day or two after breaking changes.' },
 ]
 
 /** The tools, listed in the footer. */
