@@ -1,0 +1,11 @@
+# Response headers for the static assets (Cloudflare Workers). Vite content-hashes everything under /assets, so it never changes.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Everything is served from here: the fonts are bundled, nothing is loaded from elsewhere. fullPage.js and Svelte set
+# inline styles, hence style-src 'unsafe-inline'.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
