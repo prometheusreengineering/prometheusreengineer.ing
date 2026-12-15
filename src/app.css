@@ -35,8 +35,17 @@ html { scroll-behavior: smooth; }
 /* The page holds still behind the download dialog. */
 :root:has(dialog[open]) { overflow: hidden; }
 body { margin: 0; background: var(--black); color: var(--white); font-family: var(--body); }
-a { color: var(--frost); }
+a { color: var(--frost); transition: color 0.2s; }
 a:hover { color: var(--white); }
+/* Text links draw an underline in from the left on hover. */
+.bar nav a.inside, .footer-col a, .caption-head a {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: color 0.2s, background-size 0.35s var(--ease);
+}
+.bar nav a.inside:hover, .footer-col a:hover, .caption-head a:hover { background-size: 100% 1px; }
+/* The selected world's name slides in when the home clip changes. */
+.swap { display: inline-block; animation: swap 0.5s var(--ease) both; }
+@keyframes swap { from { opacity: 0; transform: translateY(8px); } }
 :focus-visible { outline: 2px solid var(--frost); outline-offset: 3px; border-radius: 6px; }
 h1, h2, h3 { font-family: var(--display); font-weight: 500; margin: 0; }
 p { margin: 0; }
@@ -118,7 +127,10 @@ video { display: block; }
 .reel:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 .reel:nth-child(even) .frame { order: 2; }
 .reel figcaption { display: flex; flex-direction: column; gap: 16px; max-width: 400px; }
-.frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--raised); }
+.frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--raised); transition: border-color 0.3s; }
+.frame video { transition: scale 0.6s var(--ease); }
+.reel:hover .frame { border-color: var(--slate); }
+.reel:hover .frame video { scale: 1.02; }
 .frame video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(248 248 248 / 0.12); }
 .fill { height: 100%; background: var(--frost); transform-origin: 0 50%; transition: transform 0.25s linear; }
@@ -164,6 +176,18 @@ video { display: block; }
   font-family: var(--display); font-size: clamp(20px, 2vw, 26px); font-weight: 500;
 }
 .faq summary::-webkit-details-marker { display: none; }
+.faq summary { transition: color 0.2s; }
+.faq summary:hover { color: var(--frost); }
+/* An answer slides open and shut (where the browser can animate a details' height; elsewhere it opens at once), its
+   text rising in as it opens. */
+.faq { interpolate-size: allow-keywords; }
+.faq details::details-content {
+  block-size: 0; overflow: hidden;
+  transition: block-size 0.45s var(--ease), content-visibility 0.45s allow-discrete;
+}
+.faq details[open]::details-content { block-size: auto; }
+.faq details[open] p { animation: answer 0.5s var(--ease) 0.08s both; }
+@keyframes answer { from { opacity: 0; transform: translateY(-10px); } }
 .plus { font-size: 28px; color: var(--frost); transition: transform 0.3s var(--ease); }
 .faq details[open] .plus { transform: rotate(45deg); }
 .faq details p { padding: 0 80px 28px 0; font-size: 18px; line-height: 1.6; color: var(--ice); }

@@ -112,7 +112,7 @@
       </div>
     </div>
     <div class="now-playing enter" style="--d: 750ms">
-      <p class="mono" aria-live="polite">Now playing · {montage[playing].client}</p>
+      <p class="mono" aria-live="polite">Now playing · {#key playing}<span class="swap">{montage[playing].client}</span>{/key}</p>
       <div class="dots">
         {#each montage as shot, i (shot.client)}
           <button type="button" class="dot" class:current={i === playing} aria-label="Show {shot.client}" aria-pressed={i === playing} onclick={() => (playing = i)}></button>
