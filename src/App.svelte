@@ -10,21 +10,31 @@
   let hero: HTMLElement
   let downloading = $state(false)
 
-  // The bar lights the link of the section in the middle of the screen.
-  let current = $state('')
-  const navLinks: Record<string, HTMLAnchorElement> = {}
+  // The bar lights the link of the section in the middle of the screen: the logo for the home screen, and the last
+  // link (Support) through the footer.
+  let current = $state('home')
+  let bar: HTMLElement | undefined = $state()
+  const navLinks: Record<string, HTMLAnchorElement> = $state({})
+  // Bumped on resize, when the links move, so the pill is measured again.
+  let layout = $state(0)
   const pill = $derived.by(() => {
-    const link = current ? navLinks[current] : undefined
-    return link ? { x: link.offsetLeft, width: link.offsetWidth } : null
+    void layout
+    const link = navLinks[current]
+    if (!bar || !link) return null
+    // Exact positions (offsetLeft rounds to whole pixels), from the bar's padding box, inside its 1px border.
+    const box = link.getBoundingClientRect()
+    return { x: box.left - bar.getBoundingClientRect().left - 1, width: box.width }
   })
   function spy() {
     const middle = window.innerHeight / 2
-    current =
-      sections.find(({ anchor }) => {
-        const box = document.getElementById(anchor)?.getBoundingClientRect()
-        return box && box.top <= middle && box.bottom > middle
-      })?.anchor ?? ''
+    let at = 'home'
+    for (const { anchor } of sections) {
+      const box = document.getElementById(anchor)?.getBoundingClientRect()
+      if (box && box.top <= middle) at = anchor
+    }
+    current = at
   }
+  const relayout = () => (layout++, spy())
 
   // The numbers ship with the page and are read again from GitHub (the badges and releases) when it opens.
   const shipped: Stats = { suites, unitTests, downloads }
@@ -86,8 +96,9 @@
     if (!cached()) void load(shipped).then((read) => (stats = read))
     spy()
     window.addEventListener('scroll', spy, { passive: true })
-    window.addEventListener('resize', spy)
-    const unspy = () => (window.removeEventListener('scroll', spy), window.removeEventListener('resize', spy))
+    window.addEventListener('resize', relayout)
+    void document.fonts?.ready.then(relayout)
+    const unspy = () => (window.removeEventListener('scroll', spy), window.removeEventListener('resize', relayout))
     // Everything moves with the scroll: each revealed element rises in as it enters the screen (one after another
     // when side by side, by --i), and is in place once its section is centered, and the home screen recedes as you scroll away from it
     // (--h, on the root so the top bar darkens with it).
@@ -110,13 +121,19 @@
   <a class="button primary" href={links.loader} onclick={download}>Download the loader</a>
 {/snippet}
 
-<header class="bar enter" style="--d: 500ms">
-  <a class="brand" href="#home" aria-label="Prometheus Reengineering">
+<header class="bar enter" style="--d: 500ms" bind:this={bar}>
+  <!-- A lit pill under the logo or link of the section you're in, sliding to the next one as you scroll. -->
+  <span class="pill" class:shown={pill} aria-hidden="true" style:translate={pill ? `${pill.x}px 0` : null} style:width={pill ? `${pill.width}px` : null}></span>
+  <a
+    class="brand"
+    class:current={current === 'home'}
+    aria-current={current === 'home' ? 'location' : undefined}
+    href="#home"
+    aria-label="Prometheus Reengineering"
+    bind:this={navLinks.home}>
     <img src="/logo.png" alt="" width="26" height="26" />
   </a>
   <nav aria-label="Main">
-    <!-- A lit pill under the link of the section you're in, sliding to the next one as you scroll. -->
-    <span class="pill" class:shown={pill} aria-hidden="true" style:translate={pill ? `${pill.x}px 0` : null} style:width={pill ? `${pill.width}px` : null}></span>
     {#each sections as section (section.anchor)}
       <a
         class="inside"

@@ -69,15 +69,16 @@ video { display: block; }
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); font-family: var(--display); font-weight: 700; font-size: 18px; }
 .brand img { border-radius: 8px; }
-.bar .brand { width: 40px; height: 40px; justify-content: center; border-radius: 10px; transition: background-color 0.2s; }
-.bar .brand:hover { background: rgb(248 248 248 / 0.08); }
+.bar .brand { position: relative; z-index: 1; width: 40px; height: 40px; justify-content: center; border-radius: 10px; transition: background-color 0.2s; }
 .bar .brand img { border-radius: 6px; }
-.bar nav { position: relative; display: flex; align-items: center; gap: 2px; font-size: 14px; }
-.bar nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 10px; text-decoration: none; color: var(--ice); transition: color 0.2s; }
+.bar nav { display: flex; align-items: center; gap: 2px; font-size: 14px; }
+.bar nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 10px; text-decoration: none; color: var(--ice); transition: color 0.2s, background-color 0.2s; }
 .bar nav a:hover, .bar nav a.current { color: var(--white); }
+/* Every link lights up under the pointer, as the pill does for the current one. */
+.bar nav a:not(.current):hover, .bar .brand:not(.current):hover { background: rgb(248 248 248 / 0.06); }
 .bar nav a.external { padding: 0 10px; }
 .pill {
-  position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 10px; background: rgb(248 248 248 / 0.1); opacity: 0;
+  position: absolute; top: 6px; left: 0; height: 40px; width: 0; border-radius: 10px; background: rgb(248 248 248 / 0.1); opacity: 0;
   transition: translate 0.45s var(--ease), width 0.45s var(--ease), opacity 0.3s;
 }
 .pill.shown { opacity: 1; }

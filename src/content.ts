@@ -13,6 +13,7 @@ export const sections = [
   { anchor: 'tested', label: 'Tested' },
   { anchor: 'install', label: 'Install' },
   { anchor: 'questions', label: 'Questions' },
+  { anchor: 'support', label: 'Support' },
 ] as const
 
 /** A clip recorded in the client itself, and the frame shown before it plays (or instead of it, without motion). */
