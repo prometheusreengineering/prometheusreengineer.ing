@@ -53,11 +53,7 @@ jobs:
         run: npm run check
       - name: Tests
         run: npm test
-      # FULLPAGE_LICENSE is picked up through vite's envPrefix and embedded in the bundle (fullPage.js checks it in the
-      # browser). Without it fullPage.js still works, with a console error.
       - run: npm run build
-        env:
-          FULLPAGE_LICENSE: ${{ secrets.FULLPAGE_LICENSE }}
       - name: Deploy
         uses: cloudflare/wrangler-action@v4
         with:

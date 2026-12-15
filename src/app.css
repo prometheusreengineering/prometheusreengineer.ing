@@ -16,6 +16,9 @@
 }
 
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+/* The page holds still behind the download dialog. */
+:root:has(dialog[open]) { overflow: hidden; }
 body { margin: 0; background: var(--black); color: var(--white); font-family: var(--body); }
 a { color: var(--frost); }
 a:hover { color: var(--white); }
@@ -40,8 +43,8 @@ p { margin: 0; }
 .bar nav a.external .icon[data-icon='external'] { opacity: 0.6; transition: transform 0.3s var(--ease), opacity 0.3s; }
 .bar nav a.external:hover .icon[data-icon='external'] { opacity: 1; transform: translate(2px, -2px); }
 
-/* Sections fill the window (fullPage.js sets their height); the content sits below the bar. One black throughout,
-   with a hairline between sections. */
+/* The home section fills the window; the others are as tall as their content. One black throughout, with a hairline
+   between sections. The bar is fixed, so a jump to a section leaves room for it. */
 .section { position: relative; }
 .section + .section { border-top: 1px solid var(--line); }
 .inner { width: 100%; max-width: 1240px; margin: 0 auto; padding: 120px clamp(20px, 4vw, 56px) 72px; display: flex; flex-direction: column; gap: 28px; }
@@ -128,9 +131,6 @@ h2 { font-size: clamp(34px, 4.4vw, 56px); letter-spacing: -0.02em; }
 .card.reveal, .button { transition-property: opacity, transform, border-color, background-color; }
 .section.in-view .card.reveal:hover { transform: translateY(-6px); transition-delay: 0s; }
 
-/* fullPage.js's navigation dots, in the logo's colors. */
-#fp-nav ul li a span, .fp-slidesNav ul li a span { background: var(--ice); }
-#fp-nav ul li .fp-tooltip { font-family: var(--body); color: var(--frost); }
 
 @media (max-width: 600px) {
   .bar { padding: 14px 20px; }
@@ -143,7 +143,7 @@ h2 { font-size: clamp(34px, 4.4vw, 56px); letter-spacing: -0.02em; }
   .scroll-cue { display: none; }
 }
 
-/* Below fullPage.js's width the page scrolls: the columns stack. */
+/* Narrow windows: the columns stack. */
 @media (max-width: 900px) {
   .patch { grid-template-columns: 1fr; gap: 16px; }
   .split { grid-template-columns: 1fr; gap: 48px; padding-top: 120px; }
@@ -151,6 +151,7 @@ h2 { font-size: clamp(34px, 4.4vw, 56px); letter-spacing: -0.02em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }

@@ -1,20 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { free, links, patches, sections, tools } from './content.ts'
+  import { free, links, patches, tools } from './content.ts'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
-  import { startScroller, type Scroller } from './lib/fullpage.ts'
 
   let pages: HTMLElement
-  let reducedMotion = $state(false)
   let downloading = $state(false)
-  let scroller: Scroller | null = null
-
-  // The page stays still behind the download dialog.
-  $effect(() => {
-    const paused = downloading // read first: with no scroller the call below would skip it, and never rerun
-    scroller?.pause(paused)
-  })
 
   /** The hero's download button shows how it works first; a middle or modified click still opens the release. */
   function download(event: MouseEvent) {
@@ -24,42 +15,27 @@
   }
 
   onMount(() => {
-    reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    // A section's contents animate in the first time it shows: from fullPage.js's callbacks with snap scrolling, and
-    // from an IntersectionObserver with plain scrolling (phones). Without motion every section is shown from the start.
+    // A section's contents animate in the first time it scrolls into view. Without motion, or without an
+    // IntersectionObserver, every section shows from the start.
     const shown = (section: Element) => section.classList.add('in-view')
-    scroller = startScroller(pages, {
-      anchors: sections.map((s) => s.anchor),
-      tooltips: sections.map((s) => s.label),
-      licenseKey: import.meta.env.FULLPAGE_LICENSE ?? '',
-      reducedMotion,
-      onShow: shown,
-    })
-
-    let observer: IntersectionObserver | undefined
-    // fullPage.js answers the #anchor links itself; without it they need ids (which fullPage.js refuses to share).
-    if (!scroller) pages.querySelectorAll<HTMLElement>('[data-anchor]').forEach((s) => (s.id = s.dataset.anchor!))
-    if (reducedMotion || !('IntersectionObserver' in window)) {
-      pages.querySelectorAll('.section').forEach(shown)
-    } else {
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              shown(entry.target)
-              observer?.unobserve(entry.target)
-            }
+    const sectionElements = pages.querySelectorAll('.section')
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      sectionElements.forEach(shown)
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            shown(entry.target)
+            observer.unobserve(entry.target)
           }
-        },
-        { threshold: 0.25 },
-      )
-      pages.querySelectorAll('.section').forEach((section) => observer!.observe(section))
-    }
-
-    return () => {
-      observer?.disconnect()
-      scroller?.destroy()
-    }
+        }
+      },
+      { threshold: 0.25 },
+    )
+    sectionElements.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
   })
 </script>
 
@@ -84,8 +60,8 @@
   </nav>
 </header>
 
-<main bind:this={pages} class:still={reducedMotion}>
-  <section class="section hero" data-anchor="home">
+<main bind:this={pages}>
+  <section class="section hero" id="home">
     <div class="inner center">
       <img class="logo reveal" style="--i: 0" src="/logo.png" alt="Prometheus Reengineering logo: a hooded figure with a scythe" width="280" height="280" />
       <h1 class="reveal" style="--i: 1">Fire, <span class="accent">taken back.</span></h1>
@@ -104,7 +80,7 @@
     <a class="scroll-cue" href="#patches" aria-label="Scroll to the patches"><Icon name="down" size={28} /></a>
   </section>
 
-  <section class="section" data-anchor="patches">
+  <section class="section" id="patches">
     <div class="inner">
       <h2 class="visually-hidden">Patches</h2>
       <div class="patches">
@@ -122,7 +98,7 @@
     </div>
   </section>
 
-  <section class="section" data-anchor="tools">
+  <section class="section" id="tools">
     <div class="inner">
       <h2 class="display big reveal" style="--i: 0">Tools</h2>
       <p class="lead left reveal" style="--i: 1">What we built to make the patches, open for anyone.</p>
@@ -139,7 +115,7 @@
     </div>
   </section>
 
-  <section class="section" data-anchor="support">
+  <section class="section" id="support">
     <div class="inner split">
       <div class="pitch">
         <h2 class="display reveal" style="--i: 0">Support us</h2>

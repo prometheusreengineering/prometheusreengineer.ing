@@ -197,8 +197,6 @@ jobs:
         if: env.HAS_CLOUDFLARE == 'true'
       - run: npm run build
         if: env.HAS_CLOUDFLARE == 'true'
-        env:
-          FULLPAGE_LICENSE: ${{ secrets.FULLPAGE_LICENSE }}
       # The alias becomes part of a hostname (<alias>-prometheusreengineering.<subdomain>.workers.dev):
       # lowercase letters, digits and dashes, starting with a letter, short enough for a 63-char label.
       - name: Alias from the branch name
