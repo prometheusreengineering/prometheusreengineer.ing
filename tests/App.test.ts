@@ -117,10 +117,10 @@ describe('App', () => {
     await at(screen * 0.6)
     expect(progress(lead)).toBeGreaterThan(0)
     expect(progress(lead)).toBeLessThan(1)
-    // A section half the screen tall isn't done when it's wholly on screen, only once it's centered.
-    await at(screen / 2, screen / 2)
+    // Done just as the section's bottom edge reaches the bottom of the screen.
+    await at(screen / 2 + 40, screen / 2)
     expect(progress(lead)).toBeLessThan(1)
-    await at(screen / 4, screen / 2)
+    await at(screen / 2, screen / 2)
     expect(progress(lead)).toBe(1)
     await at(0)
     expect(progress(lead)).toBe(1)
@@ -141,8 +141,8 @@ describe('App', () => {
     below(install)
     await place(headline, window.innerHeight)
     expect(progress(headline)).toBe(0)
-    // Once its section is centered on screen it's lit, wherever the headline itself is.
-    install.getBoundingClientRect = () => ({ top: window.innerHeight / 2 - 1000, height: 2000 }) as DOMRect
+    // Once its section's bottom edge reaches the bottom of the screen it's lit, wherever the headline itself is.
+    install.getBoundingClientRect = () => ({ top: window.innerHeight - 2000, height: 2000 }) as DOMRect
     await place(headline, window.innerHeight)
     expect(progress(headline)).toBe(1)
   })

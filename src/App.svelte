@@ -100,7 +100,7 @@
     void document.fonts?.ready.then(relayout)
     const unspy = () => (window.removeEventListener('scroll', spy), window.removeEventListener('resize', relayout))
     // Everything moves with the scroll: each revealed element rises in as it enters the screen (one after another
-    // when side by side, by --i), and is in place once its section is centered, and the home screen recedes as you scroll away from it
+    // when side by side, by --i), and is in place once all of its section is on screen, and the home screen recedes as you scroll away from it
     // (--h, on the root so the top bar darkens with it).
     const stops = [...pages.querySelectorAll<HTMLElement>('.reveal')].map((element) =>
       track(element, bySection(element, Number(element.style.getPropertyValue('--i') || 0) * 0.06)),

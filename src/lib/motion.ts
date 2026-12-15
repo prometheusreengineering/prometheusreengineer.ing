@@ -16,8 +16,8 @@ export const entering =
 
 /**
  * Progress from the element's section: each element starts as it comes onto the screen (plus `delay`, for elements
- * side by side) and finishes as its section is centered on screen, or as far up as the page can scroll it, for the
- * last one, which can't reach the middle. So nothing is in place before its section is centered, and everything is.
+ * side by side) and finishes as its section's bottom edge reaches the bottom of the screen, or where the page stops
+ * scrolling, for the last one. So a section is complete just as all of it has come onto the screen.
  */
 export function bySection(node: Element, delay = 0): Range {
   const section = node.closest('.section')
@@ -25,7 +25,7 @@ export function bySection(node: Element, delay = 0): Range {
   return (top, _height, screen) => {
     const box = section.getBoundingClientRect()
     const furthest = box.top - (document.documentElement.scrollHeight - screen - window.scrollY)
-    const end = Math.max(screen / 2 - box.height / 2, furthest)
+    const end = Math.max(screen - box.height, furthest)
     const span = Math.max(1, screen - end)
     const progress = (screen - box.top) / span
     // The section's progress when this element's top is 8% above the screen's bottom.
