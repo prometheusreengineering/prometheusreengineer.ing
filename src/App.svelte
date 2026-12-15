@@ -66,7 +66,7 @@
       <img class="logo reveal" style="--i: 0" src="/logo.png" alt="Prometheus Reengineering logo: a hooded figure with a scythe" width="280" height="280" />
       <h1 class="reveal" style="--i: 1">Fire, <span class="accent">taken back.</span></h1>
       <p class="lead reveal" style="--i: 2">
-        Prometheus Reengineering unlocks every cosmetic in Lunar Client, Essential Mod and Dawn Client, in your own game.
+        Prometheus for Minecraft unlocks every cosmetic in Lunar Client, Essential Mod and Dawn Client, in your own game.
         Free, open source, and kept up to date for you.
       </p>
       <div class="actions reveal" style="--i: 3">
