@@ -1,42 +1,62 @@
 # CLAUDE.md
 
-The website at prometheusreengineer.ing: Svelte 5 + Vite, one page of full-screen sections (fullPage.js), deployed as
-a Cloudflare Worker with static assets like assetviewer. Read [CONTRIBUTING.md](CONTRIBUTING.md) for building,
-testing, the rules and releasing.
+The website at prometheusreengineer.ing: Svelte 5 + Vite, one page that moves with the scroll, deployed as a
+Cloudflare Worker with static assets like assetviewer. Read [CONTRIBUTING.md](CONTRIBUTING.md) for building, testing,
+the rules and releasing.
 
 ## Layout
 
-- `src/content.ts`: every fact and link on the page (links, sections and their anchors, steps, patches with their wordmarks, tools with their icons, and what the support section lists as free). Change
+- `src/content.ts`: every fact and link on the page (links, the bar's sections and their anchors, the home montage
+  and each patch's clips, the statement's words, the suites with their shipped numbers, steps and questions). Change
   copy here, not in the markup. Only facts the projects' READMEs state.
-- `src/App.svelte`: the fixed bar (logo, "Prometheus Reengineering", Patches, Tools, GitHub and Discord with their
-  marks and an external-link icon; on phones only the marks) and the five sections (`.section`, `data-anchor`).
-- `src/lib/DownloadDialog.svelte`: the hero's "Download the loader" opens it (a plain left click; a middle or modified
-  click, or no JavaScript, follows the link to the release). A modal `<dialog>` that shows the three steps a second
-  apart, then "Download from GitHub" (the release, in a new tab). The page is paused behind it (`Scroller.pause`).
-- `src/lib/fullpage.ts`: `fullpageOptions` (license key, anchors, dots, `responsiveWidth` 900: below it the page
-  scrolls normally, `scrollOverflow` for sections taller than the window, credits on) and `startScroller`, which
-  starts nothing under `prefers-reduced-motion`. `src/fullpage.d.ts` declares the part of fullPage.js's API we use: its
-  package names a types file it doesn't ship.
-- Animations: a section gets `in-view` the first time it shows (fullPage.js's `afterRender`/`onLeave`, plus an
-  IntersectionObserver for plain scrolling); `.reveal` children rise in with a stagger from `--i`. Under reduced motion
-  every section is `in-view` from the start, the sections get ids (fullPage.js answers `#anchor` links itself and
-  refuses ids equal to anchors), and `app.css` stops all animation.
-- `src/lib/icons.ts`, `Icon.svelte`: 24×24 paths; GitHub and Discord are their own marks (Simple Icons, CC0).
+- `src/App.svelte`, top to bottom:
+  - The bar: a floating capsule (logo, section links, GitHub and Discord marks, Download). `current` is the last
+    section whose top is at or above the middle of the screen (`home` above them all), and the `.pill` slides under
+    its link, measured with `getBoundingClientRect` (offsets round to whole pixels) and again on resize and when the
+    fonts load.
+  - `#home`: three clips one after another at 1.2× (`onended` hands over, the dots pick one); it animates in on load,
+    the only timed animation on the page.
+  - `#patches`: the statement and the three clips in one 600vh section with a sticky `.stage` (only with motion).
+    `stage(p)` lights the words one by one, then raises each clip as a card over them. Without motion they're a zigzag.
+  - `#tested` (a square per game, red when it failed), `#install`, `#questions` (`<details name="faq">`), `#support`.
+- `src/lib/motion.ts`: the page moves with the scroll, both ways, not on timers. `track(node, range, apply)` keeps an
+  element's progress (0 to 1) from its position, all on one scroll listener, once per frame. `bySection` is
+  the usual range: it starts as the element comes onto the screen and is done when its section's bottom edge reaches
+  the bottom of the window (for the last section, where the page stops). `wordByWord` splits a headline into `.w`
+  spans (`--w`, `--n`, `--p`; `manual` leaves `--p` to the caller), `countUp` counts with the scroll, `playInView`
+  plays a clip only while it's on screen. CSS reads `var(--p, 1)`, so under reduced motion (nothing is tracked) or
+  without JavaScript everything shows as it ends.
+- `src/lib/stats.ts`: on load, reads each suite repository's badges (`games.json`, `unit-tests.json` on its `badges`
+  branch, shields format such as "64/64 passed") from raw.githubusercontent.com and its release download counts from
+  api.github.com, cached for an hour in localStorage (GitHub allows 60 unauthenticated API calls an hour). Anything it
+  can't read keeps the number `content.ts` ships. `public/_headers`' CSP allows exactly those two hosts.
+- `src/lib/DownloadDialog.svelte`: every download button opens it (a plain left click; a middle or modified click, or
+  no JavaScript, follows the link to the release). A modal `<dialog>` that shows the three steps a second apart, then
+  "Download from GitHub" (the release, in a new tab).
+- `src/lib/icons.ts`, `Icon.svelte`: Lucide paths (`stroked`) and the GitHub and Discord marks (Simple Icons, CC0).
+  No symbols typed as characters.
+- `public/clips/`: 1920 wide H.264 at CRF 19 (faststart, no audio), each with a `.jpg` poster of its first frame.
+  `lunar-home` is 1600 wide at CRF 23: its full-size recording was lost. No account name may show in a clip.
 - Colors: the logo's, in `app.css` `:root`. The page's black is `#000` because the logo's background is exactly that.
+  Spacing keeps to a 4px grid, and corners nest (outer radius = inner radius + padding).
 
 ## Building / checking
 
-- `npm run check` (svelte-check, fails on warnings), `npm test` (Vitest, jsdom; fullPage.js is mocked: jsdom has no
-  layout), `npm run build`. TypeScript stays on 6: svelte-check 4 doesn't accept TypeScript 7.0.
-- To see it: `npm run build`, `npx vite preview`, then assetviewer's `scripts/_cdp.mjs` against `http://localhost:4173/`
-  (Vite listens on `localhost`, IPv6, not `127.0.0.1`). `window.fullpage_api.moveTo(n)` moves to section n (from 1).
-- `FULLPAGE_LICENSE` comes from the environment (Vite `envPrefix`); without it fullPage.js logs an error and shows its
-  credit, which it shows anyway.
+- `npm run check` (svelte-check, fails on warnings), `npm test` (Vitest, jsdom), `npm run build` (both checks, then
+  the bundle). TypeScript stays on 6: svelte-check 4 doesn't accept TypeScript 7.0.
+- Tests: `tests/setup.ts` stubs `matchMedia` (`media.reduceMotion`), the dialog's modal methods, media playback and
+  `fetch` (GitHub never answers, so the shipped numbers show). jsdom has no layout, so a scroll test sets
+  `getBoundingClientRect` on the element and its section, and the document's `scrollHeight` (jsdom reports 0), then
+  dispatches `scroll` and waits a frame.
+- To see it: `npm run build`, `npx vite preview`, then drive Edge over the DevTools protocol against
+  `http://localhost:4173/` (Vite listens on `localhost`, IPv6, not `127.0.0.1`). Set the size with
+  `Emulation.setDeviceMetricsOverride`, scroll with `scrollTo({ top, behavior: 'instant' })` and wait two frames
+  before a capture; `captureScreenshot`'s clip is in page coordinates, not the window's.
 
 ## CI
 
 `ci.yml` (workflow "CI"), `release.yml` and `pr-report.yml` follow assetviewer's: tests and coverage on every branch
 push (doc-only changes skipped), a skip when the same git tree already passed, previews on workers.dev for branches
-(skipped without the Cloudflare secrets), deploy and GitHub release on a `v*.*.*` tag on main. `pr-report.yml`,
-`pr_report.py`, `coverage_report.py` and `lcov_jacoco.py` are the same files as assetviewer's: change them there too.
-No daily run: nothing here changes on its own.
+(skipped without the Cloudflare secrets), deploy and GitHub release on a `v*.*.*` tag on main, with notes from
+`.github/release-notes/<tag>.md`. `pr-report.yml`, `pr_report.py`, `coverage_report.py` and `lcov_jacoco.py` are the
+same files as assetviewer's: change them there too. No daily run: the live numbers update in the browser.

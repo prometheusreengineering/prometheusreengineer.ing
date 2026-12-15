@@ -2,8 +2,8 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Everything is served from here: the fonts are bundled. The only requests elsewhere read the live numbers from GitHub. fullPage.js and Svelte set
-# inline styles, hence style-src 'unsafe-inline'.
+# Everything is served from here: the fonts and clips are bundled. The only requests elsewhere read the live numbers
+# from GitHub (badges and releases). The scroll animations and Svelte set inline styles, hence style-src 'unsafe-inline'.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

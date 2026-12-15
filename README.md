@@ -1,7 +1,7 @@
 # prometheusreengineer.ing
 
-The website at [prometheusreengineer.ing](https://prometheusreengineer.ing): what Prometheus Reengineering makes and
-where to get it, one full-screen section at a time.
+The website at [prometheusreengineer.ing](https://prometheusreengineer.ing): what Prometheus for Minecraft unlocks,
+how it's tested and where to get it, on one page that moves with the scroll.
 
 [![Discord](https://img.shields.io/discord/1197794960985043034?style=for-the-badge&label=Discord&color=rgb(88%2C%20101%2C%20242)%20)](https://discord.gg/BFDWmPfmXg)
 [![Unit tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fprometheusreengineer.ing%2Fbadges%2Funit-tests.json&style=for-the-badge)](https://github.com/prometheusreengineering/prometheusreengineer.ing/actions/workflows/ci.yml)
@@ -9,13 +9,17 @@ where to get it, one full-screen section at a time.
 
 ## Features
 
-- **The loader, the patches and the tools on one page**: where to download the loader, what each patch unlocks, and
-  the asset viewer, Verity and the Maven repository.
-- **Full-screen sections**: [fullPage.js](https://alvarotrigo.com/fullPage/) snaps from one section to the next, with
-  the navigation dots on the right. Phones scroll normally.
-- **Animated in the logo's colors**: each section's contents rise in as it shows. People who ask their system for
-  less motion get a still page that scrolls normally.
-- **Nothing loaded from elsewhere**: the fonts are bundled and the page sends no requests to other sites.
+- **Gameplay, recorded in each client**: the home screen plays a world from Lunar Client, Dawn Client and Essential
+  Mod, and each patch shows its client's wardrobe with every cosmetic unlocked.
+- **A scroll experience**: everything moves with the scroll, both ways. The statement lights up word by word while it
+  stays on screen, then the three clients come out over it one by one; each section is complete as its bottom edge
+  reaches the bottom of the window.
+- **Live numbers**: the games and unit tests come from each repository's CI badges, and the downloads from GitHub's
+  releases, read when the page opens. Passing games show as green squares, failing ones red.
+- **A bar that follows you**: a floating bar with a pill that slides to the section you're in, and a Download button
+  that shows how installing works before the jar downloads.
+- **A still page for those who want one**: people who ask their system for less motion get every section as it ends,
+  with no clip playing by itself.
 
 The other subdomains are their own repositories: [maven](https://github.com/prometheusreengineering/maven) and
 [assetviewer](https://github.com/prometheusreengineering/assetviewer).
@@ -33,5 +37,4 @@ Client or their developers.
 
 ## License
 
-AGPL-3.0-or-later © Prometheus Reengineering. [fullPage.js](https://github.com/alvarotrigo/fullPage.js) is used under
-the GPLv3, and credited on the page.
+AGPL-3.0-or-later © Prometheus Reengineering.
