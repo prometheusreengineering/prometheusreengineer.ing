@@ -73,7 +73,7 @@
   <a class="button primary" href={links.loader} onclick={download}>Download the loader</a>
 {/snippet}
 
-<header class="bar">
+<header class="bar enter" style="--d: 500ms">
   <a class="brand" href="#home">
     <img src="/logo.png" alt="" width="34" height="34" />
     <span>Prometheus Reengineering</span>
@@ -95,7 +95,7 @@
 
 <main bind:this={pages}>
   <section class="section hero" id="home" bind:this={hero}>
-    <div class="montage" aria-hidden="true">
+    <div class="montage enter" aria-hidden="true">
       {#each montage as shot, i (shot.client)}
         <video
           bind:this={clips[i]}
@@ -111,19 +111,19 @@
     </div>
     <div class="shade" aria-hidden="true"></div>
     <div class="hero-text">
-      <h1 class="reveal" style="--i: 0">Fire,<br /><span class="accent">taken back.</span></h1>
-      <p class="lead reveal" style="--i: 1">
+      <h1 class="enter" style="--d: 300ms">Fire,<br /><span class="accent">taken back.</span></h1>
+      <p class="lead enter" style="--d: 450ms">
         Prometheus for Minecraft unlocks every cosmetic in Lunar Client, Essential Mod and Dawn Client, in your own game.
         Free, open source, and kept up to date for you.
       </p>
-      <div class="actions reveal" style="--i: 2">
+      <div class="actions enter" style="--d: 600ms">
         {@render downloadButton()}
         <a class="button glass" href={links.discord} target="_blank" rel="noopener">
           <Icon name="discord" /> Join the Discord
         </a>
       </div>
     </div>
-    <div class="now-playing reveal" style="--i: 3">
+    <div class="now-playing enter" style="--d: 750ms">
       <p class="mono" aria-live="polite">Now playing · {montage[playing].client}</p>
       <div class="dots">
         {#each montage as shot, i (shot.client)}
@@ -131,7 +131,7 @@
         {/each}
       </div>
     </div>
-    <a class="scroll-cue mono" href="#patches">scroll ↓</a>
+    <a class="scroll-cue mono enter" style="--d: 900ms" href="#patches">scroll ↓</a>
   </section>
 
   <section class="section statement" id="patches">
