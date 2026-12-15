@@ -10,6 +10,9 @@ testing, the rules and releasing.
   copy here, not in the markup. Only facts the projects' READMEs state.
 - `src/App.svelte`: the fixed bar (logo, "Prometheus Reengineering", Patches, Tools, GitHub and Discord with their
   marks and an external-link icon; on phones only the marks) and the five sections (`.section`, `data-anchor`).
+- `src/lib/DownloadDialog.svelte`: the hero's "Download the loader" opens it (a plain left click; a middle or modified
+  click, or no JavaScript, follows the link to the release). A modal `<dialog>` that shows the three steps a second
+  apart, then "Download from GitHub" (the release, in a new tab). The page is paused behind it (`Scroller.pause`).
 - `src/lib/fullpage.ts`: `fullpageOptions` (license key, anchors, dots, `responsiveWidth` 900: below it the page
   scrolls normally, `scrollOverflow` for sections taller than the window, credits on) and `startScroller`, which
   starts nothing under `prefers-reduced-motion`. `src/fullpage.d.ts` declares the part of fullPage.js's API we use: its

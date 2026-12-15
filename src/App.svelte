@@ -1,18 +1,34 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { free, links, patches, sections, steps, tools } from './content.ts'
+  import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
-  import { startScroller } from './lib/fullpage.ts'
+  import { startScroller, type Scroller } from './lib/fullpage.ts'
 
   let pages: HTMLElement
   let reducedMotion = $state(false)
+  let downloading = $state(false)
+  let scroller: Scroller | null = null
+
+  // The page stays still behind the download dialog.
+  $effect(() => {
+    const paused = downloading // read first: with no scroller the call below would skip it, and never rerun
+    scroller?.pause(paused)
+  })
+
+  /** The hero's download button shows how it works first; a middle or modified click still opens the release. */
+  function download(event: MouseEvent) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    downloading = true
+  }
 
   onMount(() => {
     reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // A section's contents animate in the first time it shows: from fullPage.js's callbacks with snap scrolling, and
     // from an IntersectionObserver with plain scrolling (phones). Without motion every section is shown from the start.
     const shown = (section: Element) => section.classList.add('in-view')
-    const scroller = startScroller(pages, {
+    scroller = startScroller(pages, {
       anchors: sections.map((s) => s.anchor),
       tooltips: sections.map((s) => s.label),
       licenseKey: import.meta.env.FULLPAGE_LICENSE ?? '',
@@ -78,7 +94,7 @@
         Free, open source, and kept up to date for you.
       </p>
       <div class="actions reveal" style="--i: 3">
-        <a class="button primary" href={links.loader}>Download the loader</a>
+        <a class="button primary" href={links.loader} onclick={download}>Download the loader</a>
         <a class="button" href={links.discord} target="_blank" rel="noopener">
           <Icon name="discord" /> Join the Discord
         </a>
@@ -173,3 +189,5 @@
     </footer>
   </section>
 </main>
+
+<DownloadDialog bind:open={downloading} />

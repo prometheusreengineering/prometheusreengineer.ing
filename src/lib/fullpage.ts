@@ -4,6 +4,8 @@ import fullpage from 'fullpage.js'
 export const RESPONSIVE_WIDTH = 900
 
 export interface Scroller {
+  /** Holds the page still (wheel, touch and keys) while something sits over it, like the download dialog. */
+  pause(paused: boolean): void
   destroy(): void
 }
 
@@ -53,5 +55,11 @@ export function fullpageOptions(options: ScrollerOptions): fullpage.Options {
 export function startScroller(element: HTMLElement, options: ScrollerOptions): Scroller | null {
   if (options.reducedMotion) return null
   const instance = new fullpage(element, fullpageOptions(options))
-  return { destroy: () => instance.destroy('all') }
+  return {
+    pause: (paused) => {
+      instance.setAllowScrolling(!paused)
+      instance.setKeyboardScrolling(!paused)
+    },
+    destroy: () => instance.destroy('all'),
+  }
 }

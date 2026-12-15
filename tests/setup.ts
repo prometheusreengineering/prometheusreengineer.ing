@@ -13,6 +13,18 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 })
 
+// jsdom has <dialog> but not its modal methods: open and close it the way a browser does, close event included.
+if (!HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    if (!this.open) return
+    this.open = false
+    this.dispatchEvent(new Event('close'))
+  }
+}
+
 afterEach(() => {
   media.reduceMotion = false
   vi.unstubAllGlobals()

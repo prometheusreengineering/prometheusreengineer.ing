@@ -1,19 +1,20 @@
-import { cleanup, render, screen, within } from '@testing-library/svelte'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { media } from './setup.ts'
 
 const started: { options: { anchors: string[]; onShow(section: HTMLElement): void } }[] = []
 const destroyed = vi.fn()
+const paused = vi.fn()
 vi.mock('../src/lib/fullpage.ts', () => ({
   startScroller: (_element: HTMLElement, options: { reducedMotion: boolean; anchors: string[]; onShow(s: HTMLElement): void }) => {
     if (options.reducedMotion) return null
     started.push({ options })
-    return { destroy: destroyed }
+    return { destroy: destroyed, pause: paused }
   },
 }))
 
 const { default: App } = await import('../src/App.svelte')
-const { free, links, patches, sections, tools } = await import('../src/content.ts')
+const { free, links, patches, sections, steps, tools } = await import('../src/content.ts')
 
 /** An IntersectionObserver the test drives by hand. */
 class FakeObserver {
@@ -42,6 +43,7 @@ describe('App', () => {
   beforeEach(() => {
     started.length = 0
     destroyed.mockClear()
+    paused.mockClear()
   })
   afterEach(cleanup)
 
@@ -131,5 +133,62 @@ describe('App', () => {
     } finally {
       if (saved) Object.defineProperty(window, 'IntersectionObserver', saved)
     }
+  })
+
+  describe('the download button', () => {
+    const dialog = () => document.querySelector('dialog')!
+    const open = async () => {
+      vi.stubGlobal('IntersectionObserver', FakeObserver)
+      render(App)
+      const button = screen.getByRole('link', { name: 'Download the loader' })
+      // Its own link stays the release, for a middle click or no JavaScript.
+      expect(button.getAttribute('href')).toBe(links.loader)
+      await fireEvent.click(button)
+    }
+
+    it('shows how it works, then links to the release in a new tab, and holds the page still', async () => {
+      await open()
+      expect(dialog().open).toBe(true)
+      const box = within(dialog())
+      expect(box.getByRole('heading', { name: 'How it works' })).toBeTruthy()
+      for (const step of steps) expect(box.getByRole('heading', { name: step.title })).toBeTruthy()
+      const get = box.getByRole('link', { name: 'Download from GitHub' })
+      expect(get.getAttribute('href')).toBe(links.loader)
+      expect(get.getAttribute('target')).toBe('_blank')
+      expect(get.getAttribute('rel')).toContain('noopener')
+      expect(paused).toHaveBeenLastCalledWith(true)
+    })
+
+    it('closes from its button, the backdrop, Escape and the download link', async () => {
+      for (const close of [
+        () => fireEvent.click(within(dialog()).getByRole('button', { name: 'Close' })),
+        () => fireEvent.click(dialog()),
+        () => dialog().close(),
+        () => fireEvent.click(within(dialog()).getByRole('link', { name: 'Download from GitHub' })),
+      ]) {
+        await open()
+        await close()
+        expect(dialog().open).toBe(false)
+        expect(paused).toHaveBeenLastCalledWith(false)
+        cleanup()
+      }
+    })
+
+    it('stays open when clicked inside', async () => {
+      await open()
+      await fireEvent.click(within(dialog()).getByRole('heading', { name: 'How it works' }))
+      expect(dialog().open).toBe(true)
+    })
+
+    it('leaves a middle or modified click to the browser', async () => {
+      render(App)
+      const button = screen.getByRole('link', { name: 'Download the loader' })
+      for (const init of [{ button: 1 }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }]) {
+        const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init })
+        button.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(false)
+      }
+      expect(dialog().open).toBe(false)
+    })
   })
 })

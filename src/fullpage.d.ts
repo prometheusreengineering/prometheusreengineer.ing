@@ -27,6 +27,8 @@ declare module 'fullpage.js' {
   class fullpage {
     constructor(element: string | HTMLElement, options: fullpage.Options)
     destroy(all?: 'all'): void
+    setAllowScrolling(allow: boolean): void
+    setKeyboardScrolling(allow: boolean): void
   }
   export default fullpage
 }

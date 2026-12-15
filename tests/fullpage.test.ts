@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const created: { element: HTMLElement; options: Record<string, unknown>; destroy: ReturnType<typeof vi.fn> }[] = []
+type Mock = ReturnType<typeof vi.fn>
+const created: { element: HTMLElement; options: Record<string, unknown>; destroy: Mock; scrolling: Mock; keys: Mock }[] = []
 vi.mock('fullpage.js', () => ({
   default: class {
     destroy = vi.fn()
+    setAllowScrolling = vi.fn()
+    setKeyboardScrolling = vi.fn()
     constructor(element: HTMLElement, options: Record<string, unknown>) {
-      created.push({ element, options, destroy: this.destroy })
+      created.push({ element, options, destroy: this.destroy, scrolling: this.setAllowScrolling, keys: this.setKeyboardScrolling })
     }
   },
 }))
@@ -56,6 +59,12 @@ describe('fullpage', () => {
     const scroller = startScroller(element, { ...base, onShow: () => {} })
     expect(created).toHaveLength(1)
     expect(created[0].element).toBe(element)
+    scroller!.pause(true)
+    expect(created[0].scrolling).toHaveBeenLastCalledWith(false)
+    expect(created[0].keys).toHaveBeenLastCalledWith(false)
+    scroller!.pause(false)
+    expect(created[0].scrolling).toHaveBeenLastCalledWith(true)
+    expect(created[0].keys).toHaveBeenLastCalledWith(true)
     scroller!.destroy()
     expect(created[0].destroy).toHaveBeenCalledWith('all')
   })
