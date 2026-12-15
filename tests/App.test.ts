@@ -68,7 +68,8 @@ describe('App', () => {
     }
     const sentences = statement.words.join(' ').split(/(?<=\.) /)
     expect(document.querySelectorAll('.words br')).toHaveLength(sentences.length - 1)
-    expect(document.querySelector('footer')).toBeNull()
+    expect(document.querySelector('.support footer')!.textContent).toContain('Not affiliated')
+    expect(screen.getByText(/AGPL-3.0-or-later/)).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Support us on Ko-fi' }).getAttribute('href')).toBe(links.kofi)
     for (const item of faq) expect(screen.getByText(item.q)).toBeTruthy()
   })

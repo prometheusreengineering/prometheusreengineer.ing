@@ -310,9 +310,16 @@
           <a class="button" href={links.github} target="_blank" rel="noopener"><Icon name="github" /> Star us on GitHub</a>
         </div>
       </div>
+      <footer class="legal">
+        <p>
+          For educational purposes only. Not affiliated with or endorsed by Mojang, Microsoft, Lunar Client, Essential Mod,
+          Dawn Client or their developers. Using a patch may go against a client's terms of service: you use it at your own
+          risk.
+        </p>
+        <p>AGPL-3.0-or-later © Prometheus Reengineering</p>
+      </footer>
     </div>
   </section>
-
 </main>
 
 <DownloadDialog bind:open={downloading} />

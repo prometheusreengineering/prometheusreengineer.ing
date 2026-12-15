@@ -202,7 +202,11 @@ video { display: block; }
 @keyframes answer { from { opacity: 0; transform: translateY(-12px); } }
 
 /* Support: the downloads, counted up; the page ends here. */
-.support .inner { min-height: 100vh; justify-content: center; gap: 24px; }
+.support .inner { min-height: 100vh; gap: 24px; padding-bottom: 32px; }
+.support .count { margin-top: auto; }
+/* The disclaimer and license sit at the bottom of the page; the space above them keeps the rest centered. */
+.legal { margin-top: auto; padding-top: 64px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 48px; flex-wrap: wrap; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.legal p:first-child { max-width: 640px; }
 .count { font-family: var(--display); font-size: clamp(88px, 14vw, 200px); line-height: 0.9; font-weight: 500; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .count-line { font-family: var(--display); font-size: clamp(32px, 3.9vw, 56px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em; }
 .support-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; margin-top: 32px; flex-wrap: wrap; }
