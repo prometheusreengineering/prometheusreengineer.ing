@@ -124,13 +124,7 @@ video { display: block; }
 .reel p { font-size: 16px; line-height: 1.6; color: var(--ice); }
 .aside { font-size: 18px; color: var(--muted); }
 
-/* The craft: the scrambled name, and what we do about it. */
-.craft .inner { min-height: 70vh; justify-content: center; }
-.scrambled { font-size: 15px; color: var(--slate); }
-.big-line { font-family: var(--display); font-size: clamp(36px, 5vw, 72px); line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; max-width: 1180px; }
-
 /* Tested: one square per game, lit one after another. */
-.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .status { display: flex; align-items: center; gap: 10px; color: var(--ice); }
 .led { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); }
 .status.failing .led { background: var(--fail); }

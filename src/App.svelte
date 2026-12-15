@@ -136,7 +136,6 @@
 
   <section class="section statement" id="patches">
     <div class="inner">
-      <p class="mono">Patches</p>
       <h2 class="words">
         {#each statement.words as word, i (i)}
           <span class:accent-word={i >= statement.accentFrom} style="--i: {i}">{word}</span>{' '}
@@ -181,22 +180,9 @@
     </div>
   </section>
 
-  <section class="section craft">
-    <div class="inner">
-      <p class="mono scrambled reveal" style="--i: 0">HHICICROOC.IICOHRCCOH(Z)V → StaffMods.unlock()</p>
-      <p class="big-line reveal" style="--i: 1">
-        Lunar scrambles its code with every update. <span class="accent">We find what we need by its shape, not its name.</span>
-      </p>
-      <p class="lead reveal" style="--i: 2">That's the reengineering in our name, and why an update rarely breaks a patch.</p>
-    </div>
-  </section>
-
   <section class="section tested" id="tested">
     <div class="inner">
-      <div class="label-row">
-        <p class="mono">Tested</p>
-        <p class="mono status" class:failing><span class="led"></span>{failing ? `${failing} failing this morning` : 'All passing this morning'}</p>
-      </div>
+      <p class="mono status" class:failing><span class="led"></span>{failing ? `${failing} failing this morning` : 'All passing this morning'}</p>
       <h2 class="headline reveal" style="--i: 0"><span class="num" use:countUp={{ to: games }}>{games}</span> games,<br /><span class="accent">started every day.</span></h2>
       <p class="lead reveal" style="--i: 1">
         Every Minecraft version each client ships, on Forge, NeoForge and Fabric, on Windows and Linux. Each one starts with
@@ -221,7 +207,6 @@
 
   <section class="section install" id="install">
     <div class="inner">
-      <p class="mono">Install</p>
       <h2 class="headline reveal" style="--i: 0">Install once. <span class="accent">That's it.</span></h2>
       <ol class="steps">
         {#each steps as step, i (step.title)}
@@ -242,7 +227,6 @@
   <section class="section questions" id="questions">
     <div class="inner faq-layout">
       <div class="faq-intro">
-        <p class="mono">Questions</p>
         <h2 class="headline reveal" style="--i: 0">Straight <span class="accent">answers.</span></h2>
         <p class="lead reveal" style="--i: 1">Anything else? Ask on <a href={links.discord} target="_blank" rel="noopener">Discord</a>.</p>
       </div>
@@ -259,7 +243,6 @@
 
   <section class="section support" id="support">
     <div class="inner">
-      <p class="mono">Support us</p>
       <p class="count" use:countUp={{ to: stats.downloads, ms: 2000 }}>{stats.downloads.toLocaleString('en-US')}</p>
       <p class="count-line">downloads. <span class="accent">Nobody paid a thing.</span></p>
       <div class="support-row">
