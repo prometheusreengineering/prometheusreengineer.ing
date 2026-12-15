@@ -1,0 +1,230 @@
+name: CI
+
+# The type check and every test, with coverage. Every branch but main also gets a preview on workers.dev once its
+# tests pass. A release is release.yml, on a v tag.
+#
+# Results reach the commit through pr-report.yml, which posts the Tests and Coverage check runs from this run's
+# artifacts (no comments) and updates the badges from main's runs: this workflow itself only reads.
+
+on:
+  push:
+    # Not tags: release.yml covers them.
+    branches: ["**"]
+    # The same list as assetviewer and the Prometheus Java repositories, plus the release's own files.
+    paths-ignore: &unaffected
+      # Nothing the build or tests read: docs, git and GitHub settings, and local development setup (IntelliJ, Nix,
+      # direnv). Not .gitattributes, which changes the checkout's line endings.
+      - "**.md"
+      - LICENSE
+      - "**/.gitignore"
+      - .github/ISSUE_TEMPLATE/**
+      - .idea/**
+      - .run/**
+      - flake.nix
+      - flake.lock
+      - .envrc
+      - .github/release-notes/**
+      - .github/workflows/release.yml
+  pull_request:
+    paths-ignore: *unaffected
+  # A manual run always runs the tests, even if the same files passed before.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Read earlier runs/jobs and the PRs of a commit, to find an earlier pass on the same files.
+  actions: read
+  pull-requests: read
+
+# A branch and its merge pushed together: the second run waits for the first and then finds its pass.
+concurrency:
+  group: ci-${{ github.sha }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  # The tree hash names the exact files. A merge of an up-to-date branch or a squash of it has the same tree as a
+  # commit whose `test` job already ran, so `test` isn't run again: an earlier pass skips it, an earlier failure fails
+  # this job (unless this is a re-run). Candidates: this commit, its parents (merge commit), the heads of its PRs
+  # (squash). Only runs on this repo count: a fork's PR run executes the fork's own copy of this workflow.
+  check:
+    # A PR from a branch of this repo is already tested by the push run (its checks show on the PR);
+    # only PRs from forks need their own run. Skipping this job skips `test` too.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      hit: ${{ steps.seen.outputs.hit }}
+    steps:
+      - name: Look for an earlier pass on the same files
+        id: seen
+        # Manual runs always test.
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { owner, repo } = context.repo
+            const commit = async (sha) => (await github.rest.git.getCommit({ owner, repo, commit_sha: sha })).data
+            const head = await commit(context.sha)
+            const candidates = new Set([context.sha, ...head.parents.map((p) => p.sha)])
+            const prs = await github.rest.repos.listPullRequestsAssociatedWithCommit({ owner, repo, commit_sha: context.sha })
+            for (const pr of prs.data) if (pr.head.repo?.full_name === `${owner}/${repo}`) candidates.add(pr.head.sha)
+            const { data: self } = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: context.runId })
+            // The latest real result counts, across all candidates (a re-run that passed beats the failure before it).
+            let latest
+            for (const sha of candidates) {
+              if (sha !== context.sha && (await commit(sha)).tree.sha !== head.tree.sha) continue
+              const runs = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: self.workflow_id, head_sha: sha, per_page: 20 })
+              for (const run of runs.data.workflow_runs) {
+                if (run.id === context.runId || run.event === 'pull_request' || run.head_repository?.id !== self.repository.id) continue
+                const jobs = await github.rest.actions.listJobsForWorkflowRun({ owner, repo, run_id: run.id })
+                const job = jobs.data.jobs.find((j) => j.name === 'test' && (j.conclusion === 'success' || j.conclusion === 'failure'))
+                if (job && (!latest || job.completed_at > latest.job.completed_at)) latest = { job, run }
+              }
+            }
+            if (!latest) return
+            const { job, run } = latest
+            if (job.conclusion === 'success') {
+              core.setOutput('hit', 'true')
+              await core.summary.addRaw(`These exact files (tree \`${head.tree.sha}\`) already passed: ${run.html_url}. Tests skipped.`).write()
+            } else if (Number(process.env.GITHUB_RUN_ATTEMPT) > 1) {
+              // "Re-run jobs" means try again.
+              core.info(`Re-run: testing again despite the earlier failure ${run.html_url}`)
+            } else {
+              // Failing here skips `test` and `preview`, and the run shows red like the one it repeats.
+              core.setFailed(`These exact files (tree ${head.tree.sha}) already failed: ${run.html_url}. Not testing them again; push a change, or use "Re-run jobs" to retry.`)
+            }
+
+  test:
+    needs: check
+    if: needs.check.outputs.hit != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # main too, for the lines a branch changed since it left main (the Coverage check).
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run check
+      - name: Tests
+        run: npm run test:coverage -- --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml
+      - name: Coverage summary
+        if: ${{ !cancelled() && hashFiles('coverage/lcov.info') != '' }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mkdir -p coverage-summary
+          python3 -I .github/scripts/lcov_jacoco.py coverage/lcov.info coverage/jacoco.xml
+          # A fork's pull request: its base. A branch of this repo: where it left main.
+          if [ -z "$BASE" ] && [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            BASE=$(git merge-base origin/main HEAD || true); HEAD=HEAD
+          fi
+          diff=()
+          if [ -n "$BASE" ]; then
+            git diff --unified=0 "$BASE...$HEAD" -- src > changes.diff
+            diff=(--diff changes.diff)
+          fi
+          # The converted report's packages are full paths from the repository root.
+          python3 -I .github/scripts/coverage_report.py --run "Tests=coverage/jacoco.xml" --sources / "${diff[@]}" \
+            --json coverage-summary/coverage.json --markdown coverage-summary/coverage.md \
+            --annotations coverage-summary/annotations.json --badge coverage-summary/badge.json
+          cat coverage-summary/coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: unit-linux
+          path: test-results/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: coverage-summary
+          path: coverage-summary/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: ignore
+      # What pr-report.yml needs to publish the Tests check for this run: the event that started it. Only a run that
+      # tested has it, so a run that skipped reports nothing.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: Event File
+          path: ${{ github.event_path }}
+          retention-days: 7
+
+  # Every branch but main gets a preview version on workers.dev once the tests passed (or the same files passed before).
+  # `versions upload` never touches production, which keeps serving the last release.
+  preview:
+    needs: [check, test]
+    # always(): a skipped `test` would otherwise skip this job too.
+    if: >-
+      always() && github.event_name == 'push' && github.ref != 'refs/heads/main' &&
+      (needs.test.result == 'success' || needs.check.outputs.hit == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # A newer push to the same branch replaces an upload still in progress.
+    concurrency:
+      group: preview-${{ github.ref }}
+      cancel-in-progress: true
+    # Without the Cloudflare secrets (a fork, or before they're set) there's no preview, and nothing fails.
+    env:
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: Cloudflare secrets
+        if: env.HAS_CLOUDFLARE != 'true'
+        run: echo "::notice::No CLOUDFLARE_API_TOKEN secret, so no preview."
+      - uses: actions/checkout@v7
+        if: env.HAS_CLOUDFLARE == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        if: env.HAS_CLOUDFLARE == 'true'
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+        if: env.HAS_CLOUDFLARE == 'true'
+      - run: npm run build
+        if: env.HAS_CLOUDFLARE == 'true'
+        env:
+          FULLPAGE_LICENSE: ${{ secrets.FULLPAGE_LICENSE }}
+      # The alias becomes part of a hostname (<alias>-prometheusreengineering.<subdomain>.workers.dev):
+      # lowercase letters, digits and dashes, starting with a letter, short enough for a 63-char label.
+      - name: Alias from the branch name
+        if: env.HAS_CLOUDFLARE == 'true'
+        id: alias
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          a=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//' | cut -c1-40 | sed -E 's/-+$//')
+          case "$a" in [a-z]*) ;; *) a="b-$a" ;; esac
+          echo "alias=$a" >> "$GITHUB_OUTPUT"
+      - uses: cloudflare/wrangler-action@v4
+        if: env.HAS_CLOUDFLARE == 'true'
+        id: upload
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4'
+          command: versions upload --preview-alias ${{ steps.alias.outputs.alias }} --message "preview ${{ steps.alias.outputs.alias }} ${{ github.sha }}"
+      - name: Preview URLs
+        if: env.HAS_CLOUDFLARE == 'true'
+        env:
+          OUT: ${{ steps.upload.outputs.command-output }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          {
+            echo "### Preview of \`$BRANCH\`"
+            printf '%s\n' "$OUT" | grep -oE 'https://[^ ]+\.workers\.dev[^ ]*' | sort -u | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"

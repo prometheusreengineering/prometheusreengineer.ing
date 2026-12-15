@@ -1,0 +1,20 @@
+// release.yml deploys this when a v* tag on main is pushed and the tests pass (npm run build, then wrangler deploy).
+// Static assets only: no Worker code runs.
+{
+  "name": "prometheusreengineering",
+  "compatibility_date": "2026-09-01",
+  // Branch previews (`wrangler versions upload --preview-alias`) get <alias>-prometheusreengineering.<subdomain>.workers.dev.
+  "preview_urls": true,
+  // Production hostnames; `wrangler deploy` creates their DNS records and certificates (the zone is on the same
+  // account). It refuses while other DNS records hold these names: see CONTRIBUTING.md, Moving the site.
+  "routes": [
+    { "pattern": "prometheusreengineer.ing", "custom_domain": true },
+    { "pattern": "www.prometheusreengineer.ing", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    // A real 404: the page is one URL (sections are #anchors). Falling back to index.html would answer a missing
+    // /assets/ file with HTML, status 200 and a year of immutable caching.
+    "not_found_handling": "none"
+  }
+}
