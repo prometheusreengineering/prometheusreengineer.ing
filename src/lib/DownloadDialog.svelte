@@ -133,11 +133,14 @@
     background: none;
     color: var(--muted);
     cursor: pointer;
-    transition: color 0.2s, background-color 0.2s;
+    transition: color 0.2s, background-color 0.2s, transform 0.15s;
   }
   .close:hover {
     color: var(--white);
-    background: var(--card);
+    background: var(--slate);
+  }
+  .close:active {
+    transform: scale(0.94);
   }
   ol {
     list-style: none;
