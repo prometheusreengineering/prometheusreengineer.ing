@@ -26,17 +26,17 @@ export const steps = [
 export const patches = [
   {
     client: 'Lunar Client',
-    unlocks: ['Cosmetics', 'Emotes', 'Sprays', 'Badges', 'Lunar+ colors', 'Cloth cloaks', 'Staff mods', 'Saved outfits'],
+    unlocks: ['Cosmetics', 'Emotes', 'Sprays', 'Badges', 'Lunar+ colors', 'Cloth cloaks', 'Staff mods'],
     href: 'https://github.com/prometheusreengineering/minecraft-lunar',
   },
   {
     client: 'Essential Mod',
-    unlocks: ['Cosmetics', 'Emotes', 'Legacy cosmetics', 'Saved outfits'],
+    unlocks: ['Cosmetics', 'Emotes', 'Legacy cosmetics'],
     href: 'https://github.com/prometheusreengineering/minecraft-essential',
   },
   {
     client: 'Dawn Client',
-    unlocks: ['Cosmetics', 'The whole catalog', 'Every Dawn version'],
+    unlocks: ['Cosmetics'],
     href: 'https://github.com/prometheusreengineering/minecraft-dawn',
   },
 ]
