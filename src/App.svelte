@@ -113,16 +113,14 @@
               </button>
             {/each}
           </div>
-          <p class="note">The loader picks the right one for the client you play.</p>
+          <p class="note">The loader picks the right one for the client you play and supports multi-patches simultaneously.</p>
         </div>
         <div class="detail reveal" style="--i: 2" id="patch-panel" role="tabpanel" aria-labelledby="patch-tab-{picked}">
           {#key picked}
             <div class="detail-body">
-              <p class="client-name">{patches[picked].client}</p>
-              <h3>What it unlocks</h3>
-              <ul class="unlocks">
-                {#each patches[picked].unlocks as unlock (unlock)}
-                  <li>{unlock}</li>
+              <ul class="unlocks" aria-label="What it unlocks">
+                {#each patches[picked].unlocks as unlock (unlock.name)}
+                  <li><Icon name={unlock.icon} size={28} /> {unlock.name}</li>
                 {/each}
               </ul>
               <a class="button" href={patches[picked].href} target="_blank" rel="noopener">

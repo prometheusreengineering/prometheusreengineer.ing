@@ -26,9 +26,17 @@ export const icons = {
     'm7.5 4.27 9 5.15',
   ],
   check: ['M20 6 9 17l-5-5'],
+  shirt: ['M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23'],
+  smile: ['M15 10V9', 'M16.472 15a6 6 0 0 1-8.943 0', 'M9 10V9', 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0'],
+  spray: ['m12 19 8-3', 'M14 6h-2', 'M18 8.172V5a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3.172', 'm20 11-8 3', 'M20 20a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-9a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3z', 'M4 10h.01', 'M4 2h.01', 'M4 6h.01', 'M8 4h.01', 'M8 8h.01'],
+  award: ['m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526', 'M6 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0'],
+  palette: ['M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z', 'M13 6.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0', 'M17 10.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0', 'M6 12.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0', 'M8 7.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0'],
+  flag: ['M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528'],
+  shield: ['M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'],
+  archive: ['M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8', 'M10 12h4'],
 } as const
 
 export type IconName = keyof typeof icons
 
 /** Icons drawn as an outline (stroke) rather than filled. */
-export const stroked: ReadonlySet<IconName> = new Set<IconName>(['external', 'down', 'close', 'cube', 'grid', 'package', 'check'])
+export const stroked: ReadonlySet<IconName> = new Set<IconName>(['external', 'down', 'close', 'cube', 'grid', 'package', 'check', 'shirt', 'smile', 'spray', 'award', 'palette', 'flag', 'shield', 'archive'])

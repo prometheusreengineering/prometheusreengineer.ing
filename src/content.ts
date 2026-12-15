@@ -23,20 +23,20 @@ export const steps = [
   { title: 'It stays up to date', text: 'Patches update themselves from GitHub. If anything goes wrong, the game starts without them.' },
 ]
 
-export const patches = [
+export const patches: { client: string; unlocks: { name: string; icon: IconName }[]; href: string }[] = [
   {
     client: 'Lunar Client',
-    unlocks: ['Cosmetics', 'Emotes', 'Sprays', 'Badges', 'Lunar+ colors', 'Cloth cloaks', 'Staff mods'],
+    unlocks: [{ name: 'Cosmetics', icon: 'shirt' }, { name: 'Emotes', icon: 'smile' }, { name: 'Sprays', icon: 'spray' }, { name: 'Badges', icon: 'award' }, { name: 'Lunar+ colors', icon: 'palette' }, { name: 'Cloth cloaks', icon: 'flag' }, { name: 'Staff mods', icon: 'shield' }],
     href: 'https://github.com/prometheusreengineering/minecraft-lunar',
   },
   {
     client: 'Essential Mod',
-    unlocks: ['Cosmetics', 'Emotes', 'Legacy cosmetics'],
+    unlocks: [{ name: 'Cosmetics', icon: 'shirt' }, { name: 'Emotes', icon: 'smile' }, { name: 'Legacy cosmetics', icon: 'archive' }],
     href: 'https://github.com/prometheusreengineering/minecraft-essential',
   },
   {
     client: 'Dawn Client',
-    unlocks: ['Cosmetics'],
+    unlocks: [{ name: 'Cosmetics', icon: 'shirt' }],
     href: 'https://github.com/prometheusreengineering/minecraft-dawn',
   },
 ]
