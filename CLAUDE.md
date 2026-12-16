@@ -59,4 +59,4 @@ the rules and releasing.
 push (doc-only changes skipped), a skip when the same git tree already passed, previews on workers.dev for branches
 (skipped without the Cloudflare secrets), deploy and GitHub release on a `v*.*.*` tag on main, with notes from
 `.github/release-notes/<tag>.md`. `pr-report.yml`, `pr_report.py`, `coverage_report.py` and `lcov_jacoco.py` are the
-same files as assetviewer's: change them there too. No daily run: the live numbers update in the browser.
+same files as assetviewer's: change them there too. Every CI run is one embed in Discord's CI channel (`pr_report.py discord`, with the org secret `DISCORD_CI_WEBHOOK`). No daily run: the live numbers update in the browser.
