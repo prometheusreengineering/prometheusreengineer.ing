@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { downloads, faq, links, montage, patches, sections, statement, steps, suites, unitTests } from './content.ts'
+  import { crypto, downloads, faq, links, montage, patches, sections, statement, steps, suites, unitTests } from './content.ts'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
   import { bySection, countUp, playInView, reducedMotion, scrub, track, wordByWord } from './lib/motion.ts'
@@ -300,11 +300,19 @@
       <p class="count" use:countUp={{ to: stats.downloads }}>{stats.downloads.toLocaleString('en-US')}</p>
       <p class="count-line" use:wordByWord>downloads. <span class="accent">Nobody paid a thing.</span></p>
       <div class="support-row">
-        <p class="lead reveal" style="--i: 0">
-          Prometheus took fire from the gods and gave it to people. We think knowledge should be just as free. If you can,
-          help keep the fire burning.
-        </p>
-        <div class="actions start reveal" style="--i: 1">
+        <div class="support-text">
+          <p class="lead reveal" style="--i: 0">
+            Prometheus took fire from the gods and gave it to people. We think knowledge should be just as free. If you
+            can, help keep the fire burning.
+          </p>
+          <dl class="crypto reveal" style="--i: 1">
+            {#each crypto as { coin, address } (coin)}
+              <dt>{coin}</dt>
+              <dd>{address}</dd>
+            {/each}
+          </dl>
+        </div>
+        <div class="actions start reveal" style="--i: 2">
           <a class="button primary" href={links.kofi} target="_blank" rel="noopener">Support us on Ko-fi</a>
           <a class="button" href={links.discord} target="_blank" rel="noopener"><Icon name="discord" /> Join the Discord</a>
           <a class="button" href={links.github} target="_blank" rel="noopener"><Icon name="github" /> Star us on GitHub</a>

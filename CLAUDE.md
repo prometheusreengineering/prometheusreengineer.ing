@@ -18,7 +18,7 @@ the rules and releasing.
     the only timed animation on the page.
   - `#patches`: the statement and the three clips in one 600vh section with a sticky `.stage` (only with motion).
     `stage(p)` lights the words one by one, then raises each clip as a card over them. Without motion they're a zigzag.
-  - `#tested` (a square per game, red when it failed), `#install`, `#questions` (`<details name="faq">`), `#support`.
+  - `#tested` (a square per game, red when it failed), `#install`, `#questions` (`<details name="faq">`), `#support` (Ko-fi, Discord, GitHub, and the crypto addresses from `content.ts`; the organization profile's Donate image links here).
 - `src/lib/motion.ts`: the page moves with the scroll, both ways, not on timers. `track(node, range, apply)` keeps an
   element's progress (0 to 1) from its position, all on one scroll listener, once per frame. `bySection` is
   the usual range: it starts as the element comes onto the screen and is done when its section's bottom edge reaches
