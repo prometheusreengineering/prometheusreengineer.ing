@@ -7,6 +7,13 @@ export const links = {
   kofi: 'https://ko-fi.com/prometheusreengineering',
 }
 
+/** Where to send a donation in crypto, shown under Support (the organization's GitHub profile links there). */
+export const crypto = [
+  { coin: 'BTC', address: 'bc1q6vk5dj48l4r5xhf0fmw9rlwxcw8u2xe6vdrgr9' },
+  { coin: 'ETH', address: '0xeb74e8848dBB9e59778932D8e38DC52eEaCf9eAb' },
+  { coin: 'LTC', address: 'ltc1q86x3jcrwseuhyt2m7z2krk5d88d2ww5ez60w00' },
+] as const
+
 /** The page's sections the bar links to, in order, with their #anchors. */
 export const sections = [
   { anchor: 'patches', label: 'Patches' },

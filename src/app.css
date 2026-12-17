@@ -210,6 +210,11 @@ video { display: block; }
 .count { font-family: var(--display); font-size: clamp(88px, 14vw, 200px); line-height: 0.9; font-weight: 500; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .count-line { font-family: var(--display); font-size: clamp(32px, 3.9vw, 56px); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em; }
 .support-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; margin-top: 32px; flex-wrap: wrap; }
+.support-text { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+/* A click selects a whole address, to copy it. */
+.crypto { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; font-family: var(--mono); font-size: 14px; line-height: 1.5; }
+.crypto dt { color: var(--frost); }
+.crypto dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; user-select: all; }
 
 /* Each element rises in as it scrolls onto the screen, and sinks back as it scrolls off: --p is its progress
    (lib/motion.ts). */

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { media } from './setup.ts'
 
 const { default: App } = await import('../src/App.svelte')
-const { downloads, faq, links, montage, patches, sections, statement, steps, suites } = await import('../src/content.ts')
+const { crypto, downloads, faq, links, montage, patches, sections, statement, steps, suites } = await import('../src/content.ts')
 const games = suites.reduce((sum, suite) => sum + suite.games, 0)
 
 /** An IntersectionObserver the test drives by hand; `all` keeps every one the page made. */
@@ -71,6 +71,7 @@ describe('App', () => {
     expect(document.querySelector('.support footer')!.textContent).toContain('Not affiliated')
     expect(screen.getByText(/AGPL-3.0-or-later/)).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Support us on Ko-fi' }).getAttribute('href')).toBe(links.kofi)
+    for (const { coin, address } of crypto) expect(screen.getByText(coin).nextElementSibling!.textContent).toBe(address)
     for (const item of faq) expect(screen.getByText(item.q)).toBeTruthy()
   })
 
