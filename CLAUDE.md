@@ -58,5 +58,5 @@ the rules and releasing.
 `ci.yml` (workflow "CI"), `release.yml` and `pr-report.yml` follow assetviewer's: tests and coverage on every branch
 push (doc-only changes skipped), a skip when the same git tree already passed, previews on workers.dev for branches
 (skipped without the Cloudflare secrets; the link goes once in a comment on the branch's open pull request), deploy and GitHub release on a `v*.*.*` tag on main, with notes from
-`.github/release-notes/<tag>.md`. `pr-report.yml`, `pr_report.py`, `coverage_report.py` and `lcov_jacoco.py` are the
-same files as assetviewer's: change them there too. Every CI run is one embed in Discord's CI channel (`pr_report.py discord`, with the org secret `DISCORD_CI_WEBHOOK`). No daily run: the live numbers update in the browser.
+`.github/release-notes/<tag>.md`. `pr_report.py`, `coverage_report.py` and `lcov_jacoco.py` (the `ci` action) and what `pr-report.yml`
+does (`report.yml`) come from [prometheusreengineering/.github](https://github.com/prometheusreengineering/.github): change them there, never here. Every CI run is one embed in Discord's CI channel (`pr_report.py discord`, with the org secret `DISCORD_CI_WEBHOOK`). No daily run: the live numbers update in the browser.
