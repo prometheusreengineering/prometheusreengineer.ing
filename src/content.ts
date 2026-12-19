@@ -62,16 +62,18 @@ export const patches: { client: string; text: string; clip: Clip }[] = [
  */
 export type Suite = { name: string; repo: string; passed: number; games: number }
 export const suites: Suite[] = [
-  { name: 'Lunar Client', repo: 'minecraft-lunar', passed: 64, games: 64 },
-  { name: 'Essential Mod', repo: 'minecraft-essential', passed: 70, games: 70 },
-  { name: 'Dawn Client', repo: 'minecraft-dawn', passed: 75, games: 75 },
-  { name: 'The loader', repo: 'prometheus-minecraft', passed: 146, games: 146 },
+  { name: 'Lunar Client', repo: 'minecraft-lunar', passed: 66, games: 66 },
+  { name: 'Essential Mod', repo: 'minecraft-essential', passed: 72, games: 72 },
+  { name: 'Dawn Client', repo: 'minecraft-dawn', passed: 77, games: 77 },
+  { name: 'PolyPlus (OneClient)', repo: 'minecraft-polyplus', passed: 20, games: 20 },
+  { name: 'LabyMod', repo: 'minecraft-labyclient', passed: 80, games: 80 },
+  { name: 'The loader', repo: 'prometheus-minecraft', passed: 260, games: 260 },
 ]
-/** The unit tests of the same four repositories. */
-export const unitTests = 349
+/** The unit tests of the same repositories. */
+export const unitTests = 446
 
-/** Release downloads of the same four repositories on GitHub. */
-export const downloads = 37235
+/** Release downloads of the same repositories on GitHub. */
+export const downloads = 39074
 
 export const steps = [
   { title: 'Put the loader in your mods folder', text: "Download one jar and drop it in your client's mods folder. That's the only thing you ever install." },
