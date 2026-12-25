@@ -9,10 +9,10 @@ how it's tested and where to get it, on one page that moves with the scroll.
 
 ## Features
 
-- **Gameplay, recorded in each client**: the home screen plays a world from Lunar Client, Dawn Client and Essential,
-  and each patch shows its client's wardrobe with every cosmetic unlocked.
+- **Gameplay, recorded in each client**: the home screen plays a world from each of the six clients, and
+  each patch shows its client's wardrobe with every cosmetic unlocked.
 - **A scroll experience**: everything moves with the scroll, both ways. The statement lights up word by word while it
-  stays on screen, then the three clients come out over it one by one; each section is complete as its bottom edge
+  stays on screen, then the clients come out over it one by one; each section is complete as its bottom edge
   reaches the bottom of the window.
 - **Live numbers**: the games and unit tests come from each repository's CI badges, and the downloads from GitHub's
   releases, read when the page opens. Passing games show as green squares, failing ones red.
@@ -33,7 +33,7 @@ The other subdomains are their own repositories: [maven](https://github.com/prom
 This project is intended for educational purposes only. We are not responsible for any damage caused by this project.
 
 Prometheus Reengineering is not affiliated with or endorsed by Mojang, Microsoft, Lunar Client, Essential, Dawn
-Client or their developers.
+Client, PolyPlus, OneClient, LabyMod, Badlion Client or their developers.
 
 ## License
 

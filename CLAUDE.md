@@ -14,10 +14,12 @@ the rules and releasing.
     section whose top is at or above the middle of the screen (`home` above them all), and the `.pill` slides under
     its link, measured with `getBoundingClientRect` (offsets round to whole pixels) and again on resize and when the
     fonts load.
-  - `#home`: three clips one after another at 1.2× (`onended` hands over, the dots pick one); it animates in on load,
+  - `#home`: a clip per client, one after another at 1.2× (`onended` hands over, the dots pick one); it animates in on load,
     the only timed animation on the page.
-  - `#patches`: the statement and the three clips in one 600vh section with a sticky `.stage` (only with motion).
-    `stage(p)` lights the words one by one, then raises each clip as a card over them. Without motion they're a zigzag.
+  - `#patches`: the statement and a clip per patch in one tall section (as tall as `travel`, from the number of patches) with a sticky `.stage` (only with motion).
+    `stage(p)` lights the words one by one, then raises each clip as a card over them. Without motion they're a zigzag. A patch with
+    `standalone` (Badlion Client: the loader doesn't install it) shows a tag and its own release link, here, in
+    `#install` and in the download dialog.
   - `#tested` (a square per game, red when it failed), `#install`, `#questions` (`<details name="faq">`), `#support` (Ko-fi, Discord, GitHub, and the crypto addresses from `content.ts`; the organization profile's Donate image links here).
 - `src/lib/motion.ts`: the page moves with the scroll, both ways, not on timers. `track(node, range, apply)` keeps an
   element's progress (0 to 1) from its position, all on one scroll listener, once per frame. `bySection` is
@@ -28,7 +30,7 @@ the rules and releasing.
   without JavaScript everything shows as it ends.
 - `src/lib/stats.ts`: on load, reads each suite repository's badges (`games.json`, `unit-tests.json` on its `badges`
   branch, shields format such as "64/64 passed") from raw.githubusercontent.com and its release download counts from
-  api.github.com, cached for an hour in localStorage (GitHub allows 60 unauthenticated API calls an hour). Anything it
+  api.github.com (also `standaloneRepos`, which have no badges), cached for an hour in localStorage (GitHub allows 60 unauthenticated API calls an hour). Anything it
   can't read keeps the number `content.ts` ships. `public/_headers`' CSP allows exactly those two hosts.
 - `src/lib/DownloadDialog.svelte`: every download button opens it (a plain left click; a middle or modified click, or
   no JavaScript, follows the link to the release). A modal `<dialog>` that shows the three steps a second apart, then
