@@ -22,7 +22,7 @@ describe('content', () => {
   })
 
   it('has one patch for each client', () => {
-    expect(patches.map((p) => p.client)).toEqual(['Lunar Client', 'Essential Mod', 'Dawn Client'])
+    expect(patches.map((p) => p.client)).toEqual(['Lunar Client', 'Essential', 'Dawn Client'])
   })
 
   it('names each section once, with a plain #anchor', () => {
