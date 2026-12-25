@@ -1,7 +1,7 @@
 // The page's numbers, read live from GitHub: each repository's CI publishes shields badges ("64/64 passed") on its
 // orphan badges branch, and the releases API counts downloads. Anything that fails keeps the number content.ts ships.
 
-import type { Suite } from '../content.ts'
+import { standaloneRepos, type Suite } from '../content.ts'
 
 export type Stats = { suites: Suite[]; unitTests: number; downloads: number }
 
@@ -33,7 +33,8 @@ async function readDownloads(repo: string) {
   return list.flatMap((release) => release.assets ?? []).reduce((sum, asset) => sum + (asset.download_count ?? 0), 0)
 }
 
-const cacheKey = 'stats'
+// Renamed when the repositories change, so nobody sees the old list for an hour.
+const cacheKey = 'stats-2'
 const cacheMs = 60 * 60 * 1000
 
 /** What was read in the last hour, so a reload doesn't spend GitHub's 60 unauthenticated API calls an hour. */
@@ -52,7 +53,7 @@ export async function load(fallback: Stats): Promise<Stats> {
   const [games, units, counts] = await Promise.all([
     Promise.allSettled(fallback.suites.map((suite) => readBadge(suite.repo, 'games'))).then(settled),
     Promise.allSettled(fallback.suites.map((suite) => readBadge(suite.repo, 'unit-tests'))).then(settled),
-    Promise.allSettled(fallback.suites.map((suite) => readDownloads(suite.repo))).then(settled),
+    Promise.allSettled([...fallback.suites.map((suite) => suite.repo), ...standaloneRepos].map(readDownloads)).then(settled),
   ])
   const stats: Stats = {
     suites: fallback.suites.map((suite, i) => {

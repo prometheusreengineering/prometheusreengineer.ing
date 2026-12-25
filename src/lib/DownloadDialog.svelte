@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { links, steps } from '../content.ts'
+  import { links, patches, steps } from '../content.ts'
   import Icon from './Icon.svelte'
 
   /** Opens over the page from the hero's download button: the three steps, one after another, then the release link. */
@@ -56,6 +56,11 @@
       >
         Download from GitHub <Icon name="external" size={14} />
       </a>
+      {#each patches.filter((patch) => patch.standalone) as patch (patch.client)}
+        <p class="own" style="--i: {steps.length}">
+          On {patch.client}? It has <a href={patch.standalone} target="_blank" rel="noopener" onclick={() => (open = false)}>its own download</a>.
+        </p>
+      {/each}
     </div>
   {/key}
 </dialog>
@@ -153,7 +158,8 @@
   /* One step a second; the button waits a little longer after the last. Hidden until its turn, so it can't be
      clicked or reached with Tab before it shows. */
   li,
-  .get {
+  .get,
+  .own {
     animation: arrive 0.6s var(--ease) both;
     animation-delay: calc(var(--i) * 1s + 300ms);
   }
@@ -180,6 +186,12 @@
     font-size: 15px;
     line-height: 1.6;
     color: var(--ice);
+  }
+  .own {
+    margin-top: -12px;
+    text-align: center;
+    color: var(--muted);
+    animation-delay: calc(var(--i) * 1s + 600ms);
   }
   @keyframes arrive {
     from {

@@ -47,29 +47,39 @@
   const clips: HTMLVideoElement[] = $state([])
   const progress: number[] = $state(patches.map(() => 0))
 
-  // The statement's stage: words, then the three clips one by one, then the aside, as you scroll through it.
+  // The statement's stage: words, then the clips one by one, then the aside, as you scroll through it.
   let staged = $state(false)
   let stageSection: HTMLElement
   let statementInner: HTMLElement
   let statementWords: HTMLElement
   let aside: HTMLElement
   const reelElements: HTMLElement[] = []
-  const part = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p - from) / (to - from)))
+  const standalone = patches.filter((patch) => patch.standalone)
+  // The stage's timings, in hundredths of the screen's height scrolled: the words light up, then a card starts rising
+  // every `every`, and the aside shows after the last. The section is as tall as all of it plus the screen it ends on.
+  const words = 100
+  const first = 130
+  const every = 110
+  const rising = 80
+  const lastUp = first + every * (patches.length - 1) + rising
+  const travel = lastUp + 70
+  const part = (at: number, from: number, to: number) => Math.min(1, Math.max(0, (at - from) / (to - from)))
   function stage(p: number) {
-    statementWords.style.setProperty('--p', part(p, 0, 0.2).toFixed(3))
+    const at = p * travel
+    statementWords.style.setProperty('--p', part(at, 0, words).toFixed(3))
     // Card k rises from below the screen to the middle; each later one pushes the ones under it back a little.
-    const cards = reelElements.map((_, k) => part(p, 0.26 + 0.22 * k, 0.42 + 0.22 * k))
+    const cards = reelElements.map((_, k) => part(at, first + every * k, first + every * k + rising))
     statementInner.style.opacity = String(1 - 0.8 * cards[0])
     statementInner.style.scale = String(1 - 0.06 * cards[0])
     reelElements.forEach((reel, k) => {
       const behind = cards.slice(k + 1).reduce((sum, q) => sum + q, 0)
       const rise = 1 - Math.pow(1 - cards[k], 3)
-      reel.style.translate = `-50% calc(-50% + ${((1 - rise) * 110).toFixed(2)}vh + ${(k * 28 - 28).toFixed(0)}px)`
+      reel.style.translate = `-50% calc(-50% + ${((1 - rise) * 110).toFixed(2)}vh + ${(k - (patches.length - 1) / 2) * 28}px)`
       reel.style.scale = String(1 - 0.05 * behind)
-      reel.style.filter = `brightness(${(1 - 0.4 * behind).toFixed(3)})`
+      reel.style.filter = `brightness(${Math.max(0.1, 1 - 0.4 * behind).toFixed(3)})`
       reel.style.visibility = cards[k] > 0 ? 'visible' : 'hidden'
     })
-    aside.style.opacity = part(p, 0.88, 0.94).toFixed(3)
+    aside.style.opacity = part(at, lastUp + 10, lastUp + 40).toFixed(3)
   }
 
   $effect(() => {
@@ -171,8 +181,8 @@
     <div class="hero-text">
       <h1 class="enter" style="--d: 300ms">Fire, <span class="accent">taken back.</span></h1>
       <p class="lead enter" style="--d: 450ms">
-        Prometheus for Minecraft unlocks every cosmetic in Lunar Client, Essential and Dawn Client, client-side.
-        Free, open source, and kept up to date for you.
+        Prometheus for Minecraft unlocks every cosmetic in Lunar Client, Essential, Dawn Client, PolyPlus,
+        Laby Client and Badlion Client, client-side. Free, open source, and kept up to date for you.
       </p>
       <div class="actions enter" style="--d: 600ms">
         {@render downloadButton()}
@@ -194,7 +204,7 @@
 
   <!-- The statement and the clips share one long section whose inside stays on screen: scrolling through it lights the
        statement word by word, then brings each client's clip out over it, one after another (stage() below). -->
-  <section class="section statement" id="patches" class:staged bind:this={stageSection}>
+  <section class="section statement" id="patches" class:staged style:--travel="{travel}vh" bind:this={stageSection}>
     <div class="stage">
       <div class="inner statement-inner" bind:this={statementInner}>
         <h2 class="words" use:wordByWord={{ manual: true }} bind:this={statementWords}>
@@ -225,7 +235,11 @@
             </div>
             <figcaption>
               <span class="reel-client">{patch.client}</span>
+              {#if patch.standalone}<span class="tag">Standalone</span>{/if}
               <p>{patch.text}</p>
+              {#if patch.standalone}
+                <a class="own" href={patch.standalone} target="_blank" rel="noopener">Get it on GitHub <Icon name="external" size={14} /></a>
+              {/if}
             </figcaption>
           </figure>
         {/each}
@@ -239,8 +253,9 @@
       <p class="mono status" class:failing><span class="led"></span>{failing ? `${failing} failing this morning` : 'All passing this morning'}</p>
       <h2 class="headline" use:wordByWord>Tested by <span class="num" use:countUp={{ to: games }}>{games}</span> games,<br /><span class="accent">every single day.</span></h2>
       <p class="lead reveal" style="--i: 1">
-        Every Minecraft version each client ships, on Forge, NeoForge and Fabric, on Windows and Linux. Each one starts with
-        the patch and checks it really unlocked everything. If one fails, we know that morning.
+        Every Minecraft version the loader's clients ship, on Forge, NeoForge, Fabric and Ornithe, on Windows and Linux.
+        Each one starts with the patch and checks it really unlocked everything. If one fails, we know that morning.
+        {#each standalone as patch (patch.client)}{patch.client}, on its own, is checked by hand.{/each}
       </p>
       <div class="suites reveal" style="--i: 2">
         {#each stats.suites as suite (suite.name)}
@@ -273,8 +288,11 @@
       </ol>
       <div class="actions start reveal" style="--i: 4">
         {@render downloadButton()}
-        <span class="small">Forge, NeoForge and Fabric, on Windows, macOS and Linux</span>
+        <span class="small">Forge, NeoForge, Fabric and Ornithe, on Windows, macOS and Linux</span>
       </div>
+      {#each standalone as patch (patch.client)}
+        <p class="small reveal" style="--i: 5">On {patch.client}? It has <a href={patch.standalone} target="_blank" rel="noopener">its own download</a>.</p>
+      {/each}
     </div>
   </section>
 
@@ -321,7 +339,7 @@
       <footer class="legal">
         <p>
           For educational purposes only. Not affiliated with or endorsed by Mojang, Microsoft, Lunar Client, Essential,
-          Dawn Client or their developers. Using a patch may go against a client's terms of service: you use it at your own
+          Dawn Client, PolyPlus, OneClient, LabyMod, Badlion Client or their developers. Using a patch may go against a client's terms of service: you use it at your own
           risk.
         </p>
         <p>AGPL-3.0-or-later © Prometheus Reengineering</p>

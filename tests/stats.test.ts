@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
-import { suites } from '../src/content.ts'
+import { downloads, standaloneRepos, suites, unitTests } from '../src/content.ts'
 import { cached, load, parseBadge } from '../src/lib/stats.ts'
 
-const shipped = { suites, unitTests: 349, downloads: 37235 }
+const shipped = { suites, unitTests, downloads }
 
 /** Answers like GitHub: every badge "n-1/n passed" for games, "10/10 passed" for unit tests, two assets of 5 downloads. */
 function github(url: string) {
@@ -25,8 +25,11 @@ describe('stats', () => {
     vi.stubGlobal('fetch', vi.fn(github))
     const stats = await load(shipped)
     expect(stats.suites.map((suite) => [suite.passed, suite.games])).toEqual(suites.map(() => [9, 10]))
-    expect(stats.unitTests).toBe(40)
-    expect(stats.downloads).toBe(40)
+    expect(stats.unitTests).toBe(10 * suites.length)
+    // The standalone patches' downloads count too, but they have no badges to ask for.
+    expect(stats.downloads).toBe(10 * (suites.length + standaloneRepos.length))
+    const asked = vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((url) => url.includes('minecraft-badlion'))
+    expect(asked).toEqual([expect.stringContaining('/releases')])
     expect(cached()).toEqual(stats)
   })
 
@@ -34,7 +37,7 @@ describe('stats', () => {
     vi.stubGlobal('fetch', (url: string) => (url.includes('minecraft-dawn') ? Promise.resolve(new Response('', { status: 404 })) : github(url)))
     const stats = await load(shipped)
     expect(stats.suites.find((suite) => suite.repo === 'minecraft-dawn')).toEqual(suites[2])
-    expect(stats.unitTests).toBe(349)
-    expect(stats.downloads).toBe(37235)
+    expect(stats.unitTests).toBe(unitTests)
+    expect(stats.downloads).toBe(downloads)
   })
 })

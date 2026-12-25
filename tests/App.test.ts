@@ -64,7 +64,9 @@ describe('App', () => {
     for (const patch of patches) {
       const figure = screen.getByText(patch.client, { selector: '.reel-client' }).closest('figure')!
       expect(figure.querySelector('video')!.getAttribute('src')).toBe(patch.clip.src)
-      expect(figure.querySelector('a')).toBeNull()
+      // Only a standalone patch links to its own release; the loader brings the others.
+      expect(figure.querySelector('a')?.getAttribute('href')).toBe(patch.standalone)
+      expect(figure.querySelector('.tag')?.textContent).toBe(patch.standalone && 'Standalone')
     }
     const sentences = statement.words.join(' ').split(/(?<=\.) /)
     expect(document.querySelectorAll('.words br')).toHaveLength(sentences.length - 1)
@@ -131,6 +133,36 @@ describe('App', () => {
     // Scrolling back up plays it backwards.
     await at(screen)
     expect(progress(lead)).toBe(0)
+  })
+
+  it('brings every clip up in turn, the last one in full before the stage ends', async () => {
+    observe()
+    render(App)
+    const section = document.getElementById('patches')!
+    const reels = [...section.querySelectorAll<HTMLElement>('.reel')]
+    const height = 10 * window.innerHeight
+    const at = async (p: number) => {
+      section.getBoundingClientRect = () => ({ top: -p * (height - window.innerHeight), height }) as DOMRect
+      window.dispatchEvent(new Event('scroll'))
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+    await at(0)
+    expect(reels.every((reel) => reel.style.visibility === 'hidden')).toBe(true)
+    await at(1)
+    expect(reels.every((reel) => reel.style.visibility === 'visible' && /\b0(\.00)?vh/.test(reel.style.translate))).toBe(true)
+    expect(reels.at(-1)!.style.filter).toBe('brightness(1)')
+    // Buried cards go dark, never below what CSS accepts.
+    expect(reels[0].style.filter).toBe('brightness(0.1)')
+    expect(section.querySelector<HTMLElement>('.aside')!.style.opacity).toMatch(/^1(\.000)?$/)
+  })
+
+  it('points Badlion players to their own download from Install and the download dialog', () => {
+    render(App)
+    for (const place of [document.getElementById('install')!, document.querySelector('dialog')!]) {
+      const link = [...place.querySelectorAll('a')].find((a) => a.textContent === 'its own download')!
+      expect(link.getAttribute('href')).toBe(links.badlion)
+      expect(link.getAttribute('target')).toBe('_blank')
+    }
   })
 
   it('lights a headline word by word', async () => {

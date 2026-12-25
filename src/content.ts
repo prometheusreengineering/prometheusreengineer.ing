@@ -5,6 +5,7 @@ export const links = {
   github: 'https://github.com/prometheusreengineering',
   discord: 'https://discord.gg/BFDWmPfmXg',
   kofi: 'https://ko-fi.com/prometheusreengineering',
+  badlion: 'https://github.com/prometheusreengineering/minecraft-badlion/releases/latest',
 }
 
 /** Where to send a donation in crypto, shown under Support (the organization's GitHub profile links there). */
@@ -33,12 +34,17 @@ export const montage: { client: string; clip: Clip }[] = [
   { client: 'Lunar Client', clip: clip('lunar-home') },
   { client: 'Dawn Client', clip: clip('dawn-home') },
   { client: 'Essential', clip: clip('essential-home') },
+  { client: 'PolyPlus', clip: clip('polyplus-home') },
+  { client: 'Laby Client', clip: clip('labyclient-home') },
+  { client: 'Badlion Client', clip: clip('badlion-home') },
 ]
 
 /** The statement before the patches, lit word by word, a line for each sentence; the words from `accentFrom` on are in the accent. */
 export const statement = { words: ['Every', 'cosmetic.', 'Every', 'client', 'you', 'play.', 'For', 'free.'], accentFrom: 6 }
 
-export const patches: { client: string; text: string; clip: Clip }[] = [
+/** `standalone` is the release of a patch the loader doesn't install: it's downloaded and started on its own. */
+export type Patch = { client: string; text: string; clip: Clip; standalone?: string }
+export const patches: Patch[] = [
   {
     client: 'Lunar Client',
     text: 'Cosmetics, emotes, sprays, badges, Lunar+ colors, cloth cloaks and staff mods.',
@@ -54,6 +60,22 @@ export const patches: { client: string; text: string; clip: Clip }[] = [
     text: 'Cosmetics.',
     clip: clip('dawn-wardrobe'),
   },
+  {
+    client: 'PolyPlus',
+    text: 'Cosmetics and emotes, in OneClient or any other launcher.',
+    clip: clip('polyplus-wardrobe'),
+  },
+  {
+    client: 'Laby Client',
+    text: 'Cosmetics, emotes, every emote wheel page and the LabyMod+ badge.',
+    clip: clip('labyclient-wardrobe'),
+  },
+  {
+    client: 'Badlion Client',
+    text: 'Cosmetics and Premium+ features, such as the AFK emote. Windows, Minecraft 1.21.10.',
+    clip: clip('badlion-wardrobe'),
+    standalone: links.badlion,
+  },
 ]
 
 /**
@@ -62,16 +84,21 @@ export const patches: { client: string; text: string; clip: Clip }[] = [
  */
 export type Suite = { name: string; repo: string; passed: number; games: number }
 export const suites: Suite[] = [
-  { name: 'Lunar Client', repo: 'minecraft-lunar', passed: 64, games: 64 },
-  { name: 'Essential', repo: 'minecraft-essential', passed: 70, games: 70 },
-  { name: 'Dawn Client', repo: 'minecraft-dawn', passed: 75, games: 75 },
-  { name: 'The loader', repo: 'prometheus-minecraft', passed: 146, games: 146 },
+  { name: 'Lunar Client', repo: 'minecraft-lunar', passed: 66, games: 66 },
+  { name: 'Essential', repo: 'minecraft-essential', passed: 72, games: 72 },
+  { name: 'Dawn Client', repo: 'minecraft-dawn', passed: 77, games: 77 },
+  { name: 'PolyPlus', repo: 'minecraft-polyplus', passed: 14, games: 14 },
+  { name: 'Laby Client', repo: 'minecraft-labyclient', passed: 88, games: 88 },
+  { name: 'The loader', repo: 'prometheus-minecraft', passed: 260, games: 260 },
 ]
-/** The unit tests of the same four repositories. */
-export const unitTests = 349
+/** The unit tests of the same repositories. */
+export const unitTests = 449
 
-/** Release downloads of the same four repositories on GitHub. */
-export const downloads = 37235
+/** The standalone patches' repositories: no games in CI, so no badges to read, but their downloads count. */
+export const standaloneRepos = ['minecraft-badlion']
+
+/** Release downloads of all these repositories on GitHub. */
+export const downloads = 41928
 
 export const steps = [
   { title: 'Put the loader in your mods folder', text: "Download one jar and drop it in your client's mods folder. That's the only thing you ever install." },
@@ -83,6 +110,7 @@ export const faq = [
   { q: 'Can other players see my cosmetics?', a: 'No. The patches are client-side only. To everyone else you look the same as before.' },
   { q: 'Is it safe?', a: 'Everything is open source, and the loader checks every patch against its published hash before it runs, so only the exact releases on GitHub ever load.' },
   { q: 'Will it crash my game?', a: 'No. If a client update moves something a patch needs, only that feature stays locked. If anything fails at startup, the game starts without the patches.' },
+  { q: 'Does the loader install every patch?', a: "All but Badlion Client, which has no mod loader. Download launch.bat from its own release and run it instead of Lunar's launcher, then start Badlion from there. It updates itself on every launch." },
   { q: 'Can I get banned?', a: "Using a patch may go against a client's terms of service, and that risk is yours. We won't pretend otherwise." },
   { q: 'Does it cost anything?', a: "No. Not the loader, not the patches, not the tools. It's all free." },
   { q: 'How does it stay up to date?', a: 'Every launch, the loader asks GitHub for the latest patches. We typically resolve issues within a day or two after breaking changes.' },
