@@ -130,6 +130,9 @@ video { display: block; }
 .reel figcaption { display: flex; flex-direction: column; gap: 12px; max-width: 400px; }
 .reel-client { font-family: var(--display); font-size: 28px; font-weight: 500; }
 .reel p { font-size: 16px; line-height: 1.6; color: var(--ice); }
+/* A patch the loader doesn't install: marked by its name, with its own release. */
+.tag { align-self: flex-start; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--slate); font-size: 13px; line-height: 16px; color: var(--ice); }
+.reel .own { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 16px; }
 .frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--raised); transition: border-color 0.3s; }
 .frame video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: scale 0.6s var(--ease); }
 .reel:hover .frame { border-color: var(--slate); }
@@ -140,7 +143,7 @@ video { display: block; }
 /* With motion, the section is a long scroll whose stage stays on screen (stage() in App.svelte): the statement lights
    up, then each clip comes up over it as a card, the earlier ones pushed back underneath. Its corners nest the
    frame's: 32px outside, 16px for the frame 16px inside. */
-.statement.staged { height: 600vh; }
+.statement.staged { height: calc(var(--travel) + 100vh); }
 .staged .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .staged .statement-inner { height: 100vh; transform-origin: 50% 50%; }
 .staged .reels { position: absolute; inset: 0; padding: 0; max-width: none; pointer-events: none; }
