@@ -69,7 +69,8 @@
     statementWords.style.setProperty('--p', part(at, 0, words).toFixed(3))
     // Card k rises from below the screen to the middle; each later one pushes the ones under it back a little.
     const cards = reelElements.map((_, k) => part(at, first + every * k, first + every * k + rising))
-    statementInner.style.opacity = String(1 - 0.8 * cards[0])
+    // Gone by the second card: the cards at the back shrink, and it would show past their corners.
+    statementInner.style.opacity = String((1 - 0.8 * cards[0]) * (1 - cards[1]))
     statementInner.style.scale = String(1 - 0.06 * cards[0])
     reelElements.forEach((reel, k) => {
       const behind = cards.slice(k + 1).reduce((sum, q) => sum + q, 0)

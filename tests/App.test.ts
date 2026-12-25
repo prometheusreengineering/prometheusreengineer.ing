@@ -153,6 +153,8 @@ describe('App', () => {
     expect(reels.at(-1)!.style.filter).toBe('brightness(1)')
     // Buried cards go dark, never below what CSS accepts.
     expect(reels[0].style.filter).toBe('brightness(0.1)')
+    // The headline is gone, so it can't show past the shrunken cards at the back.
+    expect(section.querySelector<HTMLElement>('.statement-inner')!.style.opacity).toBe('0')
     expect(section.querySelector<HTMLElement>('.aside')!.style.opacity).toMatch(/^1(\.000)?$/)
   })
 
