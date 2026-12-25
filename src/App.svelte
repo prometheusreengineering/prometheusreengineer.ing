@@ -171,7 +171,7 @@
     <div class="hero-text">
       <h1 class="enter" style="--d: 300ms">Fire, <span class="accent">taken back.</span></h1>
       <p class="lead enter" style="--d: 450ms">
-        Prometheus for Minecraft unlocks every cosmetic in Lunar Client, Essential Mod and Dawn Client, client-side.
+        Prometheus for Minecraft unlocks every cosmetic in Lunar Client, Essential and Dawn Client, client-side.
         Free, open source, and kept up to date for you.
       </p>
       <div class="actions enter" style="--d: 600ms">
@@ -320,7 +320,7 @@
       </div>
       <footer class="legal">
         <p>
-          For educational purposes only. Not affiliated with or endorsed by Mojang, Microsoft, Lunar Client, Essential Mod,
+          For educational purposes only. Not affiliated with or endorsed by Mojang, Microsoft, Lunar Client, Essential,
           Dawn Client or their developers. Using a patch may go against a client's terms of service: you use it at your own
           risk.
         </p>

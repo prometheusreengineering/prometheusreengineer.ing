@@ -32,7 +32,7 @@ const clip = (name: string): Clip => ({ src: `/clips/${name}.mp4`, poster: `/cli
 export const montage: { client: string; clip: Clip }[] = [
   { client: 'Lunar Client', clip: clip('lunar-home') },
   { client: 'Dawn Client', clip: clip('dawn-home') },
-  { client: 'Essential Mod', clip: clip('essential-home') },
+  { client: 'Essential', clip: clip('essential-home') },
 ]
 
 /** The statement before the patches, lit word by word, a line for each sentence; the words from `accentFrom` on are in the accent. */
@@ -45,7 +45,7 @@ export const patches: { client: string; text: string; clip: Clip }[] = [
     clip: clip('lunar-wardrobe'),
   },
   {
-    client: 'Essential Mod',
+    client: 'Essential',
     text: 'Cosmetics and emotes, including legacy ones rotated out of the shop.',
     clip: clip('essential-wardrobe'),
   },
@@ -63,7 +63,7 @@ export const patches: { client: string; text: string; clip: Clip }[] = [
 export type Suite = { name: string; repo: string; passed: number; games: number }
 export const suites: Suite[] = [
   { name: 'Lunar Client', repo: 'minecraft-lunar', passed: 64, games: 64 },
-  { name: 'Essential Mod', repo: 'minecraft-essential', passed: 70, games: 70 },
+  { name: 'Essential', repo: 'minecraft-essential', passed: 70, games: 70 },
   { name: 'Dawn Client', repo: 'minecraft-dawn', passed: 75, games: 75 },
   { name: 'The loader', repo: 'prometheus-minecraft', passed: 146, games: 146 },
 ]
