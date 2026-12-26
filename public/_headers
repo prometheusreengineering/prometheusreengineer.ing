@@ -3,9 +3,10 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # Everything is served from here: the fonts and clips are bundled. The only requests elsewhere read the live numbers
-# from GitHub (badges and releases). The scroll animations and Svelte set inline styles, hence style-src 'unsafe-inline'.
+# from GitHub (badges and releases), and Cloudflare Web Analytics' script, which Cloudflare adds to the page and which
+# reports to this same host. The scroll animations and Svelte set inline styles, hence style-src 'unsafe-inline'.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
