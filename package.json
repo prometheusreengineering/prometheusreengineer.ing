@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "build": "npm run check && vite build",
+    "build": "npm run check && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -21,6 +21,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",
     "@tsconfig/svelte": "^5.0.9",
+    "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "svelte": "^5.61.0",
