@@ -50,6 +50,15 @@ comments; the Coverage check marks the lines your branch changed that no test ra
   typed as characters.
 - **Clips show only the patched client**, never an account name: record with nametags and the HUD hidden.
 
+### The link preview picture
+
+`public/og.png` (1200x630) is a picture of `scripts/og.html`. After changing that page, draw it again with Chrome or Edge,
+from the repository's folder:
+
+```sh
+chrome --headless --allow-file-access-from-files --hide-scrollbars --window-size=1200,630 --screenshot=public/og.png "file:///<full path>/scripts/og.html"
+```
+
 ### Previews and releases
 
 The site is a Cloudflare Worker with static assets (`wrangler.jsonc`), at

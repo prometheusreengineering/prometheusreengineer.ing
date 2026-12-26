@@ -44,6 +44,17 @@ the rules and releasing.
 - Colors: the logo's, in `app.css` `:root`. The page's black is `#000` because the logo's background is exactly that.
   Spacing keeps to a 4px grid, and corners nest (outer radius = inner radius + padding).
 
+## Search engines and link previews
+
+- `index.html` has the title, texts, picture and structured data; `tests/search.test.ts` compares them with `content.ts`.
+- `npm run build` ends with `scripts/prerender.mjs`: it renders `App` to HTML (`src/prerender.ts`) into `dist/index.html`,
+  and `main.ts` hydrates it. So `App.svelte`'s first render must be the same everywhere: anything random, stored or
+  measured waits for `onMount` (the shuffled order, the last hour's numbers, the home clips behind `ready`).
+- The script also adds `?v=<hash>` to `/og.png`: Discord keeps a picture for its address.
+- `worker/index.ts` runs only for `/` and for what has no file: `www` goes to the main address, and missing pages get
+  `404.html` (a second Vite page, `src/404.css`) with status 404 and `no-store`. `"404-page"` in `wrangler.jsonc` would
+  let a missing `/assets/` file be cached for a year.
+
 ## Building / checking
 
 - `npm run check` (svelte-check, fails on warnings), `npm test` (Vitest, jsdom), `npm run build` (both checks, then
