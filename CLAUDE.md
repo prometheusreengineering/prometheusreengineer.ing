@@ -18,7 +18,7 @@ the rules and releasing.
     the only timed animation on the page.
   - `#patches`: the statement and a clip per patch in one tall section (as tall as `travel`, from the number of patches) with a sticky `.stage` (only with motion).
     `stage(p)` lights the words one by one, then raises each clip as a card over them. Without motion they're a zigzag. A patch with
-    `standalone` (Badlion Client: the loader doesn't install it) shows a tag and its own release link, here, in
+    `standalone` (Badlion Client: the loader doesn't install it) shows a tag here, and its own release link in
     `#install` and in the download dialog.
   - `#tested` (a square per game, red when it failed), `#install`, `#questions` (`<details name="faq">`), `#support` (Ko-fi, Discord, GitHub, and the crypto addresses from `content.ts`; the organization profile's Donate image links here).
 - `src/lib/motion.ts`: the page moves with the scroll, both ways, not on timers. `track(node, range, apply)` keeps an
