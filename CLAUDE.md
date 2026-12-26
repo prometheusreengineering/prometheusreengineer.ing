@@ -28,6 +28,8 @@ the rules and releasing.
   spans (`--w`, `--n`, `--p`; `manual` leaves `--p` to the caller), `countUp` counts with the scroll, `playInView`
   plays a clip only while it's on screen. CSS reads `var(--p, 1)`, so under reduced motion (nothing is tracked) or
   without JavaScript everything shows as it ends.
+- `src/lib/shuffle.ts`: `App.svelte` puts the home clips and the patches' cards each in a random order on every load;
+  the order in `content.ts` only sets the order elsewhere.
 - `src/lib/stats.ts`: on load, reads each suite repository's badges (`games.json`, `unit-tests.json` on its `badges`
   branch, shields format such as "64/64 passed") from raw.githubusercontent.com and its release download counts from
   api.github.com (also `standaloneRepos`, which have no badges), cached for an hour in localStorage (GitHub allows 60 unauthenticated API calls an hour). Anything it
