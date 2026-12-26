@@ -91,19 +91,19 @@ export type Suite = { name: string; repo: string; passed: number; games: number 
 export const suites: Suite[] = [
   { name: 'Lunar Client', repo: 'minecraft-lunar', passed: 66, games: 66 },
   { name: 'Essential', repo: 'minecraft-essential', passed: 72, games: 72 },
-  { name: 'Dawn Client', repo: 'minecraft-dawn', passed: 77, games: 77 },
+  { name: 'Dawn Client', repo: 'minecraft-dawn', passed: 76, games: 76 },
   { name: 'PolyPlus', repo: 'minecraft-polyplus', passed: 14, games: 14 },
   { name: 'Laby Client', repo: 'minecraft-labyclient', passed: 88, games: 88 },
   { name: 'The loader', repo: 'prometheus-minecraft', passed: 260, games: 260 },
 ]
 /** The unit tests of the same repositories and the standalone ones. */
-export const unitTests = 515
+export const unitTests = 542
 
 /** The standalone patches' repositories: CI can't start their game, so no row of games, but their unit tests and downloads count. */
 export const standaloneRepos = ['minecraft-badlion']
 
 /** Release downloads of all these repositories on GitHub. */
-export const downloads = 41928
+export const downloads = 42222
 
 export const steps = [
   { title: 'Put the loader in your mods folder', text: "Download one jar and drop it in your client's mods folder. That's the only thing you ever install." },
