@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { links, patches, sections, steps } from '../src/content.ts'
+import { links, montage, patches, sections, steps } from '../src/content.ts'
 
 const allLinks = Object.values(links)
 
@@ -24,6 +24,13 @@ describe('content', () => {
   it('has one patch for each client', () => {
     expect(patches.map((p) => p.client)).toEqual(['Lunar Client', 'Essential', 'Dawn Client', 'PolyPlus', 'Laby Client', 'Badlion Client'])
     expect(patches.filter((p) => p.standalone).map((p) => p.client)).toEqual(['Badlion Client'])
+  })
+
+  it('has a file for every clip and its poster', () => {
+    for (const { clip } of [...montage, ...patches]) {
+      expect(clip.src).toMatch(/\.mp4$/)
+      expect(clip.poster).toMatch(/\.jpg$/)
+    }
   })
 
   it('names each section once, with a plain #anchor', () => {

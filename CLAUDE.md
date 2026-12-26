@@ -39,7 +39,9 @@ the rules and releasing.
   "Download from GitHub" (the release, in a new tab).
 - `src/lib/icons.ts`, `Icon.svelte`: Lucide paths (`stroked`) and the GitHub and Discord marks (Simple Icons, CC0).
   No symbols typed as characters.
-- `public/clips/`: 1920 wide H.264 at CRF 19 (faststart, no audio), each with a `.jpg` poster of its first frame.
+- `src/clips/`: 1920 wide H.264 (`-preset slower`, CRF 24 for the home clips and 25 for the wardrobes, encoded from CRF 19
+  ones; faststart, no audio), each with a `.jpg` poster of its first frame. `content.ts` imports them, so their
+  addresses are hashed and cached for a year.
   `lunar-home` is 1600 wide at CRF 23: its full-size recording was lost. No account name may show in a clip.
 - Colors: the logo's, in `app.css` `:root`. The page's black is `#000` because the logo's background is exactly that.
   Spacing keeps to a 4px grid, and corners nest (outer radius = inner radius + padding).

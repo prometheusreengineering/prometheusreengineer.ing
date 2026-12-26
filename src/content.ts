@@ -28,7 +28,9 @@ export const sections = [
 /** A clip recorded in the client itself, and the frame shown before it plays (or instead of it, without motion). */
 export type Clip = { src: string; poster: string }
 
-const clip = (name: string): Clip => ({ src: `/clips/${name}.mp4`, poster: `/clips/${name}.jpg` })
+// Imported, so the build names each after its content and browsers can keep it for a year (public/_headers).
+const files = import.meta.glob<string>('./clips/*', { eager: true, query: '?url', import: 'default' })
+const clip = (name: string): Clip => ({ src: files[`./clips/${name}.mp4`], poster: files[`./clips/${name}.jpg`] })
 
 /** Behind the home headline, one after another: a character wearing unlocked cosmetics in each client. */
 export const montage: { client: string; clip: Clip }[] = [
