@@ -1,0 +1,7 @@
+/* 404.html: the page's own look, without its script. */
+@import '@fontsource-variable/inter';
+@import '@fontsource/space-grotesk/500.css';
+@import './app.css';
+
+.lost { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 48px var(--side); }
+.lost h1 { font-size: clamp(40px, 6.6vw, 112px); line-height: 1; letter-spacing: -0.045em; }

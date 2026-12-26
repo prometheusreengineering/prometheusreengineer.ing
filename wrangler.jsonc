@@ -1,7 +1,8 @@
 // release.yml deploys this when a v* tag on main is pushed and the tests pass (npm run build, then wrangler deploy).
-// Static assets only: no Worker code runs.
+// Static assets; worker/index.ts only sends www to the main address and answers for what isn't there.
 {
   "name": "prometheusreengineering",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-09-01",
   // Branch previews (`wrangler versions upload --preview-alias`) get <alias>-prometheusreengineering.<subdomain>.workers.dev.
   "preview_urls": true,
@@ -13,8 +14,13 @@
   ],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Every other file is served without the Worker.
+    "run_worker_first": ["/"],
     // A real 404: the page is one URL (sections are #anchors). Falling back to index.html would answer a missing
     // /assets/ file with HTML, status 200 and a year of immutable caching.
+    // The Worker answers with 404.html. "404-page" would too, but a missing /assets/ file then gets that folder's
+    // year of immutable caching (public/_headers).
     "not_found_handling": "none"
   }
 }
