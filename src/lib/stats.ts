@@ -34,7 +34,7 @@ async function readDownloads(repo: string) {
 }
 
 // Renamed when the repositories change, so nobody sees the old list for an hour.
-const cacheKey = 'stats-2'
+const cacheKey = 'stats-3'
 const cacheMs = 60 * 60 * 1000
 
 /** What was read in the last hour, so a reload doesn't spend GitHub's 60 unauthenticated API calls an hour. */
@@ -50,10 +50,11 @@ export function cached(): Stats | undefined {
 /** Reads every number again. Each one that can't be read keeps its value in `fallback`. */
 export async function load(fallback: Stats): Promise<Stats> {
   const settled = <T>(results: PromiseSettledResult<T>[]) => results.map((r) => (r.status === 'fulfilled' ? r.value : undefined))
+  const repos = [...fallback.suites.map((suite) => suite.repo), ...standaloneRepos]
   const [games, units, counts] = await Promise.all([
     Promise.allSettled(fallback.suites.map((suite) => readBadge(suite.repo, 'games'))).then(settled),
-    Promise.allSettled(fallback.suites.map((suite) => readBadge(suite.repo, 'unit-tests'))).then(settled),
-    Promise.allSettled([...fallback.suites.map((suite) => suite.repo), ...standaloneRepos].map(readDownloads)).then(settled),
+    Promise.allSettled(repos.map((repo) => readBadge(repo, 'unit-tests'))).then(settled),
+    Promise.allSettled(repos.map(readDownloads)).then(settled),
   ])
   const stats: Stats = {
     suites: fallback.suites.map((suite, i) => {

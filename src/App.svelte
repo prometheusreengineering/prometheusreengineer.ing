@@ -258,7 +258,7 @@
       <p class="lead reveal" style="--i: 1">
         Every Minecraft version the loader's clients ship, on Forge, NeoForge, Fabric and Ornithe, on Windows and Linux.
         Each one starts with the patch and checks it really unlocked everything. If one fails, we know that morning.
-        {#each standalone as patch (patch.client)}{patch.client}, on its own, is checked by hand.{/each}
+        {#each standalone as patch (patch.client)}{patch.client}, on its own, has unit tests, and its game is checked by hand.{/each}
       </p>
       <div class="suites reveal" style="--i: 2">
         {#each stats.suites as suite (suite.name)}
