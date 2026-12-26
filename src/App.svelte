@@ -4,7 +4,12 @@
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
   import { bySection, countUp, playInView, reducedMotion, scrub, track, wordByWord } from './lib/motion.ts'
+  import { shuffled } from './lib/shuffle.ts'
   import { cached, load, type Stats } from './lib/stats.ts'
+
+  // Every visit shows the clients in a new order, so none is always first: the home clips and the cards, each their own.
+  const shots = shuffled(montage)
+  const reels = shuffled(patches)
 
   let pages: HTMLElement
   let hero: HTMLElement
@@ -165,7 +170,7 @@
 <main bind:this={pages}>
   <section class="section hero" id="home" bind:this={hero}>
     <div class="montage enter" aria-hidden="true">
-      {#each montage as shot, i (shot.client)}
+      {#each shots as shot, i (shot.client)}
         <video
           bind:this={clips[i]}
           class:current={i === playing}
@@ -174,7 +179,7 @@
           muted
           playsinline
           preload={i === 0 ? 'auto' : 'metadata'}
-          onended={() => (playing = (i + 1) % montage.length)}
+          onended={() => (playing = (i + 1) % shots.length)}
         ></video>
       {/each}
     </div>
@@ -193,9 +198,9 @@
       </div>
     </div>
     <div class="now-playing enter" style="--d: 750ms">
-      <p class="mono" aria-live="polite">Now playing: {#key playing}<span class="swap">{montage[playing].client}</span>{/key}</p>
+      <p class="mono" aria-live="polite">Now playing: {#key playing}<span class="swap">{shots[playing].client}</span>{/key}</p>
       <div class="dots">
-        {#each montage as shot, i (shot.client)}
+        {#each shots as shot, i (shot.client)}
           <button type="button" class="dot" class:current={i === playing} aria-label="Show {shot.client}" aria-pressed={i === playing} onclick={() => (playing = i)}></button>
         {/each}
       </div>
@@ -215,7 +220,7 @@
         </h2>
       </div>
       <div class="reels">
-        {#each patches as patch, i (patch.client)}
+        {#each reels as patch, i (patch.client)}
           <figure class="reel" bind:this={reelElements[i]}>
             <div class="frame">
               <video

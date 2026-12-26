@@ -81,13 +81,16 @@ describe('App', () => {
     observe()
     render(App)
     const videos = [...document.querySelectorAll<HTMLVideoElement>('.montage video')]
-    expect(videos.map((v) => v.getAttribute('src'))).toEqual(montage.map((m) => m.clip.src))
+    // In a random order, each client once.
+    const order = videos.map((v) => montage.find((m) => m.clip.src === v.getAttribute('src'))!)
+    expect(new Set(order)).toEqual(new Set(montage))
+    expect(order).toHaveLength(montage.length)
     const playing = () => document.querySelector('.now-playing .mono')!.textContent
-    expect(playing()).toContain(montage[0].client)
+    expect(playing()).toContain(order[0].client)
     await fireEvent(videos[0], new Event('ended'))
-    expect(playing()).toContain(montage[1].client)
-    await fireEvent.click(screen.getByRole('button', { name: `Show ${montage[2].client}` }))
-    expect(playing()).toContain(montage[2].client)
+    expect(playing()).toContain(order[1].client)
+    await fireEvent.click(screen.getByRole('button', { name: `Show ${order[2].client}` }))
+    expect(playing()).toContain(order[2].client)
     expect(videos[2].classList.contains('current')).toBe(true)
   })
 
@@ -133,6 +136,30 @@ describe('App', () => {
     // Scrolling back up plays it backwards.
     await at(screen)
     expect(progress(lead)).toBe(0)
+  })
+
+  it('shows the home clips and the cards in a new order on each load', () => {
+    const orders = () => {
+      render(App)
+      const found = ['.montage video', '.reel video'].map((all) => [...document.querySelectorAll(all)].map((v) => v.getAttribute('src')))
+      cleanup()
+      return found
+    }
+    const random = vi.spyOn(Math, 'random')
+    try {
+      random.mockReturnValue(0.999)
+      const [home, cards] = orders()
+      expect(home).toEqual(montage.map((m) => m.clip.src))
+      expect(cards).toEqual(patches.map((p) => p.clip.src))
+      random.mockReturnValue(0)
+      const [otherHome, otherCards] = orders()
+      expect(otherHome).not.toEqual(home)
+      expect(otherCards).not.toEqual(cards)
+      expect([...otherHome].sort()).toEqual([...home].sort())
+      expect([...otherCards].sort()).toEqual([...cards].sort())
+    } finally {
+      random.mockRestore()
+    }
   })
 
   it('brings every clip up in turn, the last one in full before the stage ends', async () => {
