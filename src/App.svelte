@@ -243,9 +243,6 @@
               <span class="reel-client">{patch.client}</span>
               {#if patch.standalone}<span class="tag">Standalone</span>{/if}
               <p>{patch.text}</p>
-              {#if patch.standalone}
-                <a class="own" href={patch.standalone} target="_blank" rel="noopener">Get it on GitHub <Icon name="external" size={14} /></a>
-              {/if}
             </figcaption>
           </figure>
         {/each}

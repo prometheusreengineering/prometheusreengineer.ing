@@ -64,8 +64,8 @@ describe('App', () => {
     for (const patch of patches) {
       const figure = screen.getByText(patch.client, { selector: '.reel-client' }).closest('figure')!
       expect(figure.querySelector('video')!.getAttribute('src')).toBe(patch.clip.src)
-      // Only a standalone patch links to its own release; the loader brings the others.
-      expect(figure.querySelector('a')?.getAttribute('href')).toBe(patch.standalone)
+      // Install and the download dialog link to a standalone patch's release; its card only has the tag.
+      expect(figure.querySelector('a')).toBeNull()
       expect(figure.querySelector('.tag')?.textContent).toBe(patch.standalone && 'Standalone')
     }
     const sentences = statement.words.join(' ').split(/(?<=\.) /)
