@@ -9,7 +9,7 @@ Please use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/
 The site is Svelte 5 and Vite, with no other framework. `src/content.ts` holds every fact and link the page shows;
 `src/App.svelte` lays it out; `src/lib/motion.ts` moves things with the scroll; `src/lib/stats.ts` reads the live
 numbers from GitHub; `src/app.css` has the colors (the logo's), the spacing (a 4px grid) and the animations. The clips
-are in `public/clips/`, each with a poster frame.
+are in `src/clips/`, each with a poster frame.
 
 ### Building
 
@@ -42,7 +42,7 @@ comments; the Coverage check marks the lines your branch changed that no test ra
 ### Rules
 
 - **Facts and links go in `src/content.ts`**, and only facts the projects' own READMEs state: no invented numbers.
-- **Nothing from other sites at run time**, but the live numbers: fonts, images and clips are bundled, and the page
+- **Nothing from other sites at run time**, but the live numbers and the Web Analytics script Cloudflare adds: fonts, images and clips are bundled, and the page
   only reads GitHub's badges and releases. `public/_headers`' Content-Security-Policy blocks anything else; check a
   change with `npx wrangler@4 dev` after `npm run build`.
 - **Keep the still page working**: anything that moves stops under `prefers-reduced-motion`, and shows as it ends.
