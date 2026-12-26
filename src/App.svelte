@@ -64,8 +64,8 @@
   // every `every`, and the aside shows after the last. The section is as tall as all of it plus the screen it ends on.
   const words = 100
   const first = 130
-  const every = 110
-  const rising = 80
+  const every = 55
+  const rising = 45
   const lastUp = first + every * (patches.length - 1) + rising
   const travel = lastUp + 70
   const part = (at: number, from: number, to: number) => Math.min(1, Math.max(0, (at - from) / (to - from)))
