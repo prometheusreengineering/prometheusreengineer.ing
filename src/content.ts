@@ -5,6 +5,7 @@ export const links = {
   github: 'https://github.com/prometheusreengineering',
   discord: 'https://discord.gg/BFDWmPfmXg',
   kofi: 'https://ko-fi.com/prometheusreengineering',
+  viewer: 'https://assetviewer.prometheusreengineer.ing/',
   badlion: 'https://github.com/prometheusreengineering/minecraft-badlion/releases/latest',
 }
 
@@ -106,8 +107,10 @@ export const steps = [
   { title: 'It keeps itself up to date', text: 'Every launch fetches the latest patches from GitHub. If anything goes wrong, the game starts without them.' },
 ]
 
-export const faq = [
+/** `link` follows the answer. */
+export const faq: { q: string; a: string; link?: { text: string; href: string } }[] = [
   { q: 'Can other players see my cosmetics?', a: 'No. The patches are client-side only. To everyone else you look the same as before.' },
+  { q: 'Can I see the cosmetics first?', a: "Yes, in 3D on your own skin, right in your browser. Essential's and Badlion Client's are read from your own game files.", link: { text: 'Open Asset Viewer', href: links.viewer } },
   { q: 'Is it safe?', a: 'Everything is open source, and the loader checks every patch against its published hash before it runs, so only the exact releases on GitHub ever load.' },
   { q: 'Will it crash my game?', a: 'No. If a client update moves something a patch needs, only that feature stays locked. If anything fails at startup, the game starts without the patches.' },
   { q: 'Does the loader install every patch?', a: "All but Badlion Client, which has no mod loader. Download launch.bat from its own release and run it instead of Lunar's launcher, then start Badlion from there. It updates itself on every launch." },

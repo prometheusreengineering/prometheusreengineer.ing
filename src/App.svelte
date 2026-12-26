@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import { crypto, downloads, faq, links, montage, patches, sections, statement, steps, suites, unitTests } from './content.ts'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
@@ -8,8 +8,11 @@
   import { cached, load, type Stats } from './lib/stats.ts'
 
   // Every visit shows the clients in a new order, so none is always first: the home clips and the cards, each their own.
-  const shots = shuffled(montage)
-  const reels = shuffled(patches)
+  // Not before the script runs: the HTML the build writes has the cards in their own order, and no home clips (`ready`),
+  // which would start loading only to be swapped.
+  let shots = $state.raw(montage)
+  let reels = $state.raw(patches)
+  let ready = $state(false)
 
   let pages: HTMLElement
   let hero: HTMLElement
@@ -42,7 +45,7 @@
 
   // The numbers ship with the page and are read again from GitHub (the badges and releases) when it opens.
   const shipped: Stats = { suites, unitTests, downloads }
-  let stats: Stats = $state(cached() ?? shipped)
+  let stats: Stats = $state.raw(shipped)
   const games = $derived(stats.suites.reduce((sum, suite) => sum + suite.games, 0))
   const failing = $derived(stats.suites.reduce((sum, suite) => sum + suite.games - suite.passed, 0))
 
@@ -58,7 +61,7 @@
   let statementInner: HTMLElement
   let statementWords: HTMLElement
   let aside: HTMLElement
-  const reelElements: HTMLElement[] = []
+  const reelElements: HTMLElement[] = $state([])
   const standalone = patches.filter((patch) => patch.standalone)
   // The stage's timings, in hundredths of the screen's height scrolled: the words light up, then a card starts rising
   // every `every`, and the aside shows after the last. The section is as tall as all of it plus the screen it ends on.
@@ -85,7 +88,10 @@
       reel.style.filter = `brightness(${Math.max(0.1, 1 - 0.4 * behind).toFixed(3)})`
       reel.style.visibility = cards[k] > 0 ? 'visible' : 'hidden'
     })
-    aside.style.opacity = part(at, lastUp + 10, lastUp + 40).toFixed(3)
+    const shown = part(at, lastUp + 10, lastUp + 40)
+    aside.style.opacity = shown.toFixed(3)
+    // Its link can't be clicked or tabbed to before it shows.
+    aside.style.visibility = shown ? 'visible' : 'hidden'
   }
 
   $effect(() => {
@@ -110,7 +116,12 @@
   }
 
   onMount(() => {
-    if (!cached()) void load(shipped).then((read) => (stats = read))
+    shots = shuffled(montage)
+    reels = shuffled(patches)
+    ready = true
+    const recent = cached()
+    if (recent) stats = recent
+    else void load(shipped).then((read) => (stats = read))
     spy()
     window.addEventListener('scroll', spy, { passive: true })
     window.addEventListener('resize', relayout)
@@ -127,6 +138,8 @@
       stops.push(track(stageSection, (top, height, screen) => -top / Math.max(1, height - screen), stage))
     }
     stops.push(track(hero, (top, _height, screen) => -top / (screen * 0.8), (p) => document.documentElement.style.setProperty('--h', p.toFixed(3))))
+    // A link to a section: the stage has just made the page longer, so where the browser went is no longer it.
+    if (location.hash) void tick().then(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }))
     if (reducedMotion()) return unspy
     const heroObserver = new IntersectionObserver(([entry]) => (heroVisible = entry.isIntersecting))
     heroObserver.observe(hero)
@@ -169,20 +182,22 @@
 
 <main bind:this={pages}>
   <section class="section hero" id="home" bind:this={hero}>
-    <div class="montage enter" aria-hidden="true">
-      {#each shots as shot, i (shot.client)}
-        <video
-          bind:this={clips[i]}
-          class:current={i === playing}
-          src={shot.clip.src}
-          poster={shot.clip.poster}
-          muted
-          playsinline
-          preload={i === 0 ? 'auto' : 'metadata'}
-          onended={() => (playing = (i + 1) % shots.length)}
-        ></video>
-      {/each}
-    </div>
+    {#if ready}
+      <div class="montage enter" aria-hidden="true">
+        {#each shots as shot, i (shot.client)}
+          <video
+            bind:this={clips[i]}
+            class:current={i === playing}
+            src={shot.clip.src}
+            poster={shot.clip.poster}
+            muted
+            playsinline
+            preload={i === 0 ? 'auto' : 'metadata'}
+            onended={() => (playing = (i + 1) % shots.length)}
+          ></video>
+        {/each}
+      </div>
+    {/if}
     <div class="shade" aria-hidden="true"></div>
     <div class="hero-text">
       <h1 class="enter" style="--d: 300ms">Fire, <span class="accent">taken back.</span></h1>
@@ -197,14 +212,16 @@
         </a>
       </div>
     </div>
-    <div class="now-playing enter" style="--d: 750ms">
-      <p class="mono" aria-live="polite">Now playing: {#key playing}<span class="swap">{shots[playing].client}</span>{/key}</p>
-      <div class="dots">
-        {#each shots as shot, i (shot.client)}
-          <button type="button" class="dot" class:current={i === playing} aria-label="Show {shot.client}" aria-pressed={i === playing} onclick={() => (playing = i)}></button>
-        {/each}
+    {#if ready}
+      <div class="now-playing enter" style="--d: 750ms">
+        <p class="mono" aria-live="polite">Now playing: {#key playing}<span class="swap">{shots[playing].client}</span>{/key}</p>
+        <div class="dots">
+          {#each shots as shot, i (shot.client)}
+            <button type="button" class="dot" class:current={i === playing} aria-label="Show {shot.client}" aria-pressed={i === playing} onclick={() => (playing = i)}></button>
+          {/each}
+        </div>
       </div>
-    </div>
+    {/if}
     <a class="scroll-cue mono enter" style="--d: 900ms" href="#patches">Scroll <Icon name="arrow-down" size={14} /></a>
   </section>
 
@@ -247,7 +264,9 @@
           </figure>
         {/each}
       </div>
-      <p class="aside" bind:this={aside}>Client-side only: other players do not see them.</p>
+      <p class="aside" bind:this={aside}>
+        Client-side only: other players do not see them. Look at them all in 3D in <a href={links.viewer} target="_blank" rel="noopener">Asset Viewer</a>.
+      </p>
     </div>
   </section>
 
@@ -309,7 +328,7 @@
         {#each faq as item, i (item.q)}
           <details name="faq" open={i === 0}>
             <summary>{item.q}<span class="plus"><Icon name="plus" size={24} /></span></summary>
-            <p>{item.a}</p>
+            <p>{item.a}{#if item.link}{' '}<a href={item.link.href} target="_blank" rel="noopener">{item.link.text}</a>{/if}</p>
           </details>
         {/each}
       </div>
