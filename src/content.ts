@@ -3,6 +3,8 @@
 export const links = {
   loader: 'https://github.com/prometheusreengineering/prometheus-minecraft/releases/latest',
   github: 'https://github.com/prometheusreengineering',
+  source: 'https://github.com/prometheusreengineering/prometheusreengineer.ing',
+  notices: 'https://github.com/prometheusreengineering/prometheusreengineer.ing/blob/main/NOTICE.md',
   discord: 'https://discord.gg/BFDWmPfmXg',
   kofi: 'https://ko-fi.com/prometheusreengineering',
   viewer: 'https://assetviewer.prometheusreengineer.ing/',

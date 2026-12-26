@@ -364,7 +364,10 @@
           Dawn Client, PolyPlus, OneClient, LabyMod, Badlion Client or their developers. Using a patch may go against a client's terms of service: you use it at your own
           risk.
         </p>
-        <p>AGPL-3.0-or-later © Prometheus Reengineering</p>
+        <p>
+          © 2026 Prometheus Reengineering<br />
+          AGPL-3.0-or-later · <a href={links.source} target="_blank" rel="noopener">Source code</a> · <a href={links.notices} target="_blank" rel="noopener">Legal notices</a>
+        </p>
       </footer>
     </div>
   </section>
