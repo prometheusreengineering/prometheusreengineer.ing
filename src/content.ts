@@ -91,10 +91,10 @@ export const suites: Suite[] = [
   { name: 'Laby Client', repo: 'minecraft-labyclient', passed: 88, games: 88 },
   { name: 'The loader', repo: 'prometheus-minecraft', passed: 260, games: 260 },
 ]
-/** The unit tests of the same repositories. */
-export const unitTests = 449
+/** The unit tests of the same repositories and the standalone ones. */
+export const unitTests = 515
 
-/** The standalone patches' repositories: no games in CI, so no badges to read, but their downloads count. */
+/** The standalone patches' repositories: CI can't start their game, so no row of games, but their unit tests and downloads count. */
 export const standaloneRepos = ['minecraft-badlion']
 
 /** Release downloads of all these repositories on GitHub. */

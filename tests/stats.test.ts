@@ -25,11 +25,11 @@ describe('stats', () => {
     vi.stubGlobal('fetch', vi.fn(github))
     const stats = await load(shipped)
     expect(stats.suites.map((suite) => [suite.passed, suite.games])).toEqual(suites.map(() => [9, 10]))
-    expect(stats.unitTests).toBe(10 * suites.length)
-    // The standalone patches' downloads count too, but they have no badges to ask for.
+    expect(stats.unitTests).toBe(10 * (suites.length + standaloneRepos.length))
+    // The standalone patches' unit tests and downloads count too, but they have no games to ask for.
     expect(stats.downloads).toBe(10 * (suites.length + standaloneRepos.length))
     const asked = vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((url) => url.includes('minecraft-badlion'))
-    expect(asked).toEqual([expect.stringContaining('/releases')])
+    expect(asked).toEqual([expect.stringContaining('/unit-tests.json'), expect.stringContaining('/releases')])
     expect(cached()).toEqual(stats)
   })
 

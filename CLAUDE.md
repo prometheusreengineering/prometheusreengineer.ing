@@ -32,7 +32,7 @@ the rules and releasing.
   the order in `content.ts` only sets the order elsewhere.
 - `src/lib/stats.ts`: on load, reads each suite repository's badges (`games.json`, `unit-tests.json` on its `badges`
   branch, shields format such as "64/64 passed") from raw.githubusercontent.com and its release download counts from
-  api.github.com (also `standaloneRepos`, which have no badges), cached for an hour in localStorage (GitHub allows 60 unauthenticated API calls an hour). Anything it
+  api.github.com (also `standaloneRepos`, which have unit tests but no games), cached for an hour in localStorage (GitHub allows 60 unauthenticated API calls an hour). Anything it
   can't read keeps the number `content.ts` ships. `public/_headers`' CSP allows exactly those two hosts.
 - `src/lib/DownloadDialog.svelte`: every download button opens it (a plain left click; a middle or modified click, or
   no JavaScript, follows the link to the release). A modal `<dialog>` that shows the three steps a second apart, then
