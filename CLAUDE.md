@@ -46,6 +46,11 @@ the rules and releasing.
 - Colors: the logo's, in `app.css` `:root`. The page's black is `#000` because the logo's background is exactly that.
   Spacing keeps to a 4px grid, and corners nest (outer radius = inner radius + padding).
 
+## Legal notices
+
+`NOTICE.md` has the terms added to the AGPL. The copyright line stands in the page's footer, in `index.html` and `404.html`,
+and at the top of every built script (`banner` in `vite.config.ts`): keep all of them.
+
 ## Search engines and link previews
 
 - `index.html` has the title, texts, picture and structured data; `tests/search.test.ts` compares them with `content.ts`.

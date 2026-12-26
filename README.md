@@ -37,4 +37,4 @@ Client, PolyPlus, OneClient, LabyMod, Badlion Client or their developers.
 
 ## License
 
-AGPL-3.0-or-later © Prometheus Reengineering.
+AGPL-3.0-or-later © Prometheus Reengineering, with additional terms in [NOTICE.md](NOTICE.md).
