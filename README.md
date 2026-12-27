@@ -3,9 +3,9 @@
 The website at [prometheusreengineer.ing](https://prometheusreengineer.ing): what Prometheus for Minecraft unlocks,
 how it's tested and where to get it, on one page that moves with the scroll.
 
-[![Discord](https://img.shields.io/discord/1197794960985043034?style=for-the-badge&label=Discord&color=rgb(88%2C%20101%2C%20242)%20)](https://discord.gg/BFDWmPfmXg)
-[![Unit tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fprometheusreengineer.ing%2Fbadges%2Funit-tests.json&style=for-the-badge)](https://github.com/prometheusreengineering/prometheusreengineer.ing/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fprometheusreengineer.ing%2Fbadges%2Fcoverage.json&style=for-the-badge)](https://github.com/prometheusreengineering/prometheusreengineer.ing/actions/workflows/ci.yml)
+[![Discord](https://raw.githubusercontent.com/prometheusreengineering/.github/badges/discord.svg)](https://discord.gg/BFDWmPfmXg)
+[![Unit tests](https://raw.githubusercontent.com/prometheusreengineering/prometheusreengineer.ing/badges/unit-tests.svg)](https://github.com/prometheusreengineering/prometheusreengineer.ing/actions/workflows/ci.yml)
+[![Coverage](https://raw.githubusercontent.com/prometheusreengineering/prometheusreengineer.ing/badges/coverage.svg)](https://github.com/prometheusreengineering/prometheusreengineer.ing/actions/workflows/ci.yml)
 
 ## Features
 
