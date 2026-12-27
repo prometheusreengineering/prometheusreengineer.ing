@@ -28,15 +28,15 @@ describe('stats', () => {
     expect(stats.unitTests).toBe(10 * (suites.length + standaloneRepos.length))
     // The standalone patches' unit tests and downloads count too, but they have no games to ask for.
     expect(stats.downloads).toBe(10 * (suites.length + standaloneRepos.length))
-    const asked = vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((url) => url.includes('minecraft-badlion'))
+    const asked = vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((url) => url.includes('badlion'))
     expect(asked).toEqual([expect.stringContaining('/unit-tests.json'), expect.stringContaining('/releases')])
     expect(cached()).toEqual(stats)
   })
 
   it('keeps the shipped numbers for what GitHub does not answer', async () => {
-    vi.stubGlobal('fetch', (url: string) => (url.includes('minecraft-dawn') ? Promise.resolve(new Response('', { status: 404 })) : github(url)))
+    vi.stubGlobal('fetch', (url: string) => (url.includes('dawn') ? Promise.resolve(new Response('', { status: 404 })) : github(url)))
     const stats = await load(shipped)
-    expect(stats.suites.find((suite) => suite.repo === 'minecraft-dawn')).toEqual(suites[2])
+    expect(stats.suites.find((suite) => suite.repo === 'dawn')).toEqual(suites[2])
     expect(stats.unitTests).toBe(unitTests)
     expect(stats.downloads).toBe(downloads)
   })

@@ -34,7 +34,7 @@ async function readDownloads(repo: string) {
 }
 
 // Renamed when the repositories change, so nobody sees the old list for an hour.
-const cacheKey = 'stats-3'
+const cacheKey = 'stats-4'
 const cacheMs = 60 * 60 * 1000
 
 /** What was read in the last hour, so a reload doesn't spend GitHub's 60 unauthenticated API calls an hour. */
