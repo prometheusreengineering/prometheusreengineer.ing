@@ -1,6 +1,6 @@
 # prometheusreengineer.ing
 
-The website at [prometheusreengineer.ing](https://prometheusreengineer.ing): what Prometheus for Minecraft unlocks,
+The website at [prometheusreengineer.ing](https://prometheusreengineer.ing): what Prometheus unlocks,
 how it's tested and where to get it, on one page that moves with the scroll.
 
 [![Discord](https://img.shields.io/discord/1197794960985043034?style=for-the-badge&label=Discord&color=rgb(88%2C%20101%2C%20242)%20)](https://discord.gg/BFDWmPfmXg)

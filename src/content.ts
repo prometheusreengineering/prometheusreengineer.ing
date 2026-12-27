@@ -1,14 +1,14 @@
 // Everything the page says that is a fact about the projects, in one place, so the tests can check the links.
 
 export const links = {
-  loader: 'https://github.com/prometheusreengineering/prometheus-minecraft/releases/latest',
+  loader: 'https://github.com/prometheusreengineering/prometheus/releases/latest',
   github: 'https://github.com/prometheusreengineering',
   source: 'https://github.com/prometheusreengineering/prometheusreengineer.ing',
   notices: 'https://github.com/prometheusreengineering/prometheusreengineer.ing/blob/main/NOTICE.md',
   discord: 'https://discord.gg/BFDWmPfmXg',
   kofi: 'https://ko-fi.com/prometheusreengineering',
   viewer: 'https://assetviewer.prometheusreengineer.ing/',
-  badlion: 'https://github.com/prometheusreengineering/minecraft-badlion/releases/latest',
+  badlion: 'https://github.com/prometheusreengineering/badlion/releases/latest',
 }
 
 /** Where to send a donation in crypto, shown under Support (the organization's GitHub profile links there). */
@@ -89,18 +89,18 @@ export const patches: Patch[] = [
  */
 export type Suite = { name: string; repo: string; passed: number; games: number }
 export const suites: Suite[] = [
-  { name: 'Lunar Client', repo: 'minecraft-lunar', passed: 66, games: 66 },
-  { name: 'Essential', repo: 'minecraft-essential', passed: 72, games: 72 },
-  { name: 'Dawn Client', repo: 'minecraft-dawn', passed: 76, games: 76 },
-  { name: 'PolyPlus', repo: 'minecraft-polyplus', passed: 14, games: 14 },
-  { name: 'Laby Client', repo: 'minecraft-labyclient', passed: 88, games: 88 },
-  { name: 'The loader', repo: 'prometheus-minecraft', passed: 260, games: 260 },
+  { name: 'Lunar Client', repo: 'lunar', passed: 66, games: 66 },
+  { name: 'Essential', repo: 'essential', passed: 72, games: 72 },
+  { name: 'Dawn Client', repo: 'dawn', passed: 76, games: 76 },
+  { name: 'PolyPlus', repo: 'polyplus', passed: 14, games: 14 },
+  { name: 'Laby Client', repo: 'labyclient', passed: 88, games: 88 },
+  { name: 'The loader', repo: 'prometheus', passed: 260, games: 260 },
 ]
 /** The unit tests of the same repositories and the standalone ones. */
 export const unitTests = 542
 
 /** The standalone patches' repositories: CI can't start their game, so no row of games, but their unit tests and downloads count. */
-export const standaloneRepos = ['minecraft-badlion']
+export const standaloneRepos = ['badlion']
 
 /** Release downloads of all these repositories on GitHub. */
 export const downloads = 42222
