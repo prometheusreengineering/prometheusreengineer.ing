@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { media } from './setup.ts'
 
 const { default: App } = await import('../src/App.svelte')
-const { crypto, downloads, faq, links, montage, patches, sections, statement, steps, suites } = await import('../src/content.ts')
+const { crypto, downloads, faq, links, montage, patches, sections, statement, steps, suites, wall } = await import('../src/content.ts')
 const games = suites.reduce((sum, suite) => sum + suite.games, 0)
 
 /** An IntersectionObserver the test drives by hand; `all` keeps every one the page made. */
@@ -187,6 +187,44 @@ describe('App', () => {
     expect(section.querySelector<HTMLElement>('.aside')!.style.opacity).toMatch(/^1(\.000)?$/)
   })
 
+  it('links Asset Viewer, and every cosmetic on the wall to its page there, in a new tab', () => {
+    render(App)
+    const section = document.getElementById('viewer')!
+    const found = [...section.querySelectorAll('a')]
+    expect(found.map((a) => a.getAttribute('href'))).toEqual([links.viewer, ...wall.flat().map((c) => c.href)])
+    for (const a of found) {
+      expect(a.getAttribute('target')).toBe('_blank')
+      expect(a.getAttribute('rel')).toContain('noopener')
+    }
+    for (const { name, client, picture } of wall.flat()) {
+      const tile = within(section).getByRole('link', { name: `${name} ${client}` })
+      expect(tile.querySelector('img')!.getAttribute('src')).toBe(picture)
+      expect(tile.querySelector('img')!.getAttribute('loading')).toBe('lazy')
+    }
+  })
+
+  it('drifts the rows of the wall past each other, both ways, and goes on from where someone moved one', async () => {
+    observe()
+    render(App)
+    const [first, second] = [...document.querySelectorAll<HTMLElement>('.wall-row')]
+    const screen = window.innerHeight
+    const third = window.innerWidth / 3
+    for (const row of [first, second]) Object.defineProperties(row, { scrollWidth: { value: 5000 }, clientWidth: { value: 1000 } })
+    const at = async (top: number) => {
+      second.getBoundingClientRect = () => ({ top, height: 100 }) as DOMRect
+      await place(first, top)
+      return [first.scrollLeft, second.scrollLeft]
+    }
+    const near = (found: number[], wanted: number[]) => found.forEach((x, i) => expect(x).toBeCloseTo(wanted[i], 3))
+    near(await at(screen), [0, third])
+    near(await at((screen - 100) / 2), [third / 2, third / 2])
+    near(await at(-100), [third, 0])
+    near(await at(screen), [0, third])
+    // Swiped 500px along, the row keeps that and drifts on.
+    first.scrollLeft = 500
+    near(await at(-100), [500 + third, 0])
+  })
+
   it('points Badlion players to their own download from Install and the download dialog', () => {
     render(App)
     for (const place of [document.getElementById('install')!, document.querySelector('dialog')!]) {
@@ -218,6 +256,7 @@ describe('App', () => {
     render(App)
     expect([...document.querySelectorAll('.reveal, .scrub-words')].every((e) => !(e as HTMLElement).style.getPropertyValue('--p'))).toBe(true)
     expect(document.querySelector('.num')!.textContent).toBe(String(games))
+    expect([...document.querySelectorAll('.wall-row')].every((row) => row.scrollLeft === 0)).toBe(true)
     expect(document.querySelector('.count')!.textContent).toBe(downloads.toLocaleString('en-US'))
   })
 
