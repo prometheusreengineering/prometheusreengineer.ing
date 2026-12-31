@@ -9,7 +9,7 @@ Please use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/
 The site is Svelte 5 and Vite, with no other framework. `src/content.ts` holds every fact and link the page shows;
 `src/App.svelte` lays it out; `src/lib/motion.ts` moves things with the scroll; `src/lib/stats.ts` reads the live
 numbers from GitHub; `src/app.css` has the colors (the logo's), the spacing (a 4px grid) and the animations. The clips
-are in `src/clips/`, each with a poster frame.
+are in `src/clips/`, each with a poster frame, and the pictures of the cosmetics on the wall in `src/cosmetics/`.
 
 ### Building
 

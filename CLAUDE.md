@@ -20,13 +20,15 @@ the rules and releasing.
     `stage(p)` lights the words one by one, then raises each clip as a card over them. Without motion they're a zigzag. A patch with
     `standalone` (Badlion Client: the loader doesn't install it) shows a tag here, and its own release link in
     `#install` and in the download dialog.
+  - `#viewer`: the way to Asset Viewer: two rows of cosmetics (`wall` in `content.ts`), each a link to its page there. The rows
+    are real scrollers, moved by `drift`, so they can be swiped and tabbed through; under reduced motion they wrap.
   - `#tested` (a square per game, red when it failed), `#install`, `#questions` (`<details name="faq">`), `#support` (Ko-fi, Discord, GitHub, and the crypto addresses from `content.ts`; the organization profile's Donate image links here).
 - `src/lib/motion.ts`: the page moves with the scroll, both ways, not on timers. `track(node, range, apply)` keeps an
   element's progress (0 to 1) from its position, all on one scroll listener, once per frame. `bySection` is
   the usual range: it starts as the element comes onto the screen and is done when its section's bottom edge reaches
   the bottom of the window (for the last section, where the page stops). `wordByWord` splits a headline into `.w`
-  spans (`--w`, `--n`, `--p`; `manual` leaves `--p` to the caller), `countUp` counts with the scroll, `playInView`
-  plays a clip only while it's on screen. CSS reads `var(--p, 1)`, so under reduced motion (nothing is tracked) or
+  spans (`--w`, `--n`, `--p`; `manual` leaves `--p` to the caller), `countUp` counts with the scroll, `drift` scrolls
+  a row sideways, `playInView` plays a clip only while it's on screen. CSS reads `var(--p, 1)`, so under reduced motion (nothing is tracked) or
   without JavaScript everything shows as it ends.
 - `src/lib/shuffle.ts`: `App.svelte` puts the home clips and the patches' cards each in a random order on every load;
   the order in `content.ts` only sets the order elsewhere.
@@ -43,6 +45,8 @@ the rules and releasing.
   ones; faststart, no audio), each with a `.jpg` poster of its first frame. `content.ts` imports them, so their
   addresses are hashed and cached for a year.
   `lunar-home` is 1600 wide at CRF 23: its full-size recording was lost. No account name may show in a clip.
+- `src/cosmetics/`: the wall's pictures, WebP, 372×356, taken from Asset Viewer's cards on its black background; each is named
+  after the last part of the cosmetic's address there. Loaded lazily and never inlined.
 - Colors: the logo's, in `app.css` `:root`. The page's black is `#000` because the logo's background is exactly that.
   Spacing keeps to a 4px grid, and corners nest (outer radius = inner radius + padding).
 

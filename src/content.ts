@@ -21,6 +21,7 @@ export const crypto = [
 /** The page's sections the bar links to, in order, with their #anchors. */
 export const sections = [
   { anchor: 'patches', label: 'Patches' },
+  { anchor: 'viewer', label: 'Viewer' },
   { anchor: 'tested', label: 'Tested' },
   { anchor: 'install', label: 'Install' },
   { anchor: 'questions', label: 'Questions' },
@@ -81,6 +82,50 @@ export const patches: Patch[] = [
     clip: clip('badlion-wardrobe'),
     standalone: links.badlion,
   },
+]
+
+/** A cosmetic on the wall: its page in Asset Viewer, and a picture of it taken there. */
+export type Cosmetic = { name: string; client: string; href: string; picture: string }
+// Never inlined: the script would carry the small ones to everyone, and these load only near the wall.
+const pictures = import.meta.glob<string>('./cosmetics/*.webp', { eager: true, query: '?url&no-inline', import: 'default' })
+/** `path` is the cosmetic's address in Asset Viewer; its picture has the same name as its last part. */
+const cosmetic = (name: string, client: string, path: string): Cosmetic => ({
+  name,
+  client,
+  href: links.viewer + path,
+  picture: pictures[`./cosmetics/${path.split('/').at(-1)}.webp`],
+})
+
+/** The wall's two rows. Only clients whose catalogs are public: Essential's and Badlion Client's are read from your own files. */
+export const wall: Cosmetic[][] = [
+  [
+    cosmetic('Air Wings', 'Lunar Client', 'lunar/wings/air-wings'),
+    cosmetic('Alligator', 'Lunar Client', 'lunar/pets/alligator'),
+    cosmetic('Axolotl Bucket Hat', 'PolyPlus', 'polyplus/hats/axolotl-bucket-hat'),
+    cosmetic('Alien Plushy', 'Laby Client', 'laby/back/alien-plushy'),
+    cosmetic('Autumn Leaf Wings', 'Lunar Client', 'lunar/wings/autumn-leaf-wings'),
+    cosmetic('Arctic Fox', 'Lunar Client', 'lunar/pets/arctic-fox'),
+    cosmetic('4th July Hat', 'Dawn Client', 'dawn/hats/4th-july-hat'),
+    cosmetic('Angel', 'Lunar Client', 'lunar/pets/angel'),
+    cosmetic('Baby Crown', 'PolyPlus', 'polyplus/hats/baby-crown'),
+    cosmetic('Alien', 'Lunar Client', 'lunar/pets/alien'),
+    cosmetic('Angel Wings (Brown)', 'Lunar Client', 'lunar/wings/angel-wings-brown'),
+    cosmetic('Acorn', 'Lunar Client', 'lunar/pets/acorn'),
+  ],
+  [
+    cosmetic('Autumn Bunny', 'Lunar Client', 'lunar/pets/autumn-bunny'),
+    cosmetic('Baby Dragon Wings (Red)', 'Lunar Client', 'lunar/wings/baby-dragon-wings-red'),
+    cosmetic('Alien Eyes', 'Laby Client', 'laby/headgear/alien-eyes'),
+    cosmetic('Back Candy Cane', 'PolyPlus', 'polyplus/backpacks/back-candy-cane'),
+    cosmetic('Astronaut (Gold)', 'Lunar Client', 'lunar/pets/astronaut-gold'),
+    cosmetic('Angel Wings 2025 (Pink)', 'Lunar Client', 'lunar/wings/angel-wings-2025-pink'),
+    cosmetic('Angel Boots', 'Dawn Client', 'dawn/boots/angel-boots'),
+    cosmetic('Autumn Fox', 'Lunar Client', 'lunar/pets/autumn-fox'),
+    cosmetic('Basic Gauntlet', 'PolyPlus', 'polyplus/gloves/basic-gauntlet'),
+    cosmetic('Air Tornado', 'Lunar Client', 'lunar/pets/air-tornado'),
+    cosmetic('4th July Pet', 'Dawn Client', 'dawn/pets/4th-july-pet'),
+    cosmetic('Baby Dragon', 'Lunar Client', 'lunar/pets/baby-dragon'),
+  ],
 ]
 
 /**

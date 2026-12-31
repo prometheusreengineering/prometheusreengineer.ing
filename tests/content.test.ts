@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { links, montage, patches, sections, steps } from '../src/content.ts'
+import { links, montage, patches, sections, steps, wall } from '../src/content.ts'
 
 const allLinks = Object.values(links)
 
@@ -30,6 +30,17 @@ describe('content', () => {
     for (const { clip } of [...montage, ...patches]) {
       expect(clip.src).toMatch(/\.mp4$/)
       expect(clip.poster).toMatch(/\.jpg$/)
+    }
+  })
+
+  it('has a picture and its own page in Asset Viewer for every cosmetic on the wall', () => {
+    const cosmetics = wall.flat()
+    expect(new Set(cosmetics.map((c) => c.href)).size).toBe(cosmetics.length)
+    for (const { name, client, href, picture } of cosmetics) {
+      expect(href.startsWith(links.viewer), href).toBe(true)
+      expect(new URL(href).pathname, name).toMatch(/^\/(lunar|dawn|polyplus|laby)\/[a-z]+\/[a-z0-9-]+$/)
+      expect(picture, name).toContain(`${href.split('/').at(-1)}.webp`)
+      expect(patches.map((p) => p.client)).toContain(client)
     }
   })
 

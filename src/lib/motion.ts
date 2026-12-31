@@ -143,6 +143,26 @@ export function countUp(node: HTMLElement, { to }: { to: number }) {
   }
 }
 
+/**
+ * Svelte action: scrolls a row sideways as it crosses the screen, by up to a third of the screen's width; `back` from
+ * the end of that to the start. A row someone swiped or tabbed through goes on from where they left it.
+ */
+export function drift(row: HTMLElement, { back = false }: { back?: boolean } = {}) {
+  let at = 0
+  let last: number | undefined
+  const crossing: Range = (top, height, screen) => (screen - top) / (screen + height)
+  const stop = track(row, crossing, (p) => {
+    const way = Math.min(row.scrollWidth - row.clientWidth, window.innerWidth / 3)
+    const progress = back ? 1 - p : p
+    // The browser rounds scrollLeft, so the exact place is kept here; further off than that, someone moved the row.
+    if (last === undefined) at = progress * way
+    else at = (Math.abs(row.scrollLeft - at) > 1 ? row.scrollLeft : at) + (progress - last) * way
+    last = progress
+    row.scrollLeft = at
+  })
+  return { destroy: stop }
+}
+
 /** Plays a muted clip while it's on screen and pauses it off screen, so only what you see uses the CPU. */
 export function playInView(video: HTMLVideoElement) {
   if (reducedMotion()) return

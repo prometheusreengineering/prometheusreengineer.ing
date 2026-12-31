@@ -14,6 +14,8 @@ how it's tested and where to get it, on one page that moves with the scroll.
 - **A scroll experience**: everything moves with the scroll, both ways. The statement lights up word by word while it
   stays on screen, then the clients come out over it one by one; each section is complete as its bottom edge
   reaches the bottom of the window.
+- **A wall of cosmetics**: two rows drift past each other as you scroll, and each cosmetic opens in 3D in
+  [Asset Viewer](https://assetviewer.prometheusreengineer.ing).
 - **Live numbers**: the games and unit tests come from each repository's CI badges, and the downloads from GitHub's
   releases, read when the page opens. Passing games show as green squares, failing ones red.
 - **A bar that follows you**: a floating bar with a pill that slides to the section you're in, and a Download button

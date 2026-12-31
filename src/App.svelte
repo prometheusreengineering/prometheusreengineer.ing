@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte'
-  import { crypto, downloads, faq, links, montage, patches, sections, statement, steps, suites, unitTests } from './content.ts'
+  import { crypto, downloads, faq, links, montage, patches, sections, statement, steps, suites, unitTests, wall } from './content.ts'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Icon from './lib/Icon.svelte'
-  import { bySection, countUp, playInView, reducedMotion, scrub, track, wordByWord } from './lib/motion.ts'
+  import { bySection, countUp, drift, playInView, reducedMotion, scrub, track, wordByWord } from './lib/motion.ts'
   import { shuffled } from './lib/shuffle.ts'
   import { cached, load, type Stats } from './lib/stats.ts'
 
@@ -88,10 +88,7 @@
       reel.style.filter = `brightness(${Math.max(0.1, 1 - 0.4 * behind).toFixed(3)})`
       reel.style.visibility = cards[k] > 0 ? 'visible' : 'hidden'
     })
-    const shown = part(at, lastUp + 10, lastUp + 40)
-    aside.style.opacity = shown.toFixed(3)
-    // Its link can't be clicked or tabbed to before it shows.
-    aside.style.visibility = shown ? 'visible' : 'hidden'
+    aside.style.opacity = part(at, lastUp + 10, lastUp + 40).toFixed(3)
   }
 
   $effect(() => {
@@ -264,9 +261,35 @@
           </figure>
         {/each}
       </div>
-      <p class="aside" bind:this={aside}>
-        Client-side only: other players do not see them. Look at them all in 3D in <a href={links.viewer} target="_blank" rel="noopener">Asset Viewer</a>.
-      </p>
+      <p class="aside" bind:this={aside}>Client-side only: other players do not see them.</p>
+    </div>
+  </section>
+
+  <!-- Two rows of cosmetics that drift past each other with the scroll; each opens in Asset Viewer. -->
+  <section class="section viewer" id="viewer">
+    <div class="inner">
+      <h2 class="headline" use:wordByWord>Look before <span class="accent">you load.</span></h2>
+      <div class="viewer-row">
+        <p class="lead reveal" style="--i: 1">
+          Thousands of cosmetics in 3D, from all six clients. Turn them, try them on your own skin, build an outfit.
+        </p>
+        <a class="button primary reveal" style="--i: 2" href={links.viewer} target="_blank" rel="noopener">Open Asset Viewer</a>
+      </div>
+    </div>
+    <div class="wall">
+      {#each wall as row, i (i)}
+        <ul class="wall-row" use:drift={{ back: i % 2 === 1 }}>
+          {#each row as item (item.href)}
+            <li>
+              <a class="tile" href={item.href} target="_blank" rel="noopener">
+                <img src={item.picture} alt="" width="372" height="356" loading="lazy" />
+                <span class="tile-name">{item.name}</span>
+                <span class="tile-client">{item.client}</span>
+              </a>
+            </li>
+          {/each}
+        </ul>
+      {/each}
     </div>
   </section>
 

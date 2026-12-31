@@ -154,6 +154,25 @@ video { display: block; }
 }
 .staged .aside { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--side) 32px; text-align: center; opacity: 0; }
 
+/* Viewer: cosmetics in two rows, edge to edge, that scroll sideways as the page moves (drift in lib/motion.ts). At
+   least 9.5vw a tile, so twelve are always wider than the window. The pictures' black is the page's. */
+.viewer .inner { padding-bottom: 64px; }
+.viewer-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; }
+.wall { padding-bottom: 128px; }
+.wall-row { display: flex; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.wall-row::-webkit-scrollbar { display: none; }
+.wall-row:last-child { border-bottom: 1px solid var(--line); }
+.wall-row li { flex: none; width: max(180px, min(17vw, 272px), 9.5vw); border-right: 1px solid var(--line); }
+.tile { display: block; padding-bottom: 20px; color: var(--white); text-decoration: none; transition: background-color 0.25s; }
+.tile img { display: block; width: 100%; height: auto; mix-blend-mode: lighten; transition: scale 0.6s var(--ease); }
+.tile:hover { background: var(--raised); }
+.tile:hover img { scale: 1.06; }
+/* Inside the tile: the row would cut off an outline around it. */
+.tile:focus-visible { outline-offset: -4px; }
+.tile-name, .tile-client { display: block; padding: 0 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-name { font-size: 15px; font-weight: 500; line-height: 20px; }
+.tile-client { margin-top: 4px; font-size: 13px; line-height: 16px; color: var(--muted); }
+
 /* Tested: one square per game, lit one after another. */
 .status { display: flex; align-items: center; gap: 8px; color: var(--ice); }
 .led { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); }
@@ -250,10 +269,15 @@ video { display: block; }
   .faq-layout { grid-template-columns: 1fr; gap: 40px; }
   .faq details p { padding-right: 0; }
   .inner { padding-top: 96px; padding-bottom: 96px; }
+  .viewer .inner { padding-bottom: 48px; }
+  .wall { padding-bottom: 96px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
+  /* Rows that don't drift would hide what's past the edge: they wrap. */
+  .wall-row { flex-wrap: wrap; }
+  .wall-row li { border-bottom: 1px solid var(--line); margin-bottom: -1px; }
 }
