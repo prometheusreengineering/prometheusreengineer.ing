@@ -34,7 +34,10 @@ const observe = () => {
 }
 
 describe('App', () => {
-  afterEach(cleanup)
+  afterEach(() => {
+    cleanup()
+    history.replaceState(null, '', '/')
+  })
 
   it('names Prometheus Reengineering in full at the top left', () => {
     render(App)
@@ -142,7 +145,7 @@ describe('App', () => {
       const k = sections.findIndex((s) => s.anchor === section) + 1
       await to(starts(k))
       expect(number(section)).toBe('0')
-      await to(starts(k) + 0.6)
+      await to((starts(k) + done(k)) / 2)
       expect(Number(number(section)!.replace(',', ''))).toBeGreaterThan(0)
       expect(Number(number(section)!.replace(',', ''))).toBeLessThan(all)
       await to(done(k) + 0.01)
@@ -152,7 +155,7 @@ describe('App', () => {
 
   const at = () => window.scrollY / window.innerHeight
 
-  it('goes to a section from its link and back with the browser, and from scene to scene with the keys', async () => {
+  it('goes to a section from its link and back with the browser', async () => {
     const { showing } = await staged()
     const arrives = (id: string) => waitFor(() => expect(showing()).toEqual([id]), { timeout: 3000 })
     await fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Tested' }))
@@ -160,25 +163,42 @@ describe('App', () => {
     expect(location.hash).toBe('#tested')
     // A click that came from the keyboard takes the focus along.
     expect(document.activeElement!.id).toBe('tested')
-    await fireEvent.keyDown(document.body, { key: 'PageDown' })
-    await arrives('install')
-    await fireEvent.keyDown(document.body, { key: 'ArrowUp' })
-    await arrives('tested')
-    await fireEvent.keyDown(document.body, { key: 'End' })
-    await arrives('support')
     window.dispatchEvent(new PopStateEvent('popstate', { state: { scene: 0 } }))
     await arrives('statement')
   }, 15_000)
 
-  it('finishes a change left halfway, towards where you were going', async () => {
+  it('stays where the scroll stops, halfway through a change too', async () => {
     const { to, showing } = await staged()
-    await to(done(1) + 0.05)
-    await to(starts(2) + 0.3)
-    await waitFor(() => expect(showing()).toEqual(['viewer']), { timeout: 3000 })
-    await waitFor(() => expect(at()).toBe(done(2)))
-    await to(starts(2) + 0.8)
-    await waitFor(() => expect(showing()).toEqual(['patches']), { timeout: 3000 })
-  }, 10_000)
+    for (const t of [starts(2) + 0.5, starts(2) + 1.2, starts(1) + 0.9]) {
+      await to(t)
+      const shown = showing()
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      expect(at()).toBeCloseTo(t, 5)
+      expect(showing()).toEqual(shown)
+    }
+  })
+
+  it('leaves the keys to the browser, and any input ends a glide', async () => {
+    await staged()
+    for (const key of ['ArrowDown', 'PageDown', ' ', 'End']) expect(await fireEvent.keyDown(document.body, { key })).toBe(true)
+    await fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Viewer' }))
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    await fireEvent.wheel(window)
+    const stopped = at()
+    expect(stopped).toBeLessThan(done(2))
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(at()).toBe(stopped)
+  })
+
+  it('comes back to where it was on a reload, between two scenes too', async () => {
+    const { to } = await staged()
+    await to(starts(4) + 0.6)
+    await waitFor(() => expect((history.state as { at?: number } | null)?.at).toBeCloseTo(starts(4) + 0.6, 5))
+    cleanup()
+    await to(0)
+    await staged()
+    expect(at()).toBeCloseTo(starts(4) + 0.6, 5)
+  })
 
   it('opens on the section the address names', async () => {
     history.replaceState(null, '', '#support')
@@ -186,7 +206,7 @@ describe('App', () => {
     expect(showing()).toEqual(['support'])
   })
 
-  it('shows the home clips and the patches in a new order on each load', () => {
+  it('shows the home clips in a new order on each load, and the patches always in theirs', () => {
     const orders = () => {
       render(App)
       const found = ['.montage video', '.patch video'].map((all) => [...document.querySelectorAll(all)].map((v) => v.getAttribute('src')))
@@ -202,9 +222,8 @@ describe('App', () => {
       random.mockReturnValue(0)
       const [otherHome, otherCards] = orders()
       expect(otherHome).not.toEqual(home)
-      expect(otherCards).not.toEqual(cards)
+      expect(otherCards).toEqual(cards)
       expect([...otherHome].sort()).toEqual([...home].sort())
-      expect([...otherCards].sort()).toEqual([...cards].sort())
     } finally {
       random.mockRestore()
     }

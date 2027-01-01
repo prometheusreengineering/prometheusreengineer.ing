@@ -18,7 +18,7 @@ the rules and releasing.
     each other, and the scroll goes from one to the next. `setStage()` connects it to the bar, the links, the browser's
     history, the wall, the lights and the fire.
     - `#statement`: the headline, lit word by word. It comes up from below home like any section.
-    - `#patches`: six wardrobe clips in one block, wiped in from the left. `menuAt` in `content.ts` is the part of each clip
+    - `#patches`: six wardrobe clips in one block, in the order of `content.ts`, wiped in from the left one after another. `menuAt` in `content.ts` is the part of each clip
       that stays in view when it's cut. Badlion Client has `standalone` (the loader doesn't install it): its own
       release link is here, in `#install` and in the download dialog.
     - `#viewer`: the way to Asset Viewer: four endless columns of cosmetics, each a link to its page there.
@@ -28,7 +28,8 @@ the rules and releasing.
       Donate image links here), and the legal notices.
 - `src/lib/stage.ts`: the scroll. `starts(k)` and `done(k)` say where scene k appears and is complete, in screens.
   It sets `--lit` on the headline and `--in`/`--out` on the scenes; an `.a` element in `app.css` takes its own part of
-  `--in` (`--d` from, `--t` for) as `--s`. Stopping halfway finishes the change, keys and links go a scene at a time, only the
+  `--in` (`--d` from, `--t` for) as `--s`. Only the scroll moves the scenes: never finish or play a change by itself when it
+  stops halfway, and leave the keys to the browser. Links glide to a scene until any input. Only the
   scene on screen isn't `inert`, and only its clips play. A `.pad` too tall for the window is set smaller (`--zoom`), the
   questions with the longest answer open: nothing in a scene can scroll, so check a change at 1280×600 and 360×640 too.
 - `src/lib/columns.ts` (the wall: moves by itself, faster with the scroll, waits under the pointer or the focus),
@@ -36,8 +37,7 @@ the rules and releasing.
 - `src/lib/motion.ts`: `reducedMotion` and the easing. Under reduced motion or without JavaScript there is no stage
   (`.staged` is missing): the sections follow each other down the page as they end, which is what `--in`, `--out` and
   `--lit` default to, and no clip plays.
-- `src/lib/shuffle.ts`: `App.svelte` puts the home clips and the patches each in a random order on every load;
-  the order in `content.ts` only sets the order elsewhere.
+- `src/lib/shuffle.ts`: `App.svelte` puts the home clips in a random order on every load. The patches keep theirs.
 - `src/lib/stats.ts`: on load, reads each suite repository's badges (`games.json`, `unit-tests.json` on its `badges`
   branch, shields format such as "64/64 passed") from raw.githubusercontent.com and its release download counts from
   api.github.com (also `standaloneRepos`, which have unit tests but no games), cached for an hour in localStorage (GitHub allows 60 unauthenticated API calls an hour). Anything it

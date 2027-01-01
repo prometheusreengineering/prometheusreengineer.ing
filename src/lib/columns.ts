@@ -24,7 +24,7 @@ export function endlessColumns(wall: HTMLElement) {
     /** `pos` is the page's place among the scenes: the columns also move as it changes. */
     move(pos: number, time: number) {
       const passed = clamp((time - clock) / 1000, 0, 0.05)
-      const push = was === undefined ? 0 : (pos - was) * window.innerWidth * 0.3
+      const push = was === undefined ? 0 : (pos - was) * window.innerWidth * 0.45
       clock = time
       was = pos
       const waiting = wall.querySelector(hovers ? '.item:hover, .item:focus-visible' : '.item:focus-visible')

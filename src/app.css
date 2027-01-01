@@ -127,10 +127,11 @@ video { display: block; }
 .scene:focus { outline: none; }
 .long.staged > .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
 /* Clear of the bar: 16px above it, 54px of it, 22px below. */
-.staged .scene { --top: 92px; --foot: 40px; position: absolute; inset: 0; border: 0; visibility: hidden; opacity: calc(1 - var(--out, 0) * 2.4); }
+.staged .scene { --top: 92px; --foot: 40px; position: absolute; inset: 0; border: 0; visibility: hidden; opacity: calc(1 - var(--out, 0) * 3.3); }
 /* --zoom sets a scene smaller that is too tall for the window; its padding stays, so it keeps clear of the bar. */
 .staged .pad { position: absolute; inset: 0; align-content: safe center; zoom: var(--zoom, 1); padding-top: calc(var(--top) / var(--zoom, 1)); padding-bottom: calc(var(--foot) / var(--zoom, 1)); }
-/* An .a element takes its own part of its scene's way in: from --d on, for --t. --s is how far it is, eased. */
+/* An .a element takes its own part of its scene's way in: from --d on (0.25 or later, as the scene before is gone by
+   0.3), for --t. --s is how far it is, eased. */
 .a {
   --e: clamp(0, calc((var(--in, 1) - var(--d, 0.45)) / var(--t, 0.4)), 1);
   --s: calc(var(--e) * var(--e) * (3 - 2 * var(--e)));
@@ -142,7 +143,6 @@ video { display: block; }
 /* The headline, a line a sentence: word --w of --n lights as the scroll comes to it (--lit). */
 .statement .inner { min-height: 100vh; justify-content: center; }
 .staged .statement .inner { height: 100%; min-height: 0; padding-block: 0; }
-.staged .statement { opacity: calc(1 - var(--out, 0) * 3.3); }
 .words { font-size: clamp(52px, 8.9vw, 128px); line-height: 1; letter-spacing: -0.045em; max-width: 1240px; }
 .w { opacity: clamp(0.14, calc(var(--lit, 1) * (var(--n) + 1) - var(--w)), 1); }
 
@@ -180,7 +180,7 @@ video { display: block; }
 .lights { position: absolute; inset: 92px 36px 40px; }
 .lights i {
   position: absolute; width: var(--size); height: var(--size); translate: -50% -50%; background: var(--pass);
-  opacity: clamp(0.1, calc((var(--in, 1) - 0.2) * 1.42 * var(--n) - var(--k)), 1);
+  opacity: clamp(0.1, calc((var(--in, 1) - 0.25) * 1.4 * var(--n) - var(--k)), 1);
 }
 .lights .fail { background: var(--fail); }
 .staged .tested { min-height: 0; }

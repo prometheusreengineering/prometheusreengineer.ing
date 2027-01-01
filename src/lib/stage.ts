@@ -2,6 +2,7 @@
 // the headline, which comes up from below like any section and lights word by word; then each one appears where it
 // stands as the one before it fades. The markup is a tall element (`long`) with a sticky stage in it, and the scenes in
 // the stage; app.css moves everything from three variables: --lit on the headline, --in and --out on each scene.
+// Only the scroll moves them: it stops where the reader stops, and goes back the way it came.
 
 import { clamp, mix } from './motion.ts'
 
@@ -9,10 +10,8 @@ import { clamp, mix } from './motion.ts'
 // and rests complete for REST.
 const LIT = 1
 const HOLD = 0.2
-const WAY = 1.15
-const REST = 0.15
-/** How long the scroll waits before it finishes a change it was left halfway through, in milliseconds. */
-const IDLE = 180
+const WAY = 1.7
+const REST = 0.4
 
 /** Where scene `k` starts to appear, in screens from the top of the stage. The headline (0) is there from the start. */
 export const starts = (k: number) => LIT + HOLD + (k - 1) * (WAY + REST)
@@ -124,100 +123,30 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
   }
 
   let ride = 0
-  let riding = false
-  let target: number | undefined
-  function stop() {
-    cancelAnimationFrame(ride)
-    riding = false
-    target = undefined
-  }
+  const stop = () => cancelAnimationFrame(ride)
   function glide(to: number, ms: number) {
     stop()
     const from = screens()
     const began = performance.now()
-    riding = true
     const step = (time: number) => {
       const p = clamp((time - began) / ms)
       jump(mix(from, to, 1 - (1 - p) ** 2.2))
       if (p < 1) ride = requestAnimationFrame(step)
-      else stop()
     }
     ride = requestAnimationFrame(step)
   }
   /** To a scene, or home (-1). A far one is cut to where it starts, so it still arrives by appearing. */
-  function go(k: number, instant = false) {
+  function go(k: number) {
     k = clamp(k, -1, last)
-    if (instant) {
-      stop()
-      jump(done(k))
-      draw()
-      return
-    }
     if (k > 0 && Math.abs(here() - k) > 1) jump(starts(k) + 0.01)
     glide(done(k), k > 0 ? 1500 : 1100)
-    target = k
-  }
-
-  // Stopping halfway between two scenes finishes the one you were heading for. Home and the headline scroll freely.
-  let idle: ReturnType<typeof setTimeout> | undefined
-  let before = 0
-  let way = 1
-  let touching = false
-  function settle() {
-    if (touching || riding) return
-    const t = screens()
-    for (let k = 1; k <= last; k++) {
-      if (t <= starts(k) + 0.01 || t >= done(k) - 0.005) continue
-      const back = k > 1 ? done(k - 1) : starts(1) - 0.02
-      glide(way > 0 ? done(k) : back, 350 + (1100 * (way > 0 ? done(k) - t : t - starts(k))) / WAY)
-      return
-    }
-  }
-  const later = () => {
-    clearTimeout(idle)
-    idle = setTimeout(settle, IDLE)
   }
 
   const listening = new AbortController()
-  const on = <E extends Event>(name: string, listener: (event: E) => void, passive = true) =>
-    window.addEventListener(name, listener as EventListener, { passive, signal: listening.signal })
-  on('scroll', () => {
-    redraw()
-    if (!riding) {
-      way = Math.sign(window.scrollY - before) || way
-      later()
-    }
-    before = window.scrollY
-  })
-  on('wheel', () => {
-    if (riding) stop()
-    later()
-  })
-  on('touchstart', () => {
-    touching = true
-    stop()
-  })
-  for (const name of ['touchend', 'touchcancel']) {
-    on(name, () => {
-      touching = false
-      later()
-    })
-  }
-  on<KeyboardEvent>(
-    'keydown',
-    (event) => {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return
-      const control = (event.target as Element).closest?.('a, button, summary')
-      const space = event.key === ' ' && !control ? (event.shiftKey ? -1 : 1) : 0
-      const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[event.key] ?? space
-      if (by) go((target ?? here()) + by)
-      else if (event.key === 'Home') go(-1)
-      else if (event.key === 'End') go(last)
-      else return
-      event.preventDefault()
-    },
-    false,
-  )
+  const on = (name: string, listener: () => void) => window.addEventListener(name, listener, { passive: true, signal: listening.signal })
+  on('scroll', redraw)
+  // The scroll is the reader's: whatever they do ends a glide that a link started, where it is.
+  for (const name of ['wheel', 'touchstart', 'pointerdown', 'keydown']) on(name, stop)
   on('resize', () => {
     // A phone's address bar coming and going doesn't change the stage, which is as tall as the window at its smallest.
     if (stage.clientWidth !== width || stage.offsetHeight !== height) layout()
@@ -226,7 +155,14 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
   layout()
   return {
     go,
+    /** To `t` at once, in screens from the top of the stage. */
+    place(t: number) {
+      stop()
+      jump(t)
+      draw()
+    },
     here: () => here(),
+    at: screens,
     layout,
     /** Undoes what the browser scrolled by itself to bring something focused into view. */
     hold: () => {
@@ -235,7 +171,6 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
     destroy() {
       listening.abort()
       stop()
-      clearTimeout(idle)
       cancelAnimationFrame(frame)
     },
   }

@@ -8,14 +8,12 @@
   import { frameOfLights, type Frame } from './lib/lights.ts'
   import { clamp, reducedMotion } from './lib/motion.ts'
   import { shuffled } from './lib/shuffle.ts'
-  import { stageScroll } from './lib/stage.ts'
+  import { done, stageScroll } from './lib/stage.ts'
   import { cached, load, type Stats } from './lib/stats.ts'
 
-  // Every visit shows the clients in a new order, so none is always first: the home clips and the patches, each their own.
-  // Not before the script runs: the HTML the build writes has the patches in their own order, and no home clips (`ready`),
-  // which would start loading only to be swapped.
+  // Every visit shows the home clips in a new order, so no client is always first. Not before the script runs: the HTML
+  // the build writes has no home clips (`ready`), which would start loading only to be swapped.
   let shots = $state.raw(montage)
-  let reels = $state.raw(patches)
   let ready = $state(false)
 
   let hero: HTMLElement
@@ -116,6 +114,7 @@
   function setStage() {
     const columns = endlessColumns(wallElement)
     let arriving: number | undefined
+    let resting: ReturnType<typeof setTimeout> | undefined
     const stage = stageScroll(long, {
       laidOut() {
         columns.measure()
@@ -125,6 +124,9 @@
       },
       moved(pos, t) {
         document.documentElement.style.setProperty('--h', clamp(window.scrollY / (window.innerHeight * 0.8)).toFixed(3))
+        // Where the scroll rests is saved for a reload: what a page saves as it closes is lost.
+        clearTimeout(resting)
+        resting = setTimeout(() => remember(), 200)
         const now = Math.round(pos)
         current = now ? scenes[now] : 'home'
         counted.tested = clamp((pos - testedAt + 0.75) / 0.75)
@@ -145,9 +147,9 @@
       },
     })
 
-    // The links in the page go through the stage, and the browser's history remembers the scene of each step.
+    // The links in the page go through the stage, and the browser's history remembers where each step was.
     const sceneOf = (hash: string) => (hash === '#home' ? -1 : scenes.includes(hash.slice(1)) ? scenes.indexOf(hash.slice(1)) : undefined)
-    const remember = () => history.replaceState({ ...history.state, scene: stage.here() }, '')
+    const remember = () => history.replaceState({ ...history.state, scene: stage.here(), at: stage.at() }, '')
     const listening = new AbortController()
     const { signal } = listening
     document.addEventListener(
@@ -168,7 +170,6 @@
       { signal },
     )
     window.addEventListener('popstate', (event) => stage.go((event.state as { scene?: number } | null)?.scene ?? sceneOf(location.hash) ?? -1), { signal })
-    window.addEventListener('pagehide', remember, { signal })
     // Tabbing to a cosmetic that is past the edge brings it in; the browser would have scrolled the page to it.
     wallElement.addEventListener(
       'focusin',
@@ -180,11 +181,13 @@
       { signal },
     )
     history.scrollRestoration = 'manual'
-    const start = (history.state as { scene?: number } | null)?.scene ?? sceneOf(location.hash)
-    if (start !== undefined) stage.go(start, true)
+    const linked = sceneOf(location.hash)
+    const start = (history.state as { at?: number } | null)?.at ?? (linked === undefined ? undefined : done(linked))
+    if (start !== undefined) stage.place(start)
     void document.fonts?.ready.then(() => !signal.aborted && stage.layout())
     return () => {
       listening.abort()
+      clearTimeout(resting)
       stage.destroy()
       history.scrollRestoration = 'auto'
     }
@@ -192,7 +195,6 @@
 
   onMount(() => {
     shots = shuffled(montage)
-    reels = shuffled(patches)
     ready = true
     const recent = cached()
     if (recent) stats = recent
@@ -323,8 +325,8 @@
       <section class="section scene patches" id="patches" tabindex="-1" aria-label="Patches">
         <div class="pad">
           <div class="block">
-            {#each reels as patch, i (patch.client)}
-              <figure class="patch a" style="--d: {(0.25 + i * 0.06).toFixed(2)}">
+            {#each patches as patch, i (patch.client)}
+              <figure class="patch a" style="--d: {(0.25 + i * 0.1).toFixed(2)}; --t: 0.25">
                 <video
                   src={patch.clip.src}
                   poster={patch.clip.poster}
@@ -349,15 +351,15 @@
       <section class="section scene viewer" id="viewer" tabindex="-1">
         <div class="pad">
           <div class="text">
-            <h2 class="headline a fade" style="--d: 0.2">Look before <span class="accent">you load.</span></h2>
-            <p class="lead a fade" style="--d: 0.28">
+            <h2 class="headline a fade" style="--d: 0.25; --t: 0.3">Look before <span class="accent">you load.</span></h2>
+            <p class="lead a fade" style="--d: 0.4; --t: 0.3">
               Thousands of cosmetics in 3D, from all six clients. Turn them, try them on your own skin, build an outfit.
             </p>
-            <div class="a fade" style="--d: 0.34">
+            <div class="a fade" style="--d: 0.55; --t: 0.3">
               <a class="button primary" href={links.viewer} target="_blank" rel="noopener">Open Asset Viewer</a>
             </div>
           </div>
-          <div class="wall a" style="--d: 0.1; --t: 0.7" bind:this={wallElement}>
+          <div class="wall a" style="--d: 0.25; --t: 0.7" bind:this={wallElement}>
             {#each wall as column, i (i)}
               <ul class="column">
                 {#each staged ? [false, true] : [false] as copy (copy)}
@@ -401,13 +403,13 @@
       <section class="section scene install" id="install" tabindex="-1">
         <div class="pad">
           <div class="text">
-            <h2 class="headline a fade" style="--d: 0.2">One mod. <span class="accent">That's it.</span></h2>
-            <div class="a fade" style="--d: 0.3">{@render downloadButton()}</div>
+            <h2 class="headline a fade" style="--d: 0.25; --t: 0.3">One mod. <span class="accent">That's it.</span></h2>
+            <div class="a fade" style="--d: 0.35; --t: 0.3">{@render downloadButton()}</div>
           </div>
           <!-- The loader, and a line to every client it has a patch for. -->
           <div class="tree">
-            <img class="jar a" style="--d: 0.15" src="/logo.png" alt="The loader" width="112" height="112" />
-            <svg class="a" style="--d: 0.3; --t: 0.45" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <img class="jar a" style="--d: 0.25; --t: 0.25" src="/logo.png" alt="The loader" width="112" height="112" />
+            <svg class="a" style="--d: 0.4; --t: 0.4" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {#each loaded as patch, i (patch.client)}
                 {@const y = ((i + 0.5) / loaded.length) * 100}
                 <path d="M0 50C50 50 50 {y} 100 {y}" />
@@ -415,11 +417,11 @@
             </svg>
             <ul>
               {#each loaded as patch, i (patch.client)}
-                <li class="a fade" style="--d: {(0.45 + i * 0.03).toFixed(2)}">{patch.client}</li>
+                <li class="a fade" style="--d: {(0.58 + i * 0.05).toFixed(2)}; --t: 0.2">{patch.client}</li>
               {/each}
             </ul>
           </div>
-          <p class="small a fade" style="--d: 0.55">
+          <p class="small a fade" style="--d: 0.7; --t: 0.25">
             Forge, NeoForge, Fabric and Ornithe, on Windows, macOS and Linux.
             {#each standalone as patch (patch.client)}On {patch.client}? It has <a href={patch.standalone} target="_blank" rel="noopener">its own download</a>.{/each}
           </p>
@@ -429,12 +431,12 @@
       <section class="section scene questions" id="questions" tabindex="-1">
         <div class="pad">
           <div class="text">
-            <h2 class="headline a fade" style="--d: 0.2">Straight <span class="accent">answers.</span></h2>
-            <p class="lead a fade" style="--d: 0.28">Anything else? Ask on <a href={links.discord} target="_blank" rel="noopener">Discord</a>.</p>
+            <h2 class="headline a fade" style="--d: 0.25; --t: 0.3">Straight <span class="accent">answers.</span></h2>
+            <p class="lead a fade" style="--d: 0.35; --t: 0.3">Anything else? Ask on <a href={links.discord} target="_blank" rel="noopener">Discord</a>.</p>
           </div>
           <div class="faq">
             {#each faq as item, i (item.q)}
-              <details name="faq" open={i === 0} class="a fade" style="--d: {(0.25 + i * 0.045).toFixed(2)}">
+              <details name="faq" open={i === 0} class="a fade" style="--d: {(0.3 + i * 0.065).toFixed(2)}; --t: 0.22">
                 <summary>{item.q}<span class="plus"><Icon name="plus" size={24} /></span></summary>
                 <p>{item.a}{#if item.link}{' '}<a href={item.link.href} target="_blank" rel="noopener">{item.link.text}</a>{/if}</p>
               </details>
@@ -446,21 +448,21 @@
       <section class="section scene support" id="support" tabindex="-1">
         <canvas class="fire" aria-hidden="true" bind:this={fire}></canvas>
         <div class="pad">
-          <p class="count num a fade" style="--d: 0.2">{count(stats.downloads, counted.support)}</p>
-          <h2 class="count-line a fade" style="--d: 0.28">downloads. <span class="accent">Nobody paid a thing.</span></h2>
-          <p class="lead a fade" style="--d: 0.35">If you can, help keep the fire burning.</p>
-          <div class="actions a fade" style="--d: 0.4">
+          <p class="count num a fade" style="--d: 0.25">{count(stats.downloads, counted.support)}</p>
+          <h2 class="count-line a fade" style="--d: 0.32">downloads. <span class="accent">Nobody paid a thing.</span></h2>
+          <p class="lead a fade" style="--d: 0.4">If you can, help keep the fire burning.</p>
+          <div class="actions a fade" style="--d: 0.46">
             <a class="button primary" href={links.kofi} target="_blank" rel="noopener">Support us on Ko-fi</a>
             <a class="button" href={links.discord} target="_blank" rel="noopener"><Icon name="discord" /> Join the Discord</a>
             <a class="button" href={links.github} target="_blank" rel="noopener"><Icon name="github" /> Star us on GitHub</a>
           </div>
-          <dl class="crypto a fade" style="--d: 0.5">
+          <dl class="crypto a fade" style="--d: 0.52">
             {#each crypto as { coin, address } (coin)}
               <dt>{coin}</dt>
               <dd>{address}</dd>
             {/each}
           </dl>
-          <footer class="legal a fade" style="--d: 0.55">
+          <footer class="legal a fade" style="--d: 0.56">
             <p>
               For educational purposes only. Not affiliated with or endorsed by Mojang, Microsoft, Lunar Client, Essential,
               Dawn Client, PolyPlus, OneClient, LabyMod, Badlion Client or their developers. Using a patch may go against a
