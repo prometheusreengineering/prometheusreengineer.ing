@@ -88,7 +88,7 @@ describe('App', () => {
     render(App)
     const videos = [...document.querySelectorAll<HTMLVideoElement>('.montage video')]
     // In a random order, each client once.
-    const order = videos.map((v) => montage.find((m) => m.clip.src === v.getAttribute('src'))!)
+    const order = videos.map((v) => montage.find((m) => m.clip.poster === v.getAttribute('poster'))!)
     expect(new Set(order)).toEqual(new Set(montage))
     expect(order).toHaveLength(montage.length)
     const playing = () => document.querySelector('.now-playing .mono')!.textContent
@@ -98,6 +98,15 @@ describe('App', () => {
     await fireEvent.click(screen.getByRole('button', { name: `Show ${order[2].client}` }))
     expect(playing()).toContain(order[2].client)
     expect(videos[2].classList.contains('current')).toBe(true)
+    // Only the clip that plays and the ones next to it are loaded, and none once home is off the screen.
+    const loaded = () => videos.flatMap((v, i) => (v.hasAttribute('src') ? [i] : []))
+    expect(loaded()).toEqual([1, 2, 3])
+    const home = document.getElementById('home')!
+    const observer = FakeObserver.all.find((o) => o.observed.includes(home))!
+    observer.show(home, false)
+    await waitFor(() => expect(loaded()).toEqual([]))
+    observer.show(home)
+    await waitFor(() => expect(loaded()).toEqual([1, 2, 3]))
   })
 
   /** Renders the page with its stage set, and a way to scroll it: `t` is in screens from the top of the stage. */
@@ -255,7 +264,7 @@ describe('App', () => {
   it('shows the home clips in a new order on each load, and the patches always in theirs', () => {
     const orders = () => {
       render(App)
-      const found = ['.montage video', '.patch video'].map((all) => [...document.querySelectorAll(all)].map((v) => v.getAttribute('src')))
+      const found = ['.montage video', '.patch video'].map((all) => [...document.querySelectorAll(all)].map((v) => v.getAttribute('poster')))
       cleanup()
       return found
     }
@@ -263,8 +272,8 @@ describe('App', () => {
     try {
       random.mockReturnValue(0.999)
       const [home, cards] = orders()
-      expect(home).toEqual(montage.map((m) => m.clip.src))
-      expect(cards).toEqual(patches.map((p) => p.clip.src))
+      expect(home).toEqual(montage.map((m) => m.clip.poster))
+      expect(cards).toEqual(patches.map((p) => p.clip.poster))
       random.mockReturnValue(0)
       const [otherHome, otherCards] = orders()
       expect(otherHome).not.toEqual(home)

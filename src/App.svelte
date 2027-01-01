@@ -60,6 +60,9 @@
   let playing = $state(0)
   let heroVisible = $state(true)
   const clips: HTMLVideoElement[] = $state([])
+  /** The clip that plays, the next, and the last one, still fading out. A loaded clip holds some 50 MB of the graphics card's
+      memory, so the others aren't, and none is while home is off the screen. */
+  const near = (i: number) => heroVisible && [0, 1, shots.length - 1].includes((i - playing + shots.length) % shots.length)
 
   // After home the page holds still and the scroll goes from scene to scene (lib/stage.ts): the headline, then a scene
   // for each section. Only with motion: otherwise, and without JavaScript, the sections follow each other down the page.
@@ -100,6 +103,11 @@
   $effect(() => {
     const still = reducedMotion()
     clips.forEach((video, i) => {
+      if (!near(i)) {
+        // Without an address, load() lets go of the clip; the poster shows again.
+        if (video.currentSrc) video.load()
+        return
+      }
       // The home clips play a fifth faster than recorded, to keep the montage moving.
       video.playbackRate = 1.2
       if (i === playing && heroVisible && !still) {
@@ -287,7 +295,7 @@
           <video
             bind:this={clips[i]}
             class:current={i === playing}
-            src={shot.clip.src}
+            src={near(i) ? shot.clip.src : undefined}
             poster={shot.clip.poster}
             muted
             playsinline

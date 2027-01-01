@@ -33,6 +33,7 @@ afterEach(() => {
 // jsdom has <video> but doesn't play media: play and pause do nothing, as a browser that has nothing to play yet.
 HTMLMediaElement.prototype.play = () => Promise.resolve()
 HTMLMediaElement.prototype.pause = () => {}
+HTMLMediaElement.prototype.load = () => {}
 
 // jsdom has no scrolling and no canvas: scrollTo sets where the page is, and there's nothing to draw on.
 window.scrollTo = ((to: ScrollToOptions) => {

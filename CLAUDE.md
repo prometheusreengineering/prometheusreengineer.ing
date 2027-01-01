@@ -13,7 +13,7 @@ the rules and releasing.
   - The bar: a floating capsule (logo, section links, GitHub and Discord marks, Download). `current` is the scene on
     screen (`home` for home and its headline; on the still page, the section in the middle of the screen), and the `.pill`
     slides under its link, measured with `getBoundingClientRect` (offsets round to whole pixels) and again when the stage is.
-  - `#home`: a clip per client, one after another at 1.2× (`onended` hands over, the dots pick one); it animates in on load.
+  - `#home`: a clip per client, one after another at 1.2× (`onended` hands over, the dots pick one), loaded only near its turn and while home shows (each holds 50 MB of graphics memory); it animates in on load.
   - `.long` > `.stage`: everything after home. The stage is sticky and holds still; its sections are scenes on top of
     each other, and the scroll goes from one to the next. `setStage()` connects it to the bar, the links, the browser's
     history, the wall, the lights and the fire.
