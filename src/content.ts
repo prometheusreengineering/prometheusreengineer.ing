@@ -45,41 +45,50 @@ export const montage: { client: string; clip: Clip }[] = [
   { client: 'Badlion Client', clip: clip('badlion-home') },
 ]
 
-/** The statement before the patches, lit word by word, a line for each sentence; the words from `accentFrom` on are in the accent. */
+/** The headline after home, lit word by word, a line for each sentence; the words from `accentFrom` on are in the accent. */
 export const statement = { words: ['Every', 'cosmetic.', 'Every', 'client', 'you', 'play.', 'For', 'free.'], accentFrom: 6 }
 
-/** `standalone` is the release of a patch the loader doesn't install: it's downloaded and started on its own. */
-export type Patch = { client: string; text: string; clip: Clip; standalone?: string }
+/**
+ * `menuAt` is where the wardrobe's character and menu are in its clip, from its left, kept in view where the clip is cut.
+ * `standalone` is the release of a patch the loader doesn't install: it's downloaded and started on its own.
+ */
+export type Patch = { client: string; text: string; clip: Clip; menuAt: string; standalone?: string }
 export const patches: Patch[] = [
   {
     client: 'Lunar Client',
     text: 'Cosmetics, emotes, sprays, badges, Lunar+ colors, cloth cloaks and staff mods.',
     clip: clip('lunar-wardrobe'),
+    menuAt: '100%',
   },
   {
     client: 'Essential',
     text: 'Cosmetics and emotes, including legacy ones rotated out of the shop.',
     clip: clip('essential-wardrobe'),
+    menuAt: '100%',
   },
   {
     client: 'Dawn Client',
     text: 'Cosmetics.',
     clip: clip('dawn-wardrobe'),
+    menuAt: '82%',
   },
   {
     client: 'PolyPlus',
     text: 'Cosmetics and emotes, in OneClient or any other launcher.',
     clip: clip('polyplus-wardrobe'),
+    menuAt: '45%',
   },
   {
     client: 'Laby Client',
     text: 'Cosmetics, emotes, every emote wheel page and the LabyMod+ badge.',
     clip: clip('labyclient-wardrobe'),
+    menuAt: '6%',
   },
   {
     client: 'Badlion Client',
     text: 'Cosmetics and Premium+ features, such as the AFK emote. Windows, Minecraft 1.21.10.',
     clip: clip('badlion-wardrobe'),
+    menuAt: '100%',
     standalone: links.badlion,
   },
 ]
@@ -96,35 +105,39 @@ const cosmetic = (name: string, client: string, path: string): Cosmetic => ({
   picture: pictures[`./cosmetics/${path.split('/').at(-1)}.webp`],
 })
 
-/** The wall's two rows. Only clients whose catalogs are public: Essential's and Badlion Client's are read from your own files. */
+/** The wall's columns. Only clients whose catalogs are public: Essential's and Badlion Client's are read from your own files. */
 export const wall: Cosmetic[][] = [
   [
     cosmetic('Air Wings', 'Lunar Client', 'lunar/wings/air-wings'),
-    cosmetic('Alligator', 'Lunar Client', 'lunar/pets/alligator'),
-    cosmetic('Axolotl Bucket Hat', 'PolyPlus', 'polyplus/hats/axolotl-bucket-hat'),
-    cosmetic('Alien Plushy', 'Laby Client', 'laby/back/alien-plushy'),
-    cosmetic('Autumn Leaf Wings', 'Lunar Client', 'lunar/wings/autumn-leaf-wings'),
-    cosmetic('Arctic Fox', 'Lunar Client', 'lunar/pets/arctic-fox'),
     cosmetic('4th July Hat', 'Dawn Client', 'dawn/hats/4th-july-hat'),
-    cosmetic('Angel', 'Lunar Client', 'lunar/pets/angel'),
-    cosmetic('Baby Crown', 'PolyPlus', 'polyplus/hats/baby-crown'),
-    cosmetic('Alien', 'Lunar Client', 'lunar/pets/alien'),
-    cosmetic('Angel Wings (Brown)', 'Lunar Client', 'lunar/wings/angel-wings-brown'),
-    cosmetic('Acorn', 'Lunar Client', 'lunar/pets/acorn'),
+    cosmetic('Autumn Bunny', 'Lunar Client', 'lunar/pets/autumn-bunny'),
+    cosmetic('Axolotl Bucket Hat', 'PolyPlus', 'polyplus/hats/axolotl-bucket-hat'),
+    cosmetic('Astronaut (Gold)', 'Lunar Client', 'lunar/pets/astronaut-gold'),
+    cosmetic('Autumn Leaf Wings', 'Lunar Client', 'lunar/wings/autumn-leaf-wings'),
   ],
   [
-    cosmetic('Autumn Bunny', 'Lunar Client', 'lunar/pets/autumn-bunny'),
     cosmetic('Baby Dragon Wings (Red)', 'Lunar Client', 'lunar/wings/baby-dragon-wings-red'),
-    cosmetic('Alien Eyes', 'Laby Client', 'laby/headgear/alien-eyes'),
-    cosmetic('Back Candy Cane', 'PolyPlus', 'polyplus/backpacks/back-candy-cane'),
-    cosmetic('Astronaut (Gold)', 'Lunar Client', 'lunar/pets/astronaut-gold'),
-    cosmetic('Angel Wings 2025 (Pink)', 'Lunar Client', 'lunar/wings/angel-wings-2025-pink'),
-    cosmetic('Angel Boots', 'Dawn Client', 'dawn/boots/angel-boots'),
-    cosmetic('Autumn Fox', 'Lunar Client', 'lunar/pets/autumn-fox'),
     cosmetic('Basic Gauntlet', 'PolyPlus', 'polyplus/gloves/basic-gauntlet'),
-    cosmetic('Air Tornado', 'Lunar Client', 'lunar/pets/air-tornado'),
-    cosmetic('4th July Pet', 'Dawn Client', 'dawn/pets/4th-july-pet'),
+    cosmetic('Alligator', 'Lunar Client', 'lunar/pets/alligator'),
+    cosmetic('Back Candy Cane', 'PolyPlus', 'polyplus/backpacks/back-candy-cane'),
+    cosmetic('Alien', 'Lunar Client', 'lunar/pets/alien'),
+    cosmetic('Alien Eyes', 'Laby Client', 'laby/headgear/alien-eyes'),
+  ],
+  [
+    cosmetic('Arctic Fox', 'Lunar Client', 'lunar/pets/arctic-fox'),
+    cosmetic('Alien Plushy', 'Laby Client', 'laby/back/alien-plushy'),
+    cosmetic('Baby Crown', 'PolyPlus', 'polyplus/hats/baby-crown'),
+    cosmetic('Angel Wings (Brown)', 'Lunar Client', 'lunar/wings/angel-wings-brown'),
     cosmetic('Baby Dragon', 'Lunar Client', 'lunar/pets/baby-dragon'),
+    cosmetic('Angel Boots', 'Dawn Client', 'dawn/boots/angel-boots'),
+  ],
+  [
+    cosmetic('Autumn Fox', 'Lunar Client', 'lunar/pets/autumn-fox'),
+    cosmetic('Angel Wings 2025 (Pink)', 'Lunar Client', 'lunar/wings/angel-wings-2025-pink'),
+    cosmetic('Air Tornado', 'Lunar Client', 'lunar/pets/air-tornado'),
+    cosmetic('Angel', 'Lunar Client', 'lunar/pets/angel'),
+    cosmetic('Acorn', 'Lunar Client', 'lunar/pets/acorn'),
+    cosmetic('4th July Pet', 'Dawn Client', 'dawn/pets/4th-july-pet'),
   ],
 ]
 

@@ -1,0 +1,103 @@
+// The parts that move, away from the page: the lights' frame and the endless columns.
+import { describe, expect, it } from 'vitest'
+import { endlessColumns } from '../src/lib/columns.ts'
+import { frameOfLights } from '../src/lib/lights.ts'
+import { done, sceneAt, starts } from '../src/lib/stage.ts'
+
+describe('the lights', () => {
+  it('are as many as the games, each in its own place, and leave the words alone', () => {
+    const text = { width: 660, height: 300 }
+    const [width, height] = [1368, 768]
+    for (const count of [420, 575, 576, 577, 640, 901]) {
+      const { lights, size } = frameOfLights(count, width, height, text, 56)
+      expect(lights).toHaveLength(count)
+      expect(new Set(lights.map(({ x, y }) => `${x} ${y}`)).size).toBe(count)
+      expect(size).toBeGreaterThanOrEqual(3)
+      for (const { x, y } of lights) {
+        expect(x >= 0 && x <= width + 0.01 && y >= 0 && y <= height + 0.01).toBe(true)
+        const clear = Math.max(Math.abs(x - width / 2) - text.width / 2, Math.abs(y - height / 2) - text.height / 2) - size / 2
+        expect(clear, `${count} lights`).toBeGreaterThan(40)
+      }
+    }
+  })
+
+  it('start at the top and go around clockwise', () => {
+    const { lights } = frameOfLights(576, 1368, 768, { width: 660, height: 300 }, 56)
+    const quarter = (k: number) => lights[Math.floor(lights.length * k)]
+    expect(lights[0].y).toBeLessThan(200)
+    expect(quarter(0.25).x).toBeGreaterThan(1000)
+    expect(quarter(0.5).y).toBeGreaterThan(500)
+    expect(quarter(0.75).x).toBeLessThan(400)
+  })
+})
+
+describe('the columns', () => {
+  const make = () => {
+    const wall = document.createElement('div')
+    wall.innerHTML = '<ul><li><a class="item" href="#a">a</a></li></ul><ul><li></li></ul>'
+    for (const ul of wall.children) Object.defineProperty(ul, 'scrollHeight', { value: 2000 })
+    document.body.replaceChildren(wall)
+    const columns = endlessColumns(wall)
+    columns.measure()
+    columns.move(2, 0)
+    columns.rest()
+    const at = () => [...wall.children].map((ul) => Number(/, (-?[\d.]+)px/.exec((ul as HTMLElement).style.transform)![1]))
+    return { wall, columns, at }
+  }
+
+  it('move by themselves, one up and the next down, and start over without a jump', () => {
+    const { columns, at } = make()
+    columns.move(2, 0)
+    columns.move(2, 50)
+    const [up, down] = at()
+    expect(up).toBeLessThan(0)
+    // The other way, from the end of its first list.
+    expect(down).toBeGreaterThan(-1000)
+    expect(down).toBeLessThan(-900)
+    for (let time = 100; time < 200_000; time += 50) {
+      columns.move(2, time)
+      for (const y of at()) expect(y <= 0 && y >= -1000).toBe(true)
+    }
+  })
+
+  it('move faster with the scroll, and wait for the keyboard', () => {
+    const { wall, columns, at } = make()
+    columns.move(2, 0)
+    columns.move(2, 50)
+    const slow = -at()[0]
+    columns.move(2.1, 100)
+    expect(-at()[0] - slow).toBeGreaterThan(5 * slow)
+    wall.querySelector('a')!.focus()
+    for (let time = 150; time < 5000; time += 50) columns.move(2.1, time)
+    const held = at()[0]
+    columns.move(2.1, 5050)
+    expect(at()[0]).toBeCloseTo(held, 0)
+  })
+
+  it('bring a focused tile into the wall, the first of a list too', () => {
+    const { wall, columns, at } = make()
+    const item = wall.querySelector('li')!
+    const rect = (top: number, height: number) => () => ({ top, bottom: top + height, height }) as DOMRect
+    wall.getBoundingClientRect = rect(100, 700)
+    Object.defineProperty(wall, 'clientHeight', { value: 700 })
+    Object.defineProperties(item, { offsetTop: { value: 800, configurable: true }, offsetHeight: { value: 200 } })
+    item.getBoundingClientRect = rect(-500, 200)
+    columns.reveal(wall.querySelector('a')!)
+    expect(at()[0]).toBe(-550)
+    Object.defineProperty(item, 'offsetTop', { value: 0 })
+    columns.reveal(wall.querySelector('a')!)
+    expect(at()[0]).toBe(0)
+  })
+})
+
+describe('the stage', () => {
+  it('rests on every scene, and is between two only while one changes into the other', () => {
+    for (let k = 1; k <= 6; k++) {
+      expect(sceneAt(starts(k), 7)).toBe(k - 1)
+      expect(sceneAt((starts(k) + done(k)) / 2, 7)).toBeCloseTo(k - 0.5)
+      expect(sceneAt(done(k) + 0.001, 7)).toBe(k)
+    }
+    expect(sceneAt(-1, 7)).toBe(0)
+    expect(sceneAt(100, 7)).toBe(6)
+  })
+})

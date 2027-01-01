@@ -34,9 +34,18 @@ afterEach(() => {
 HTMLMediaElement.prototype.play = () => Promise.resolve()
 HTMLMediaElement.prototype.pause = () => {}
 
+// jsdom has no scrolling and no canvas: scrollTo sets where the page is, and there's nothing to draw on.
+window.scrollTo = ((to: ScrollToOptions) => {
+  Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: to.top ?? 0 })
+  window.dispatchEvent(new Event('scroll'))
+}) as typeof window.scrollTo
+HTMLCanvasElement.prototype.getContext = () => null
+
 // No network in tests: GitHub doesn't answer, so the page keeps the numbers it ships. A test that wants live numbers
 // stubs fetch itself. Nothing read in one test is cached for the next.
 beforeEach(() => {
   localStorage.clear()
+  Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: 0 })
+  history.replaceState(null, '', '/')
   vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')))
 })
