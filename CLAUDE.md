@@ -30,7 +30,7 @@ the rules and releasing.
   It sets `--lit` on the headline, `--out` on the scenes and `--in` on each `.a` (registered as not inherited, so a frame
   styles only what moves). A scene stops, clips too, once the next has come `GONE` far. Measure a change to what moves with a
   slowed CPU (`Emulation.setCPUThrottlingRate`, 6): a busy browser is that slow; an `.a` element in `app.css` takes its own part of
-  `--in` (`--d` from, `--t` for) as `--s`. Only the scroll moves the scenes: never finish or play a change by itself when it
+  `--in` (`--d` from, `--t` for) as `--s`. Only the scroll moves the scenes, which glide after it (`CHASE`), as a wheel goes in notches: never finish or play a change by itself when it
   stops halfway, and leave the keys to the browser. Links glide to a scene until any input. Only the
   scene on screen isn't `inert`, and only its clips play. A `.pad` too tall for the window is set smaller (`--zoom`), the
   questions with the longest answer open: nothing in a scene can scroll, so check a change at 1280×600 and 360×640 too.

@@ -2,7 +2,8 @@
 // the headline, which comes up from below like any section and lights word by word; then each one appears where it
 // stands as the one before it fades. The markup is a tall element (`long`) with a sticky stage in it, and the scenes in
 // the stage; app.css moves everything from three variables: --lit on the headline, --in and --out on each scene.
-// Only the scroll moves them: it stops where the reader stops, and goes back the way it came.
+// Only the scroll moves them: it stops where the reader stops, and goes back the way it came. What shows glides after the
+// scroll (CHASE), as a wheel moves it a notch at a time.
 
 import { clamp, mix } from './motion.ts'
 
@@ -12,6 +13,8 @@ const LIT = 1
 const HOLD = 0.2
 const WAY = 1.7
 const REST = 0.4
+/** What shows gets two thirds of the way to where the scroll is in this many milliseconds. */
+const CHASE = 90
 
 /** A scene is out of sight when the next has come this far (its opacity in app.css), and stops: nothing unseen may cost a frame. */
 export const GONE = 1 / 3.3
@@ -50,6 +53,10 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
   let width = 0
   let top = 0
   let seen: number | undefined
+  /** What shows now, in screens, when that was, and where the page was scrolled to then. */
+  let at = 0
+  let then = 0
+  let scrolled = 0
   let frame = 0
 
   const screens = () => (window.scrollY - top) / height
@@ -94,28 +101,39 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
     scenes.slice(1).forEach(fit)
     hooks.laidOut()
     if (t !== undefined && t > -1 && Math.abs(screens() - t) > 0.001) jump(t)
+    snap()
+  }
+  /** Shows where the scroll is at once. */
+  function snap() {
     seen = undefined
+    at = screens()
     draw()
   }
 
   function draw(time = performance.now()) {
     cancelAnimationFrame(frame)
     frame = 0
-    const t = screens()
+    const now = performance.now()
+    scrolled = screens()
+    at += (scrolled - at) * (1 - Math.exp(-Math.max(0, now - then) / CHASE))
+    then = now
+    if (Math.abs(scrolled - at) * height < 0.5) at = scrolled
+    const t = at
     const pos = sceneAt(t, scenes.length)
     if (t !== seen) {
       seen = t
-      const now = Math.round(pos)
+      const current = Math.round(pos)
       scenes[0].style.setProperty('--lit', clamp(t / LIT).toFixed(4))
       scenes.forEach((scene, k) => {
         const appeared = k ? clamp(pos - k + 1) : 1
         const gone = clamp(pos - k)
         const visible = appeared > 0 && gone < GONE
-        const inert = k !== now
+        const inert = k !== current
         // The clips are fetched while the headline comes up, and play only while they show.
         for (const { clip, from } of clips[k]) {
           if (t > -0.4 && clip.preload !== 'auto') clip.preload = 'auto'
-          const shows = visible && appeared > from
+          // Still while they fade away: six moving pictures under a fade are a lot to draw.
+          const shows = visible && appeared > from && gone === 0
           if (shows && clip.paused) void clip.play().catch(() => {})
           else if (!shows && !clip.paused) clip.pause()
         }
@@ -130,10 +148,12 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
       })
       hooks.moved(pos, t)
     }
-    if (hooks.live(pos, time)) frame = requestAnimationFrame(draw)
+    if (hooks.live(pos, time) || at !== scrolled) frame = requestAnimationFrame(draw)
   }
   const redraw = () => {
-    if (!frame) frame = requestAnimationFrame(draw)
+    if (frame) return
+    then = performance.now()
+    frame = requestAnimationFrame(draw)
   }
 
   let ride = 0
@@ -142,8 +162,8 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
     stop()
     const from = screens()
     const began = performance.now()
-    const step = (time: number) => {
-      const p = clamp((time - began) / ms)
+    const step = () => {
+      const p = clamp((performance.now() - began) / ms)
       jump(mix(from, to, 1 - (1 - p) ** 2.2))
       if (p < 1) ride = requestAnimationFrame(step)
     }
@@ -152,7 +172,10 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
   /** To a scene, or home (-1). A far one is cut to where it starts, so it still arrives by appearing. */
   function go(k: number) {
     k = clamp(k, -1, last)
-    if (k > 0 && Math.abs(here() - k) > 1) jump(starts(k) + 0.01)
+    if (k > 0 && Math.abs(here() - k) > 1) {
+      jump(starts(k) + 0.01)
+      snap()
+    }
     glide(done(k), k > 0 ? 1500 : 1100)
   }
 
@@ -173,14 +196,14 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
     place(t: number) {
       stop()
       jump(t)
-      draw()
+      snap()
     },
     here: () => here(),
     at: screens,
     layout,
     /** Undoes what the browser scrolled by itself to bring something focused into view. */
     hold: () => {
-      if (seen !== undefined && Math.abs(screens() - seen) * height > 1) jump(seen)
+      if (Math.abs(screens() - scrolled) * height > 1) jump(scrolled)
     },
     destroy() {
       listening.abort()

@@ -36,6 +36,7 @@ const observe = () => {
 describe('App', () => {
   afterEach(() => {
     cleanup()
+    vi.restoreAllMocks()
     history.replaceState(null, '', '/')
   })
 
@@ -105,9 +106,14 @@ describe('App', () => {
     render(App)
     const scene = (id: string) => document.getElementById(id)!
     await waitFor(() => expect(scene('patches').style.visibility).toBe('hidden'))
+    const clock = performance.now.bind(performance)
+    let skipped = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => clock() + skipped)
     const to = async (t: number) => {
       // jsdom lays nothing out, so the stage is at the top of the page.
       window.scrollTo({ top: t * window.innerHeight })
+      // What shows glides after the scroll: a second later it's there.
+      skipped += 1000
       await new Promise((resolve) => requestAnimationFrame(resolve))
     }
     const showing = () => [...document.querySelectorAll<HTMLElement>('.scene')].filter((s) => s.style.visibility === 'visible').map((s) => s.id)
@@ -173,7 +179,7 @@ describe('App', () => {
     try {
       const { to } = await staged()
       const count = () => [...playing].filter((video) => video.closest('.patch')).length
-      for (const [t, clips] of [[1, 0], [(starts(1) + done(1)) / 2, 3], [done(1), 6], [starts(2) + 0.2, 6], [starts(2) + 0.7, 0], [done(4), 0]]) {
+      for (const [t, clips] of [[1, 0], [(starts(1) + done(1)) / 2, 3], [done(1), 6], [starts(2) - 0.1, 6], [starts(2) + 0.2, 0], [done(4), 0]]) {
         await to(t)
         expect(count(), `at ${t}`).toBe(clips)
       }
@@ -203,6 +209,19 @@ describe('App', () => {
       expect(at()).toBeCloseTo(t, 5)
       expect(showing()).toEqual(shown)
     }
+  })
+
+  it('glides after the scroll instead of jumping with each notch', async () => {
+    const { scene, to } = await staged()
+    await to(0.2)
+    window.scrollTo({ top: 0.6 * window.innerHeight })
+    const lit: number[] = []
+    await waitFor(() => {
+      lit.push(Number(scene('statement').style.getPropertyValue('--lit')))
+      expect(lit.at(-1)).toBe(0.6)
+    }, { timeout: 2000, interval: 15 })
+    expect(new Set(lit).size).toBeGreaterThan(5)
+    expect(lit).toEqual([...lit].sort((a, b) => a - b))
   })
 
   it('leaves the keys to the browser, and any input ends a glide', async () => {
