@@ -130,7 +130,6 @@
   function setStage() {
     const columns = endlessColumns(wallElement)
     let arriving: number | undefined
-    let resting: ReturnType<typeof setTimeout> | undefined
     const stage = stageScroll(long, {
       laidOut() {
         columns.measure()
@@ -142,9 +141,6 @@
         const away = clamp(window.scrollY / (window.innerHeight * 0.8)).toFixed(3)
         for (const element of [hero, bar!]) element.style.setProperty('--h', away)
         onStage = t >= 0
-        // Where the scroll rests is saved for a reload: what a page saves as it closes is lost.
-        clearTimeout(resting)
-        resting = setTimeout(() => remember(), 200)
         const now = Math.round(pos)
         current = now ? scenes[now] : 'home'
         counted.tested = clamp((pos - testedAt + 0.75) / 0.75)
@@ -170,9 +166,29 @@
       },
     })
 
-    // The links in the page go through the stage, and the browser's history remembers where each step was.
+    // The links in the page go through the stage. Where each step of the browser's history was is kept apart from it, in
+    // sessionStorage: the browser reports every change of the history as a page loading, and an ad blocker that adds its
+    // style sheets on each (Super Ad Blocker, 1.3 MB) slowed the page to 10 fps when the scroll was saved there.
     const sceneOf = (hash: string) => (hash === '#home' ? -1 : scenes.includes(hash.slice(1)) ? scenes.indexOf(hash.slice(1)) : undefined)
-    const remember = () => history.replaceState({ ...history.state, scene: stage.here(), at: stage.at() }, '')
+    const stepOf = (state: unknown) => (state as { step?: number } | null)?.step ?? 0
+    let step = stepOf(history.state)
+    let places: Record<number, number> = {}
+    // Only a reload or the browser's back button comes back to a place; a new visit starts at its address.
+    if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type !== 'navigate') {
+      try {
+        places = JSON.parse(sessionStorage.getItem('places') ?? '{}')
+      } catch {
+        // Storage is blocked or holds something else: start at the address.
+      }
+    }
+    const remember = () => {
+      places[step] = stage.at()
+      try {
+        sessionStorage.setItem('places', JSON.stringify(places))
+      } catch {
+        // Storage is blocked or full: the steps are still remembered until the page closes.
+      }
+    }
     const listening = new AbortController()
     const { signal } = listening
     document.addEventListener(
@@ -185,14 +201,23 @@
         event.preventDefault()
         if (hash !== location.hash) {
           remember()
-          history.pushState({ scene }, '', hash)
+          history.pushState({ step: ++step }, '', hash)
         }
         arriving = event.detail === 0 && scene > 0 ? scene : undefined
         stage.go(scene)
       },
       { signal },
     )
-    window.addEventListener('popstate', (event) => stage.go((event.state as { scene?: number } | null)?.scene ?? sceneOf(location.hash) ?? -1), { signal })
+    window.addEventListener('pagehide', remember, { signal })
+    window.addEventListener(
+      'popstate',
+      (event) => {
+        remember()
+        step = stepOf(event.state)
+        stage.go(places[step] === undefined ? (sceneOf(location.hash) ?? -1) : stage.here(places[step]))
+      },
+      { signal },
+    )
     // Tabbing to a cosmetic that is past the edge brings it in; the browser would have scrolled the page to it.
     wallElement.addEventListener(
       'focusin',
@@ -205,12 +230,11 @@
     )
     history.scrollRestoration = 'manual'
     const linked = sceneOf(location.hash)
-    const start = (history.state as { at?: number } | null)?.at ?? (linked === undefined ? undefined : done(linked))
+    const start = places[step] ?? (linked === undefined ? undefined : done(linked))
     if (start !== undefined) stage.place(start)
     void document.fonts?.ready.then(() => !signal.aborted && stage.layout())
     return () => {
       listening.abort()
-      clearTimeout(resting)
       stage.destroy()
       history.scrollRestoration = 'auto'
     }

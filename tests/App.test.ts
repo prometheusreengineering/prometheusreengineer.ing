@@ -205,9 +205,21 @@ describe('App', () => {
     expect(location.hash).toBe('#tested')
     // A click that came from the keyboard takes the focus along.
     await waitFor(() => expect(document.activeElement!.id).toBe('tested'), { timeout: 3000 })
-    window.dispatchEvent(new PopStateEvent('popstate', { state: { scene: 0 } }))
+    // The step before was the headline, where the link was clicked.
+    window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
     await arrives('statement')
   }, 15_000)
+
+  it('leaves the history alone while it scrolls: an ad blocker adds its style sheets again on every change', async () => {
+    const { to } = await staged()
+    const [replace, push] = [vi.spyOn(history, 'replaceState'), vi.spyOn(history, 'pushState')]
+    for (const t of [done(1), done(2), starts(3) + 0.5]) {
+      await to(t)
+      await new Promise((resolve) => setTimeout(resolve, 300))
+    }
+    expect(replace).not.toHaveBeenCalled()
+    expect(push).not.toHaveBeenCalled()
+  })
 
   it('stays where the scroll stops, halfway through a change too', async () => {
     const { to, showing } = await staged()
@@ -248,7 +260,7 @@ describe('App', () => {
   it('comes back to where it was on a reload, between two scenes too', async () => {
     const { to } = await staged()
     await to(starts(4) + 0.6)
-    await waitFor(() => expect((history.state as { at?: number } | null)?.at).toBeCloseTo(starts(4) + 0.6, 5))
+    window.dispatchEvent(new Event('pagehide'))
     cleanup()
     await to(0)
     await staged()

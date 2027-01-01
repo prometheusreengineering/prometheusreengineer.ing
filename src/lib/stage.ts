@@ -198,7 +198,7 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
       jump(t)
       snap()
     },
-    here: () => here(),
+    here,
     at: screens,
     layout,
     /** Undoes what the browser scrolled by itself to bring something focused into view. */

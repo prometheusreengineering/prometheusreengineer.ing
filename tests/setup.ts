@@ -46,6 +46,7 @@ HTMLCanvasElement.prototype.getContext = () => null
 // stubs fetch itself. Nothing read in one test is cached for the next.
 beforeEach(() => {
   localStorage.clear()
+  sessionStorage.clear()
   Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: 0 })
   history.replaceState(null, '', '/')
   vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')))
