@@ -19,6 +19,12 @@
   color-scheme: dark;
 }
 
+/* What the scroll moves (lib/stage.ts) stays on the element it is set on, so a frame styles only what moves. */
+@property --in { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --out { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --e { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --s { syntax: '<number>'; inherits: false; initial-value: 1; }
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 /* The stage glides by itself; a smooth scroll to what gets the focus would go on after it was undone. */
@@ -77,6 +83,8 @@ video { display: block; }
   backdrop-filter: blur(16px) saturate(140%);
   box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
 }
+/* Nothing passes under it on the stage, and a blur is drawn again on every frame. */
+.bar.still { backdrop-filter: none; }
 .bar .brand { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; transition: background-color 0.2s; }
 .bar .brand img { border-radius: 6px; }
 .bar nav { display: flex; align-items: center; gap: 4px; font-size: 14px; }
@@ -127,7 +135,7 @@ video { display: block; }
 .scene:focus { outline: none; }
 .long.staged > .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
 /* Clear of the bar: 16px above it, 54px of it, 22px below. */
-.staged .scene { --top: 92px; --foot: 40px; position: absolute; inset: 0; border: 0; visibility: hidden; opacity: calc(1 - var(--out, 0) * 3.3); }
+.staged .scene { --top: 92px; --foot: 40px; position: absolute; inset: 0; border: 0; visibility: hidden; opacity: calc(1 - var(--out, 0) * 3.3); will-change: opacity; }
 /* --zoom sets a scene smaller that is too tall for the window; its padding stays, so it keeps clear of the bar. */
 .staged .pad { position: absolute; inset: 0; align-content: safe center; zoom: var(--zoom, 1); padding-top: calc(var(--top) / var(--zoom, 1)); padding-bottom: calc(var(--foot) / var(--zoom, 1)); }
 /* An .a element takes its own part of its scene's way in: from --d on (0.25 or later, as the scene before is gone by
@@ -137,6 +145,7 @@ video { display: block; }
   --s: calc(var(--e) * var(--e) * (3 - 2 * var(--e)));
 }
 .fade { opacity: var(--s); }
+.staged .fade { will-change: opacity; }
 .text { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 20px; }
 .text .lead { max-width: 560px; }
 
@@ -178,11 +187,7 @@ video { display: block; }
 /* Tested: a light for each game around the words, lit one after another from the top, clockwise. */
 .tested { min-height: 100vh; display: grid; place-items: center; padding: 92px 88px 40px; }
 .lights { position: absolute; inset: 92px 36px 40px; }
-.lights i {
-  position: absolute; width: var(--size); height: var(--size); translate: -50% -50%; background: var(--pass);
-  opacity: clamp(0.1, calc((var(--in, 1) - 0.25) * 1.4 * var(--n) - var(--k)), 1);
-}
-.lights .fail { background: var(--fail); }
+.lights canvas { position: absolute; top: -6px; left: -6px; width: calc(100% + 12px); height: calc(100% + 12px); }
 .staged .tested { min-height: 0; }
 .centre { max-width: 720px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
 .centre .headline { font-size: clamp(30px, min(4.6vw, 7.4vh), 80px); }

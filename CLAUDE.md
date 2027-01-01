@@ -27,13 +27,15 @@ the rules and releasing.
     - `#support`: the downloads, a fire, Ko-fi, Discord, GitHub and the crypto addresses (the organization profile's
       Donate image links here), and the legal notices.
 - `src/lib/stage.ts`: the scroll. `starts(k)` and `done(k)` say where scene k appears and is complete, in screens.
-  It sets `--lit` on the headline and `--in`/`--out` on the scenes; an `.a` element in `app.css` takes its own part of
+  It sets `--lit` on the headline, `--out` on the scenes and `--in` on each `.a` (registered as not inherited, so a frame
+  styles only what moves). A scene stops, clips too, once the next has come `GONE` far. Measure a change to what moves with a
+  slowed CPU (`Emulation.setCPUThrottlingRate`, 6): a busy browser is that slow; an `.a` element in `app.css` takes its own part of
   `--in` (`--d` from, `--t` for) as `--s`. Only the scroll moves the scenes: never finish or play a change by itself when it
   stops halfway, and leave the keys to the browser. Links glide to a scene until any input. Only the
   scene on screen isn't `inert`, and only its clips play. A `.pad` too tall for the window is set smaller (`--zoom`), the
   questions with the longest answer open: nothing in a scene can scroll, so check a change at 1280×600 and 360×640 too.
 - `src/lib/columns.ts` (the wall: moves by itself, faster with the scroll, waits under the pointer or the focus),
-  `lights.ts` (finds the even frame of that many lights around the words), `fire.ts` (draws the fire on a canvas).
+  `lights.ts` (finds the even frame of that many lights around the words and draws them on a canvas: 576 elements were too slow), `fire.ts` (draws the fire on a canvas).
 - `src/lib/motion.ts`: `reducedMotion` and the easing. Under reduced motion or without JavaScript there is no stage
   (`.staged` is missing): the sections follow each other down the page as they end, which is what `--in`, `--out` and
   `--lit` default to, and no clip plays.

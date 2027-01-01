@@ -125,8 +125,11 @@ describe('App', () => {
     for (const [i, { anchor }] of sections.entries()) {
       const before = i ? sections[i - 1].anchor : 'statement'
       await to((starts(i + 1) + done(i + 1)) / 2)
+      // The one before is gone by now, and stopped.
+      expect(showing()).toEqual([anchor])
+      for (const part of scene(anchor).querySelectorAll<HTMLElement>('.a')) expect(Number(part.style.getPropertyValue('--in'))).toBeCloseTo(0.5, 2)
+      await to(starts(i + 1) + 0.2)
       expect(showing()).toEqual([before, anchor])
-      expect(Number(scene(anchor).style.getPropertyValue('--in'))).toBeCloseTo(0.5, 2)
       await to(done(i + 1) + 0.01)
       expect(showing()).toEqual([anchor])
       // Only the scene on screen takes clicks and Tab.
@@ -155,6 +158,30 @@ describe('App', () => {
 
   const at = () => window.scrollY / window.innerHeight
 
+  it('plays a wardrobe only while its tile shows', async () => {
+    const playing = new Set<HTMLMediaElement>()
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (this: HTMLMediaElement) {
+      playing.add(this)
+      return Promise.resolve()
+    })
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(function (this: HTMLMediaElement) {
+      playing.delete(this)
+    })
+    const paused = vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(function (this: HTMLMediaElement) {
+      return !playing.has(this)
+    })
+    try {
+      const { to } = await staged()
+      const count = () => [...playing].filter((video) => video.closest('.patch')).length
+      for (const [t, clips] of [[1, 0], [(starts(1) + done(1)) / 2, 3], [done(1), 6], [starts(2) + 0.2, 6], [starts(2) + 0.7, 0], [done(4), 0]]) {
+        await to(t)
+        expect(count(), `at ${t}`).toBe(clips)
+      }
+    } finally {
+      for (const mock of [play, pause, paused]) mock.mockRestore()
+    }
+  })
+
   it('goes to a section from its link and back with the browser', async () => {
     const { showing } = await staged()
     const arrives = (id: string) => waitFor(() => expect(showing()).toEqual([id]), { timeout: 3000 })
@@ -162,7 +189,7 @@ describe('App', () => {
     await arrives('tested')
     expect(location.hash).toBe('#tested')
     // A click that came from the keyboard takes the focus along.
-    expect(document.activeElement!.id).toBe('tested')
+    await waitFor(() => expect(document.activeElement!.id).toBe('tested'), { timeout: 3000 })
     window.dispatchEvent(new PopStateEvent('popstate', { state: { scene: 0 } }))
     await arrives('statement')
   }, 15_000)
@@ -246,13 +273,11 @@ describe('App', () => {
     }
   })
 
-  it('has a light for each game, red where one failed, and says how many of each passed', async () => {
+  it('says how many games of each suite passed, in red where one failed', async () => {
     media.reduceMotion = true
     localStorage.setItem('stats-4', JSON.stringify({ at: Date.now(), stats: { suites: suites.map((s, i) => (i ? s : { ...s, passed: s.games - 2 })), unitTests, downloads } }))
     render(App)
-    await waitFor(() => expect(document.querySelectorAll('.lights i.fail')).toHaveLength(2))
-    expect(document.querySelectorAll('.lights i')).toHaveLength(games)
-    expect([...document.querySelectorAll('.tally b.fail')].map((b) => b.textContent)).toEqual([`${suites[0].games - 2}/${suites[0].games}`])
+    await waitFor(() => expect([...document.querySelectorAll('.tally b.fail')].map((b) => b.textContent)).toEqual([`${suites[0].games - 2}/${suites[0].games}`]))
     expect(document.querySelectorAll('.tally li')).toHaveLength(suites.length)
   })
 

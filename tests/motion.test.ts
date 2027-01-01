@@ -1,7 +1,7 @@
 // The parts that move, away from the page: the lights' frame and the endless columns.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { endlessColumns } from '../src/lib/columns.ts'
-import { frameOfLights } from '../src/lib/lights.ts'
+import { drawLights, frameOfLights } from '../src/lib/lights.ts'
 import { done, sceneAt, starts } from '../src/lib/stage.ts'
 
 describe('the lights', () => {
@@ -28,6 +28,23 @@ describe('the lights', () => {
     expect(quarter(0.25).x).toBeGreaterThan(1000)
     expect(quarter(0.5).y).toBeGreaterThan(500)
     expect(quarter(0.75).x).toBeLessThan(400)
+  })
+})
+
+describe('the lights\' picture', () => {
+  it('has each light once, lit up to where the scroll is, red where a game failed', () => {
+    const canvas = document.createElement('canvas')
+    canvas.style.cssText = '--pass: green; --fail: red'
+    document.body.replaceChildren(canvas)
+    const drawn: { color: string; alpha: number; at: string }[] = []
+    const context = { globalAlpha: 1, fillStyle: '', clearRect: () => {}, fillRect: (x: number, y: number) => drawn.push({ color: context.fillStyle, alpha: context.globalAlpha, at: `${x} ${y}` }) }
+    const getContext = vi.spyOn(canvas, 'getContext').mockReturnValue(context as unknown as GPUCanvasContext)
+    const frame = frameOfLights(576, 1368, 768, { width: 660, height: 300 }, 56)
+    drawLights(canvas, frame, frame.lights.map((_, k) => k === 3), 100.5)
+    expect(getContext).toHaveBeenCalled()
+    expect(new Set(drawn.map(({ at }) => at)).size).toBe(576)
+    expect(drawn.flatMap(({ color }, k) => (color === 'red' ? [k] : []))).toEqual([3])
+    expect([99, 100, 101].map((k) => drawn[k].alpha)).toEqual([1, 0.5, 0.1])
   })
 })
 

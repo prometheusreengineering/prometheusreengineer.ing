@@ -5,10 +5,10 @@
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import { burn } from './lib/fire.ts'
   import Icon from './lib/Icon.svelte'
-  import { frameOfLights, type Frame } from './lib/lights.ts'
+  import { drawLights, frameOfLights, type Frame } from './lib/lights.ts'
   import { clamp, reducedMotion } from './lib/motion.ts'
   import { shuffled } from './lib/shuffle.ts'
-  import { done, stageScroll } from './lib/stage.ts'
+  import { done, GONE, stageScroll } from './lib/stage.ts'
   import { cached, load, type Stats } from './lib/stats.ts'
 
   // Every visit shows the home clips in a new order, so no client is always first. Not before the script runs: the HTML
@@ -53,7 +53,8 @@
   const failed = $derived(stats.suites.flatMap((suite) => Array.from({ length: suite.games }, (_, k) => k >= suite.passed)))
   // How far the two big numbers have counted, 0 to 1, as their section appears.
   const counted = $state({ tested: 1, support: 1 })
-  const count = (n: number, progress: number) => Math.round(n * (1 - (1 - progress) ** 2)).toLocaleString('en-US')
+  const digits = new Intl.NumberFormat('en-US')
+  const count = (n: number, progress: number) => digits.format(Math.round(n * (1 - (1 - progress) ** 2)))
 
   // The home montage: one clip plays at a time, then hands over to the next; the dots pick one.
   let playing = $state(0)
@@ -63,6 +64,8 @@
   // After home the page holds still and the scroll goes from scene to scene (lib/stage.ts): the headline, then a scene
   // for each section. Only with motion: otherwise, and without JavaScript, the sections follow each other down the page.
   let staged = $state(false)
+  /** The stage fills the window: home is gone. */
+  let onStage = $state(false)
   let long: HTMLElement
   let wallElement: HTMLElement
   let lightsElement: HTMLElement
@@ -74,18 +77,23 @@
   const loaded = patches.filter((patch) => !patch.standalone)
 
   // The lights around the tested section's words, placed once they can be measured.
-  let lights: Frame = $state.raw({ lights: [], size: 0 })
+  let lights: Frame = { lights: [], size: 0 }
+  let lightsCanvas: HTMLCanvasElement
+  /** How far the section has appeared, 0 to 1: they light one after another with it. */
+  let lightsIn = 1
+  const showLights = () => drawLights(lightsCanvas, lights, failed, (lightsIn - 0.25) * 1.4 * games)
   function placeLights() {
     const text = { width: testedText.offsetWidth, height: testedText.offsetHeight }
     lights = frameOfLights(games, lightsElement.clientWidth, lightsElement.clientHeight, text, window.innerWidth > 900 ? 56 : 14)
+    showLights()
   }
   function sizeFire() {
     fire.width = fire.clientWidth
     fire.height = fire.clientHeight
   }
-  // GitHub may answer with another number of games.
+  // GitHub may answer with another number of games, or failed ones.
   $effect(() => {
-    void games
+    void failed
     void tick().then(() => lightsElement && placeLights())
   })
 
@@ -123,13 +131,20 @@
         remeasure()
       },
       moved(pos, t) {
-        document.documentElement.style.setProperty('--h', clamp(window.scrollY / (window.innerHeight * 0.8)).toFixed(3))
+        const away = clamp(window.scrollY / (window.innerHeight * 0.8)).toFixed(3)
+        for (const element of [hero, bar!]) element.style.setProperty('--h', away)
+        onStage = t >= 0
         // Where the scroll rests is saved for a reload: what a page saves as it closes is lost.
         clearTimeout(resting)
         resting = setTimeout(() => remember(), 200)
         const now = Math.round(pos)
         current = now ? scenes[now] : 'home'
         counted.tested = clamp((pos - testedAt + 0.75) / 0.75)
+        const appeared = pos < testedAt + GONE ? clamp(pos - testedAt + 1) : 0
+        if (appeared !== lightsIn) {
+          lightsIn = appeared
+          showLights()
+        }
         counted.support = clamp((pos - supportAt + 0.75) / 0.75)
         // Someone who came by the keyboard goes on from the section they asked for.
         if (arriving === now && pos === now && t >= 0) {
@@ -138,7 +153,7 @@
         }
       },
       live(pos, time) {
-        const wallShows = Math.abs(pos - viewerAt) < 1
+        const wallShows = pos > viewerAt - 1 && pos < viewerAt + GONE
         const fireShows = pos > supportAt - 1
         if (wallShows) columns.move(pos, time)
         else columns.rest()
@@ -235,7 +250,7 @@
   <a class="button primary" href={links.loader} onclick={download}>Download the loader</a>
 {/snippet}
 
-<header class="bar enter" style="--d: 500ms" bind:this={bar}>
+<header class="bar enter" class:still={onStage} style="--d: 500ms" bind:this={bar}>
   <!-- A lit pill under the logo or link of the section you're in, sliding to the next one as you scroll. -->
   <span class="pill" class:shown={pill} aria-hidden="true" style:translate={pill ? `${pill.x}px 0` : null} style:width={pill ? `${pill.width}px` : null}></span>
   <a
@@ -380,11 +395,7 @@
 
       <!-- A light for each game, around the words (lib/lights.ts). -->
       <section class="section scene tested" id="tested" tabindex="-1">
-        <div class="lights" aria-hidden="true" style="--size: {lights.size.toFixed(1)}px; --n: {games}" bind:this={lightsElement}>
-          {#each lights.lights as light, k (k)}
-            <i class:fail={failed[k]} style="left: {light.x.toFixed(1)}px; top: {light.y.toFixed(1)}px; --k: {k}"></i>
-          {/each}
-        </div>
+        <div class="lights" aria-hidden="true" bind:this={lightsElement}><canvas bind:this={lightsCanvas}></canvas></div>
         <div class="centre a fade" style="--d: 0.3" bind:this={testedText}>
           <h2 class="headline">Tested by <span class="num">{count(games, counted.tested)}</span> games, <span class="accent">every single day.</span></h2>
           <p class="lead">

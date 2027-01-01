@@ -13,6 +13,9 @@ const HOLD = 0.2
 const WAY = 1.7
 const REST = 0.4
 
+/** A scene is out of sight when the next has come this far (its opacity in app.css), and stops: nothing unseen may cost a frame. */
+export const GONE = 1 / 3.3
+
 /** Where scene `k` starts to appear, in screens from the top of the stage. The headline (0) is there from the start. */
 export const starts = (k: number) => LIT + HOLD + (k - 1) * (WAY + REST)
 /** Where scene `k` is complete, and a few pixels more: the browser rounds where it scrolls. -1 is home, a screen above. */
@@ -37,6 +40,12 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
   const stage = long.firstElementChild as HTMLElement
   const scenes = [...stage.children] as HTMLElement[]
   const last = scenes.length - 1
+  // What moves in each scene, set one by one: on the scene, every element in it would be styled again on each frame.
+  const parts = scenes.map((scene) => [...scene.querySelectorAll<HTMLElement>('.a')])
+  // The clips, each with the part of its scene's way in from which its tile shows.
+  const clips = scenes.map((scene) => [...scene.querySelectorAll('video')].map((clip) => ({ clip, from: parseFloat(clip.closest<HTMLElement>('.a')?.style.getPropertyValue('--d') || '0') })))
+  /** What each scene was last set to: [in, out, inert]. */
+  const was = scenes.map((): [number?, number?, boolean?] => [])
   let height = 0
   let width = 0
   let top = 0
@@ -101,18 +110,23 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
       scenes.forEach((scene, k) => {
         const appeared = k ? clamp(pos - k + 1) : 1
         const gone = clamp(pos - k)
-        const visible = appeared > 0 && gone < 1
-        scene.style.visibility = visible ? 'visible' : 'hidden'
-        scene.style.setProperty('--in', appeared.toFixed(4))
-        scene.style.setProperty('--out', gone.toFixed(4))
-        // Only the scene you're in takes clicks, Tab and a screen reader.
-        scene.inert = k !== now
+        const visible = appeared > 0 && gone < GONE
+        const inert = k !== now
         // The clips are fetched while the headline comes up, and play only while they show.
-        for (const clip of scene.querySelectorAll('video')) {
+        for (const { clip, from } of clips[k]) {
           if (t > -0.4 && clip.preload !== 'auto') clip.preload = 'auto'
-          if (visible && clip.paused) void clip.play().catch(() => {})
-          else if (!visible && !clip.paused) clip.pause()
+          const shows = visible && appeared > from
+          if (shows && clip.paused) void clip.play().catch(() => {})
+          else if (!shows && !clip.paused) clip.pause()
         }
+        const [wasIn, wasOut, wasInert] = was[k]
+        was[k] = [appeared, gone, inert]
+        // Only the scene you're in takes clicks, Tab and a screen reader.
+        if (inert !== wasInert) scene.inert = inert
+        if (appeared === wasIn && gone === wasOut) return
+        scene.style.visibility = visible ? 'visible' : 'hidden'
+        scene.style.setProperty('--out', gone.toFixed(4))
+        if (appeared !== wasIn) for (const part of parts[k]) part.style.setProperty('--in', appeared.toFixed(4))
       })
       hooks.moved(pos, t)
     }

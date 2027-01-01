@@ -15,7 +15,8 @@ export function burn(canvas: HTMLCanvasElement, risen: number, time: number) {
   if (!context) return
   const { width, height } = canvas
   const wide = width > 900
-  const gap = wide ? 20 : 13
+  // As many squares on a large screen as on an ordinary one, each larger.
+  const gap = wide ? Math.max(20, width / 96) : 13
   const middle = width * (wide ? 0.76 : 0.5)
   const half = width * (wide ? 0.21 : 0.46)
   const tallest = height * (wide ? 0.92 : 0.25) * smooth(risen)
