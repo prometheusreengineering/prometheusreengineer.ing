@@ -41,7 +41,7 @@ export const montage: { client: string; clip: Clip }[] = [
   { client: 'Dawn Client', clip: clip('dawn-home') },
   { client: 'Essential', clip: clip('essential-home') },
   { client: 'PolyPlus', clip: clip('polyplus-home') },
-  { client: 'Laby Client', clip: clip('labyclient-home') },
+  { client: 'LabyClient', clip: clip('labyclient-home') },
   { client: 'Badlion Client', clip: clip('badlion-home') },
 ]
 
@@ -55,15 +55,15 @@ export const statement = { words: ['Every', 'cosmetic.', 'Every', 'client', 'you
 export type Patch = { client: string; text: string; clip: Clip; menuAt: string; standalone?: string }
 export const patches: Patch[] = [
   {
-    client: 'Lunar Client',
-    text: 'Cosmetics, emotes, sprays, badges, Lunar+ colors, cloth cloaks and staff mods.',
-    clip: clip('lunar-wardrobe'),
-    menuAt: '100%',
-  },
-  {
     client: 'Essential',
     text: 'Cosmetics and emotes, including legacy ones rotated out of the shop.',
     clip: clip('essential-wardrobe'),
+    menuAt: '100%',
+  },
+  {
+    client: 'Lunar Client',
+    text: 'Cosmetics, emotes, sprays, badges, Lunar+ colors, cloth cloaks and staff mods.',
+    clip: clip('lunar-wardrobe'),
     menuAt: '100%',
   },
   {
@@ -79,7 +79,7 @@ export const patches: Patch[] = [
     menuAt: '45%',
   },
   {
-    client: 'Laby Client',
+    client: 'LabyClient',
     text: 'Cosmetics, emotes, every emote wheel page and the LabyMod+ badge.',
     clip: clip('labyclient-wardrobe'),
     menuAt: '6%',
@@ -121,11 +121,11 @@ export const wall: Cosmetic[][] = [
     cosmetic('Alligator', 'Lunar Client', 'lunar/pets/alligator'),
     cosmetic('Back Candy Cane', 'PolyPlus', 'polyplus/backpacks/back-candy-cane'),
     cosmetic('Alien', 'Lunar Client', 'lunar/pets/alien'),
-    cosmetic('Alien Eyes', 'Laby Client', 'laby/headgear/alien-eyes'),
+    cosmetic('Alien Eyes', 'LabyClient', 'laby/headgear/alien-eyes'),
   ],
   [
     cosmetic('Arctic Fox', 'Lunar Client', 'lunar/pets/arctic-fox'),
-    cosmetic('Alien Plushy', 'Laby Client', 'laby/back/alien-plushy'),
+    cosmetic('Alien Plushy', 'LabyClient', 'laby/back/alien-plushy'),
     cosmetic('Baby Crown', 'PolyPlus', 'polyplus/hats/baby-crown'),
     cosmetic('Angel Wings (Brown)', 'Lunar Client', 'lunar/wings/angel-wings-brown'),
     cosmetic('Baby Dragon', 'Lunar Client', 'lunar/pets/baby-dragon'),
@@ -151,7 +151,7 @@ export const suites: Suite[] = [
   { name: 'Essential', repo: 'essential', passed: 72, games: 72 },
   { name: 'Dawn Client', repo: 'dawn', passed: 76, games: 76 },
   { name: 'PolyPlus', repo: 'polyplus', passed: 14, games: 14 },
-  { name: 'Laby Client', repo: 'labyclient', passed: 88, games: 88 },
+  { name: 'LabyClient', repo: 'labyclient', passed: 88, games: 88 },
   { name: 'The loader', repo: 'prometheus', passed: 260, games: 260 },
 ]
 /** The unit tests of the same repositories and the standalone ones. */

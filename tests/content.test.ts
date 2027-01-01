@@ -22,7 +22,7 @@ describe('content', () => {
   })
 
   it('has one patch for each client', () => {
-    expect(patches.map((p) => p.client)).toEqual(['Lunar Client', 'Essential', 'Dawn Client', 'PolyPlus', 'Laby Client', 'Badlion Client'])
+    expect(patches.map((p) => p.client)).toEqual(['Essential', 'Lunar Client', 'Dawn Client', 'PolyPlus', 'LabyClient', 'Badlion Client'])
     expect(patches.filter((p) => p.standalone).map((p) => p.client)).toEqual(['Badlion Client'])
   })
 

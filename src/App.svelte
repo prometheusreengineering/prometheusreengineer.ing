@@ -285,7 +285,7 @@
       <h1 class="enter" style="--d: 300ms">Fire, <span class="accent">taken back.</span></h1>
       <p class="lead enter" style="--d: 450ms">
         Prometheus unlocks every cosmetic in Lunar Client, Essential, Dawn Client, PolyPlus,
-        Laby Client and Badlion Client, client-side. Free, open source, and kept up to date for you.
+        LabyClient and Badlion Client, client-side. Free, open source, and kept up to date for you.
       </p>
       <div class="actions enter" style="--d: 600ms">
         {@render downloadButton()}
