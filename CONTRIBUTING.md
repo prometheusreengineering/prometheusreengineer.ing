@@ -7,7 +7,7 @@ Please use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/
 ## Code Contributions
 
 The site is Svelte 5 and Vite, with no other framework. `src/content.ts` holds every fact and link the page shows;
-`src/App.svelte` lays it out; `src/lib/motion.ts` moves things with the scroll; `src/lib/stats.ts` reads the live
+`src/App.svelte` lays it out; `src/lib/stage.ts` goes from section to section with the scroll; `src/lib/stats.ts` reads the live
 numbers from GitHub; `src/app.css` has the colors (the logo's), the spacing (a 4px grid) and the animations. The clips
 are in `src/clips/`, each with a poster frame, and the pictures of the cosmetics on the wall in `src/cosmetics/`.
 
@@ -31,8 +31,8 @@ npm run test:coverage    # code coverage report in coverage/
 ```
 
 The tests check the links in `src/content.ts`, reading the live numbers (with GitHub stubbed: tests never reach the
-network), and the page itself: the bar, each section, the home clips, the download dialog, and the scroll animations,
-by placing elements on a made-up screen (jsdom has no layout), including the still page for people who ask for less
+network), and the page itself: the bar, each section, the home clips, the download dialog, and the scroll from section to
+section (jsdom has no layout, so a screen is as tall as its window), including the still page for people who ask for less
 motion.
 
 CI (`.github/workflows/ci.yml`) runs the type check and every test with coverage on every push to a branch, on pull
