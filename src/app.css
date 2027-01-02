@@ -158,17 +158,26 @@ video { display: block; }
 .words { font-size: clamp(52px, 8.9vw, 128px); line-height: 1; letter-spacing: -0.045em; max-width: 1240px; }
 .w { opacity: clamp(0.14, calc(var(--lit, 1) * (var(--n) + 1) - var(--w)), 1); }
 
-/* Patches: one block, a wardrobe to a tile. */
+/* Patches: one block, a wardrobe to a tile, between the same margins as home. */
+.patches .pad { max-width: none; }
 .block { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-radius: 28px; overflow: hidden; }
 .patch { margin: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--raised); }
 .patch video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .patch figcaption { padding: 12px 20px 16px; }
 .patch h3 { font-size: clamp(18px, 1.55vw, 26px); line-height: 1.2; letter-spacing: -0.03em; }
 .patch p { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--ice); }
-.staged .patches .pad { align-content: stretch; grid-template-rows: minmax(0, 1fr); }
-.staged .block { grid-template-rows: repeat(2, minmax(0, 1fr)); }
-.staged .patch video { flex: 1; min-height: 0; aspect-ratio: auto; }
-.staged .patch figcaption { min-height: 104px; }
+/* Whole clips, so the block is as wide as the margins allow, or as its two rows of them (16:9, over --caption) are high. */
+.staged .block {
+  --caption: 104px;
+  grid-template-rows: repeat(2, 1fr); justify-self: center;
+  width: min(100%, (100svh - var(--top) - var(--foot) - 4px - 2 * var(--caption)) * 8 / 3 + 8px);
+}
+.staged .patch figcaption { min-height: var(--caption); }
+/* A low window has room for the names only. */
+@media (min-width: 901px) and (max-height: 780px) {
+  .staged .block { --caption: 60px; }
+  .staged .patch p { display: none; }
+}
 /* They come up from below as a deck in the middle of the block, and are dealt to their places (--c, --r) from its bottom:
    each slides out from under the ones still in it and over those already placed, so none ever changes its depth. */
 .staged .block { overflow: visible; border-radius: 0; --middle-c: 1; --middle-r: 0.5; --round: 28px; }
@@ -305,7 +314,10 @@ video { display: block; }
   .pad, .viewer .pad, .install .pad, .questions .pad { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .text { gap: 12px; }
   .block { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 20px; }
-  .staged .block { grid-template-rows: repeat(3, minmax(0, 1fr)); --middle-c: 0.5; --middle-r: 1; --round: 20px; }
+  /* Narrow tiles: the clips fill them, cut to the part around the menu (menuAt). */
+  .staged .patches .pad { align-content: stretch; grid-template-rows: minmax(0, 1fr); }
+  .staged .patch video { flex: 1; min-height: 0; aspect-ratio: auto; }
+  .staged .block { width: 100%; grid-template-rows: repeat(3, minmax(0, 1fr)); --middle-c: 0.5; --middle-r: 1; --round: 20px; }
   .patch { --c: 0; --r: 0; }
   .patch:nth-child(even) { --c: 1; }
   .patch:nth-child(n + 3) { --r: 1; }
