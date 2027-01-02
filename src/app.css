@@ -19,7 +19,11 @@
   color-scheme: dark;
 }
 
-/* What the scroll moves (lib/stage.ts) stays on the element it is set on, so a frame styles only what moves. */
+/* What the scroll moves is set with dial() (lib/motion.ts), which needs these registered. It stays on the element it is
+   set on where it can, so a frame styles only what moves. */
+@property --h { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --lit { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --at { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --in { syntax: '<number>'; inherits: false; initial-value: 1; }
 @property --out { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --e { syntax: '<number>'; inherits: false; initial-value: 1; }
@@ -222,7 +226,8 @@ video { display: block; }
 /* Inside the tile: the wall would cut off an outline around it. */
 .item:focus-visible { outline-offset: -4px; }
 .staged .viewer .pad { align-content: stretch; grid-template-rows: minmax(0, 1fr); }
-.staged .column { height: max-content; will-change: transform; }
+/* Each has its list twice, so halfway it starts over. */
+.staged .column { height: max-content; will-change: transform; transform: translate3d(0, calc(var(--at) * -50%), 0); }
 .staged .column li { height: 24vh; }
 
 /* Tested: a light for each game around the words, lit clockwise from the top left corner, straight across the frame. */

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { endlessColumns } from '../src/lib/columns.ts'
 import { burn } from '../src/lib/fire.ts'
 import { drawLights, frameOfLights } from '../src/lib/lights.ts'
+import { dial } from '../src/lib/motion.ts'
 import { done, sceneAt, starts } from '../src/lib/stage.ts'
 
 describe('the lights', () => {
@@ -83,7 +84,7 @@ describe('the columns', () => {
     columns.measure()
     columns.move(2, 0)
     columns.rest()
-    const at = () => [...wall.children].map((ul) => Number(/, (-?[\d.]+)px/.exec((ul as HTMLElement).style.transform)![1]))
+    const at = () => [...wall.children].map((ul) => 0 - 1000 * Number((ul as HTMLElement).style.getPropertyValue('--at')))
     return { wall, columns, at }
   }
 
@@ -129,6 +130,35 @@ describe('the columns', () => {
     Object.defineProperty(item, 'offsetTop', { value: 0 })
     columns.reveal(wall.querySelector('a')!)
     expect(at()[0]).toBe(0)
+  })
+})
+
+describe('a dial', () => {
+  it('moves a paused animation, and leaves the style attribute alone', () => {
+    const element = document.createElement('p')
+    const animation = { currentTime: 0, pause: vi.fn(), cancel: vi.fn() }
+    element.animate = vi.fn(() => animation as unknown as Animation)
+    vi.stubGlobal('CSS', { registerProperty: () => {} })
+    const turned = dial(element, '--in')
+    expect(element.animate).toHaveBeenCalledWith({ '--in': ['0', '1'] }, { duration: 1000, fill: 'both' })
+    expect(animation.pause).toHaveBeenCalled()
+    turned.set(0.25)
+    expect(animation.currentTime).toBe(250)
+    expect(element.hasAttribute('style')).toBe(false)
+    turned.drop()
+    expect(animation.cancel).toHaveBeenCalled()
+  })
+
+  it('sets the style where variables cannot be animated', () => {
+    const element = document.createElement('p')
+    const [number, word] = [dial(element, '--in'), dial(element, 'visibility', 'hidden', 'visible')]
+    number.set(0.25)
+    word.set(0)
+    expect([element.style.getPropertyValue('--in'), element.style.visibility]).toEqual(['0.2500', 'hidden'])
+    word.set(1)
+    expect(element.style.visibility).toBe('visible')
+    number.drop()
+    expect(element.style.getPropertyValue('--in')).toBe('')
   })
 })
 

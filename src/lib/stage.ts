@@ -5,7 +5,7 @@
 // Only the scroll moves them: it stops where the reader stops, and goes back the way it came. What shows glides after the
 // scroll (CHASE), as a wheel moves it a notch at a time.
 
-import { clamp, mix } from './motion.ts'
+import { clamp, dial, mix } from './motion.ts'
 
 // In screens, from where the stage has come up: the headline lights, holds, and then each scene takes WAY to appear
 // and rests complete for REST.
@@ -47,7 +47,10 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
   const scenes = [...stage.children] as HTMLElement[]
   const last = scenes.length - 1
   // What moves in each scene, set one by one: on the scene, every element in it would be styled again on each frame.
-  const parts = scenes.map((scene) => [...scene.querySelectorAll<HTMLElement>('.a')])
+  const parts = scenes.map((scene) => [...scene.querySelectorAll<HTMLElement>('.a')].map((part) => dial(part, '--in')))
+  const outs = scenes.map((scene) => dial(scene, '--out'))
+  const shown = scenes.map((scene) => dial(scene, 'visibility', 'hidden', 'visible'))
+  const lit = dial(scenes[0], '--lit')
   // The clips, each with the part of its scene's way in from which its tile shows.
   const clips = scenes.map((scene) => [...scene.querySelectorAll('video')].map((clip) => ({ clip, from: parseFloat(clip.closest<HTMLElement>('.a')?.style.getPropertyValue('--d') || '0') })))
   /** What each scene was last set to: [in, out, inert]. */
@@ -112,7 +115,7 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
     if (t !== seen) {
       seen = t
       const current = Math.round(pos)
-      scenes[0].style.setProperty('--lit', clamp(t / LIT).toFixed(4))
+      lit.set(clamp(t / LIT))
       scenes.forEach((scene, k) => {
         const appeared = k ? clamp(pos - k + 1) : 1
         const gone = clamp(pos - k)
@@ -131,9 +134,9 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
         // Only the scene you're in takes clicks, Tab and a screen reader.
         if (inert !== wasInert) scene.inert = inert
         if (appeared === wasIn && gone === wasOut) return
-        scene.style.visibility = visible ? 'visible' : 'hidden'
-        scene.style.setProperty('--out', gone.toFixed(4))
-        if (appeared !== wasIn) for (const part of parts[k]) part.style.setProperty('--in', appeared.toFixed(4))
+        shown[k].set(visible ? 1 : 0)
+        outs[k].set(gone)
+        if (appeared !== wasIn) for (const part of parts[k]) part.set(appeared)
       })
       hooks.moved(pos, t)
     }
@@ -198,6 +201,7 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
       listening.abort()
       stop()
       cancelAnimationFrame(frame)
+      for (const each of [lit, ...outs, ...shown, ...parts.flat()]) each.drop()
     },
   }
 }

@@ -6,7 +6,7 @@
   import { burn } from './lib/fire.ts'
   import Icon from './lib/Icon.svelte'
   import { drawLights, frameOfLights, type Frame } from './lib/lights.ts'
-  import { clamp, reducedMotion, smooth } from './lib/motion.ts'
+  import { clamp, dial, reducedMotion, smooth } from './lib/motion.ts'
   import { shuffled } from './lib/shuffle.ts'
   import { done, GONE, stageScroll } from './lib/stage.ts'
   import { cached, load, type Stats } from './lib/stats.ts'
@@ -150,6 +150,7 @@
   /** The stage, and everything that leads to a place on it. Returns what undoes it. */
   function setStage() {
     const columns = endlessColumns(wallElement)
+    const aways = [hero, bar!].map((element) => dial(element, '--h'))
     let arriving: number | undefined
     const stage = stageScroll(long, {
       laidOut() {
@@ -159,8 +160,8 @@
         remeasure()
       },
       moved(pos, t) {
-        const away = clamp(window.scrollY / (window.innerHeight * 0.8)).toFixed(3)
-        for (const element of [hero, bar!]) element.style.setProperty('--h', away)
+        const away = clamp(window.scrollY / (window.innerHeight * 0.8))
+        for (const each of aways) each.set(away)
         onStage = t >= 0
         const now = Math.round(pos)
         current = now ? scenes[now] : 'home'
@@ -258,6 +259,8 @@
     return () => {
       listening.abort()
       stage.destroy()
+      columns.drop()
+      for (const each of aways) each.drop()
       history.scrollRestoration = 'auto'
     }
   }

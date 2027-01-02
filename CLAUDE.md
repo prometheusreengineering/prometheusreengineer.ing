@@ -39,7 +39,9 @@ the rules and releasing.
   nothing in a scene can scroll, so check a change at 1280×600 and 360×640 too.
 - `src/lib/columns.ts` (the wall: moves by itself, faster with the scroll, waits under the pointer or the focus),
   `lights.ts` (finds the even frame of that many lights around the words and draws them on a canvas: 576 elements were too slow), `fire.ts` (draws the fire on a canvas).
-- `src/lib/motion.ts`: `reducedMotion` and the easing. Under reduced motion or without JavaScript there is no stage
+- `src/lib/motion.ts`: `dial`, `reducedMotion` and the easing. Whatever changes from frame to frame is set with `dial` (a paused
+  animation), never in the `style` attribute: with an ad blocker's `[style*=…]` rules each such change checks everything inside the
+  element again (Super Ad Blocker: 13 ms a frame on the wall). Its variables are registered in `app.css`. Under reduced motion or without JavaScript there is no stage
   (`.staged` is missing): the sections follow each other down the page as they end, which is what `--in`, `--out` and
   `--lit` default to, and no clip plays.
 - `src/lib/shuffle.ts`: `App.svelte` puts the home clips in a random order on every load. The patches keep theirs.

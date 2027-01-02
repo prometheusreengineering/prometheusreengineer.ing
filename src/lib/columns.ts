@@ -1,7 +1,7 @@
 // The wall of cosmetics: columns that never end, every other one going down. Each has its list twice and starts over
 // halfway. They move slowly by themselves and faster with the scroll, and wait under the pointer or the keyboard's focus.
 
-import { clamp } from './motion.ts'
+import { clamp, dial } from './motion.ts'
 
 const wrap = (x: number, n: number) => ((x % n) + n) % n
 
@@ -10,12 +10,12 @@ export function endlessColumns(wall: HTMLElement) {
   const columns = ([...wall.children] as HTMLElement[]).map((element, k) => {
     // Hundredths of the window's width a second.
     const speed = (3.2 + (k % 3) * 0.6) * (k % 2 ? -1 : 1)
-    return { element, speed, size: 1, at: 0, now: speed }
+    return { element, speed, size: 1, at: 0, now: speed, turn: dial(element, '--at') }
   })
   let clock = 0
   let was: number | undefined
-  const place = (column: (typeof columns)[number]) =>
-    (column.element.style.transform = `translate3d(0, ${(-wrap(column.at, column.size)).toFixed(1)}px, 0)`)
+  /** How far through its list a column is (--at in app.css). */
+  const place = (column: (typeof columns)[number]) => column.turn.set(wrap(column.at, column.size) / column.size)
 
   return {
     measure() {
@@ -37,6 +37,9 @@ export function endlessColumns(wall: HTMLElement) {
     /** Out of view: the next move isn't counted from here. */
     rest() {
       was = undefined
+    },
+    drop() {
+      for (const column of columns) column.turn.drop()
     },
     /** Brings a tile that has the focus into the wall. */
     reveal(tile: Element) {
