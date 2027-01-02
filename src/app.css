@@ -55,6 +55,9 @@ video { display: block; }
 .lead { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.6; color: var(--ice); max-width: 640px; }
 .headline { font-size: clamp(36px, min(5vw, 9.5vh), 84px); line-height: 1; letter-spacing: -0.045em; text-wrap: balance; }
 .num { font-variant-numeric: tabular-nums; }
+/* As wide from the start as the number it counts to, so nothing around it moves. */
+.num[data-full] { display: inline-grid; justify-items: end; }
+.num[data-full]::after { content: attr(data-full); height: 0; visibility: hidden; }
 /* The selected world's name slides in when the home clip changes. */
 .swap { display: inline-block; animation: swap 0.5s var(--ease) both; }
 @keyframes swap { from { opacity: 0; transform: translateY(8px); } }
@@ -184,7 +187,7 @@ video { display: block; }
 .staged .column { height: max-content; will-change: transform; }
 .staged .column li { height: 24vh; }
 
-/* Tested: a light for each game around the words, lit one after another from the top, clockwise. */
+/* Tested: a light for each game around the words, lit clockwise from the top left corner, straight across the frame. */
 .tested { min-height: 100vh; display: grid; place-items: center; padding: 92px 88px 40px; }
 .lights { position: absolute; inset: 92px 36px 40px; }
 .lights canvas { position: absolute; top: -6px; left: -6px; width: calc(100% + 12px); height: calc(100% + 12px); }

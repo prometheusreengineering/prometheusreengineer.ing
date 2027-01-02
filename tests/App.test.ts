@@ -171,6 +171,23 @@ describe('App', () => {
     }
   })
 
+  it('counts a game for each light, suite by suite', async () => {
+    const { to } = await staged()
+    const k = sections.findIndex((s) => s.anchor === 'tested') + 1
+    const shown = () => [...document.querySelectorAll('.tally b')].map((b) => b.textContent!.split('/').map(Number))
+    for (const part of [0, 0.3, 0.45, 0.6, 0.8, 1]) {
+      await to(starts(k) + (done(k) - starts(k)) * part + (part === 1 ? 0.01 : 0))
+      const all = Number(document.querySelector('#tested .num')!.textContent)
+      const suite = shown()
+      expect(suite.map(([, of]) => of)).toEqual(suites.map((s) => s.games))
+      expect(suite.reduce((sum, [n]) => sum + n, 0)).toBe(all)
+      // One suite fills before the next begins.
+      const filling = suite.findIndex(([n, of]) => n < of)
+      if (filling >= 0) expect(suite.slice(filling + 1).every(([n]) => n === 0)).toBe(true)
+    }
+    expect(shown()).toEqual(suites.map((s) => [s.passed, s.games]))
+  })
+
   const at = () => window.scrollY / window.innerHeight
 
   it('plays a wardrobe only while its tile shows', async () => {

@@ -51,8 +51,18 @@
   const games = $derived(stats.suites.reduce((sum, suite) => sum + suite.games, 0))
   /** For each light, whether its game failed. */
   const failed = $derived(stats.suites.flatMap((suite) => Array.from({ length: suite.games }, (_, k) => k >= suite.passed)))
-  // How far the two big numbers have counted, 0 to 1, as their section appears.
+  // How far the numbers have counted, 0 to 1, as their section appears: the games with the lights, one for each that is lit.
   const counted = $state({ tested: 1, support: 1 })
+  const lit = $derived(Math.round(counted.tested * games))
+  /** What each suite's line says so far. Its lights follow those of the suites before it, the failed ones last. */
+  const tally = $derived.by(() => {
+    let before = 0
+    return stats.suites.map((suite) => {
+      const shown = clamp(lit - before, 0, suite.games)
+      before += suite.games
+      return { ...suite, shown: Math.min(shown, suite.passed), failing: shown > suite.passed }
+    })
+  })
   const digits = new Intl.NumberFormat('en-US')
   const count = (n: number, progress: number) => digits.format(Math.round(n * (1 - (1 - progress) ** 2)))
 
@@ -82,9 +92,9 @@
   // The lights around the tested section's words, placed once they can be measured.
   let lights: Frame = { lights: [], size: 0 }
   let lightsCanvas: HTMLCanvasElement
-  /** How far the section has appeared, 0 to 1: they light one after another with it. */
-  let lightsIn = 1
-  const showLights = () => drawLights(lightsCanvas, lights, failed, (lightsIn - 0.25) * 1.4 * games)
+  /** How much of the frame is lit, 0 to 1. */
+  let traced = 1
+  const showLights = () => drawLights(lightsCanvas, lights, failed, traced * games)
   function placeLights() {
     const text = { width: testedText.offsetWidth, height: testedText.offsetHeight }
     lights = frameOfLights(games, lightsElement.clientWidth, lightsElement.clientHeight, text, window.innerWidth > 900 ? 56 : 14)
@@ -143,10 +153,11 @@
         onStage = t >= 0
         const now = Math.round(pos)
         current = now ? scenes[now] : 'home'
-        counted.tested = clamp((pos - testedAt + 0.75) / 0.75)
-        const appeared = pos < testedAt + GONE ? clamp(pos - testedAt + 1) : 0
-        if (appeared !== lightsIn) {
-          lightsIn = appeared
+        // The frame starts once the section is a quarter in, and is whole just before it is.
+        counted.tested = clamp((pos - testedAt + 0.75) * 1.4)
+        const trace = pos < testedAt + GONE ? counted.tested : 0
+        if (trace !== traced) {
+          traced = trace
           showLights()
         }
         counted.support = clamp((pos - supportAt + 0.75) / 0.75)
@@ -429,15 +440,15 @@
       <section class="section scene tested" id="tested" tabindex="-1">
         <div class="lights" aria-hidden="true" bind:this={lightsElement}><canvas bind:this={lightsCanvas}></canvas></div>
         <div class="centre a fade" style="--d: 0.3" bind:this={testedText}>
-          <h2 class="headline">Tested by <span class="num">{count(games, counted.tested)}</span> games, <span class="accent">every single day.</span></h2>
+          <h2 class="headline">Tested by <span class="num" data-full={digits.format(games)}>{digits.format(lit)}</span> games, <span class="accent">every single day.</span></h2>
           <p class="lead">
             Each one starts with the patch and checks it really unlocked everything. If one fails, we know that morning.
             Plus {stats.unitTests} unit tests.
             {#each standalone as patch (patch.client)}{patch.client}'s game is checked by hand.{/each}
           </p>
           <ul class="tally">
-            {#each stats.suites as suite (suite.name)}
-              <li><b class="num" class:fail={suite.passed < suite.games}>{suite.passed}/{suite.games}</b> {suite.name}</li>
+            {#each tally as suite (suite.name)}
+              <li><b class="num" class:fail={suite.failing} data-full="{suite.games}/{suite.games}">{suite.shown}/{suite.games}</b> {suite.name}</li>
             {/each}
           </ul>
         </div>
