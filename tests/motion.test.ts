@@ -1,6 +1,7 @@
 // The parts that move, away from the page: the lights' frame and the endless columns.
 import { describe, expect, it, vi } from 'vitest'
 import { endlessColumns } from '../src/lib/columns.ts'
+import { burn } from '../src/lib/fire.ts'
 import { drawLights, frameOfLights } from '../src/lib/lights.ts'
 import { done, sceneAt, starts } from '../src/lib/stage.ts'
 
@@ -51,6 +52,24 @@ describe('the lights\' picture', () => {
     expect(drawn.flatMap(({ color }, k) => (color === 'red' ? [k] : []))).toEqual([3])
     const { from, line } = frame.lights[100]
     expect(drawn.map(({ alpha }) => alpha)).toEqual(frame.lights.map((_, k) => (k < from ? 1 : k < from + line ? 0.5 : 0.1)))
+  })
+})
+
+describe('the fire', () => {
+  it('starts in the middle, and every row gets wider as it rises, the lowest too', () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1440
+    canvas.height = 900
+    let rows = new Map<number, number>()
+    const context = { fillStyle: '', clearRect: () => {}, fillRect: (_: number, y: number) => rows.set(y, (rows.get(y) ?? 0) + 1) }
+    vi.spyOn(canvas, 'getContext').mockReturnValue(context as unknown as GPUCanvasContext)
+    const lowest = [0, 0.03, 0.06, 0.15, 1].map((risen) => {
+      rows = new Map()
+      burn(canvas, risen, 2)
+      return rows.get(Math.max(...rows.keys())) ?? 0
+    })
+    expect(lowest[0]).toBe(0)
+    for (let k = 1; k < lowest.length; k++) expect(lowest[k]).toBeGreaterThan(lowest[k - 1])
   })
 })
 
