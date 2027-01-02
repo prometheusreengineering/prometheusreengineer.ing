@@ -509,7 +509,7 @@
       </section>
 
       <section class="section scene support" id="support" tabindex="-1">
-        <canvas class="fire" aria-hidden="true" bind:this={fire}></canvas>
+        <canvas class="fire a fade" style="--d: 0.25; --t: 0.3" aria-hidden="true" bind:this={fire}></canvas>
         <div class="pad">
           <p class="count num a fade" style="--d: 0.25">{digits.format(Math.round(stats.downloads * counted.support))}</p>
           <h2 class="count-line a fade" style="--d: 0.32">downloads. <span class="accent">Nobody paid a thing.</span></h2>
