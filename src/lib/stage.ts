@@ -69,15 +69,6 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
 
   /** Sets a scene that is too tall for the window smaller, since nothing in it can scroll. */
   function fit(scene: HTMLElement) {
-    // Questions are sized with the longest answer open, and keep that room, so the list stays where it is.
-    const answers = [...scene.querySelectorAll('details')]
-    const open = answers.filter((answer) => answer.open)
-    const list = answers[0]?.parentElement
-    if (list) {
-      scene.classList.add('measuring')
-      list.style.minHeight = ''
-      answers.reduce((a, b) => (b.textContent.length > a.textContent.length ? b : a)).open = true
-    }
     for (const pad of scene.querySelectorAll<HTMLElement>('.pad')) {
       let zoom = 1
       pad.style.setProperty('--zoom', '1')
@@ -86,11 +77,6 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
         zoom -= 0.03
         pad.style.setProperty('--zoom', zoom.toFixed(2))
       }
-    }
-    if (list) {
-      list.style.minHeight = `${list.offsetHeight}px`
-      for (const answer of answers) answer.open = open.includes(answer)
-      requestAnimationFrame(() => scene.classList.remove('measuring'))
     }
   }
 

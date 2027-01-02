@@ -24,7 +24,8 @@ the rules and releasing.
     - `#viewer`: the way to Asset Viewer: four endless columns of cosmetics, each a link to its page there.
     - `#tested`: a light per game around the words, red when it failed, traced clockwise with a front that is always straight
       across the frame. The unlit lights fade in, then the words, and only then do they go on. The numbers (all games, and each suite's) count the lights that are lit; which game a light is for is random, so the suites fill together.
-    - `#install`: the loader and a line to each client it has a patch for. `#questions`: `<details name="faq">`.
+    - `#install`: the loader and a line to each client it has a patch for. `#questions`: each with its `short` answer, large; the picked
+      one's whole answer is under the headline (on the still page, every answer is under its question).
     - `#support`: the downloads, counted as far as the fire is high, the fire, Ko-fi, Discord, GitHub and the crypto addresses (the organization profile's
       Donate image links here), and the legal notices.
 - `src/lib/stage.ts`: the scroll. `starts(k)` and `done(k)` say where scene k appears and is complete, in screens.
@@ -34,8 +35,8 @@ the rules and releasing.
   `--in` (`--d` from, `--t` for) as `--s`. Only the scroll moves the scenes, which glide after it (`CHASE`), as a wheel goes in notches: never finish or play a change by itself when it
   stops halfway, and leave the keys to the browser. Links glide to a scene until any input. Never touch `history` while it
   scrolls (places are kept in sessionStorage): each change counts as a page loading, and an ad blocker may add its style sheets again. Only the
-  scene on screen isn't `inert`, and only its clips play. A `.pad` too tall for the window is set smaller (`--zoom`), the
-  questions with the longest answer open: nothing in a scene can scroll, so check a change at 1280×600 and 360×640 too.
+  scene on screen isn't `inert`, and only its clips play. A `.pad` too tall for the window is set smaller (`--zoom`):
+  nothing in a scene can scroll, so check a change at 1280×600 and 360×640 too.
 - `src/lib/columns.ts` (the wall: moves by itself, faster with the scroll, waits under the pointer or the focus),
   `lights.ts` (finds the even frame of that many lights around the words and draws them on a canvas: 576 elements were too slow), `fire.ts` (draws the fire on a canvas).
 - `src/lib/motion.ts`: `reducedMotion` and the easing. Under reduced motion or without JavaScript there is no stage

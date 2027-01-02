@@ -169,14 +169,14 @@ export const steps = [
   { title: 'It keeps itself up to date', text: 'Every launch fetches the latest patches from GitHub. If anything goes wrong, the game starts without them.' },
 ]
 
-/** `link` follows the answer. */
-export const faq: { q: string; a: string; link?: { text: string; href: string } }[] = [
-  { q: 'Can other players see my cosmetics?', a: 'No. The patches are client-side only. To everyone else you look the same as before.' },
-  { q: 'Can I see the cosmetics first?', a: "Yes, in 3D on your own skin, right in your browser. Essential's and Badlion Client's are read from your own game files.", link: { text: 'Open Asset Viewer', href: links.viewer } },
-  { q: 'Is it safe?', a: 'Everything is open source, and the loader checks every patch against its published hash before it runs, so only the exact releases on GitHub ever load.' },
-  { q: 'Will it crash my game?', a: 'No. If a client update moves something a patch needs, only that feature stays locked. If anything fails at startup, the game starts without the patches.' },
-  { q: 'Does the loader install every patch?', a: "All but Badlion Client, which has no mod loader. Download launch.bat from its own release and run it instead of Lunar's launcher, then start Badlion from there. It updates itself on every launch." },
-  { q: 'Can I get banned?', a: "Using a patch may go against a client's terms of service, and that risk is yours. We won't pretend otherwise." },
-  { q: 'Does it cost anything?', a: "No. Not the loader, not the patches, not the tools. It's all free." },
-  { q: 'How does it stay up to date?', a: 'Every launch, the loader asks GitHub for the latest patches. We typically resolve issues within a day or two after breaking changes.' },
+/** `short` is the answer `a` at a glance, shown large next to the question; `link` follows the answer. */
+export const faq: { q: string; short: string; a: string; link?: { text: string; href: string } }[] = [
+  { q: 'Can other players see my cosmetics?', short: 'No.', a: 'No. The patches are client-side only. To everyone else you look the same as before.' },
+  { q: 'Can I see the cosmetics first?', short: 'Yes.', a: "Yes, in 3D on your own skin, right in your browser. Essential's and Badlion Client's are read from your own game files.", link: { text: 'Open Asset Viewer', href: links.viewer } },
+  { q: 'Is it safe?', short: 'Open source.', a: 'Everything is open source, and the loader checks every patch against its published hash before it runs, so only the exact releases on GitHub ever load.' },
+  { q: 'Will it crash my game?', short: 'No.', a: 'No. If a client update moves something a patch needs, only that feature stays locked. If anything fails at startup, the game starts without the patches.' },
+  { q: 'Does the loader install every patch?', short: 'All but one.', a: "All but Badlion Client, which has no mod loader. Download launch.bat from its own release and run it instead of Lunar's launcher, then start Badlion from there. It updates itself on every launch." },
+  { q: 'Can I get banned?', short: 'Your risk.', a: "Using a patch may go against a client's terms of service, and that risk is yours. We won't pretend otherwise." },
+  { q: 'Does it cost anything?', short: 'No.', a: "No. Not the loader, not the patches, not the tools. It's all free." },
+  { q: 'How does it stay up to date?', short: 'By itself.', a: 'Every launch, the loader asks GitHub for the latest patches. We typically resolve issues within a day or two after breaking changes.' },
 ]

@@ -7,11 +7,10 @@ export const icons = {
   // Lucide (lucide.dev, ISC), drawn with strokes: each icon's paths, in its own order.
   external: ['M15 3h6v6', 'M10 14 21 3', 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'],
   'arrow-down': ['M12 5v14', 'm19 12-7 7-7-7'],
-  plus: ['M5 12h14', 'M12 5v14'],
   close: ['M18 6 6 18', 'm6 6 12 12'],
 } as const
 
 export type IconName = keyof typeof icons
 
 /** Icons drawn as an outline (stroke) rather than filled. */
-export const stroked: ReadonlySet<IconName> = new Set<IconName>(['external', 'arrow-down', 'plus', 'close'])
+export const stroked: ReadonlySet<IconName> = new Set<IconName>(['external', 'arrow-down', 'close'])

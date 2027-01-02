@@ -95,6 +95,8 @@
   let fire: HTMLCanvasElement
   const scenes = ['statement', ...sections.map((section) => section.anchor as string)]
   const [viewerAt, testedAt, supportAt] = ['viewer', 'tested', 'support'].map((name) => scenes.indexOf(name))
+  /** The question whose answer shows. */
+  let asked = $state(0)
   const standalone = patches.filter((patch) => patch.standalone)
   const loaded = patches.filter((patch) => !patch.standalone)
 
@@ -302,6 +304,9 @@
   <a class="button primary" href={links.loader} onclick={download}>Download the loader</a>
 {/snippet}
 
+{#snippet row(item: (typeof faq)[number])}<span>{item.q}</span> <b>{item.short}</b>{/snippet}
+{#snippet answer(item: (typeof faq)[number])}{item.a}{#if item.link}{' '}<a href={item.link.href} target="_blank" rel="noopener">{item.link.text}</a>{/if}{/snippet}
+
 <header class="bar enter" class:still={onStage} style="--d: 500ms" bind:this={bar}>
   <!-- A lit pill under the logo or link of the section you're in, sliding to the next one as you scroll. -->
   <span class="pill" class:shown={pill} aria-hidden="true" style:translate={pill ? `${pill.x}px 0` : null} style:width={pill ? `${pill.width}px` : null}></span>
@@ -495,16 +500,27 @@
         <div class="pad">
           <div class="text">
             <h2 class="headline a fade" style="--d: 0.25; --t: 0.3">Straight <span class="accent">answers.</span></h2>
+            <!-- On the stage the picked question's answer is here; they all take the same room, so nothing moves. On the still
+                 page each is under its question. -->
+            {#if staged}
+              <div class="answers a fade" style="--d: 0.45; --t: 0.3" id="answer" aria-live="polite">
+                {#each faq as item, i (item.q)}<p class="lead" class:on={i === asked}>{@render answer(item)}</p>{/each}
+              </div>
+            {/if}
             <p class="lead a fade" style="--d: 0.35; --t: 0.3">Anything else? Ask on <a href={links.discord} target="_blank" rel="noopener">Discord</a>.</p>
           </div>
-          <div class="faq">
+          <ul class="board">
             {#each faq as item, i (item.q)}
-              <details name="faq" open={i === 0} class="a fade" style="--d: {(0.3 + i * 0.065).toFixed(2)}; --t: 0.22">
-                <summary>{item.q}<span class="plus"><Icon name="plus" size={24} /></span></summary>
-                <p>{item.a}{#if item.link}{' '}<a href={item.link.href} target="_blank" rel="noopener">{item.link.text}</a>{/if}</p>
-              </details>
+              <li class="a fade" style="--d: {(0.28 + i * 0.06).toFixed(2)}; --t: 0.25">
+                {#if staged}
+                  <button class="row" class:on={i === asked} aria-expanded={i === asked} aria-controls="answer" onclick={() => (asked = i)}>{@render row(item)}</button>
+                {:else}
+                  <h3 class="row on">{@render row(item)}</h3>
+                  <p>{@render answer(item)}</p>
+                {/if}
+              </li>
             {/each}
-          </div>
+          </ul>
         </div>
       </section>
 

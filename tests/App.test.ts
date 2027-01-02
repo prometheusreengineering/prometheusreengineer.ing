@@ -344,6 +344,17 @@ describe('App', () => {
     expect(document.querySelectorAll('.tally li')).toHaveLength(suites.length)
   })
 
+  it('answers every question in short, and the picked one in full', async () => {
+    const { scene } = await staged()
+    const rows = [...scene('questions').querySelectorAll<HTMLElement>('button.row')]
+    expect(rows.map((row) => row.querySelector('b')!.textContent)).toEqual(faq.map((item) => item.short))
+    const shown = () => [...document.querySelectorAll('#answer .on')].map((p) => p.textContent)
+    expect(shown()).toEqual([expect.stringContaining(faq[0].a)])
+    await fireEvent.click(rows[4])
+    expect(shown()).toEqual([expect.stringContaining(faq[4].a)])
+    expect(rows.map((row) => row.getAttribute('aria-expanded'))).toEqual(faq.map((_, k) => String(k === 4)))
+  })
+
   it('draws a line from the loader to every client it has a patch for', () => {
     render(App)
     const loaded = patches.filter((p) => !p.standalone).map((p) => p.client)
@@ -370,6 +381,7 @@ describe('App', () => {
     expect(document.querySelector('#tested .num')!.textContent).toBe(String(games))
     expect(document.querySelector('.count')!.textContent).toBe(downloads.toLocaleString('en-US'))
     expect(document.querySelectorAll('.item')).toHaveLength(wall.flat().length)
+    expect([...document.querySelectorAll('.board p')].map((p) => p.textContent)).toEqual(faq.map((item) => expect.stringContaining(item.a)))
   }
 
   it('shows every section as it ends, one under the other, when the user asked for less motion', async () => {
