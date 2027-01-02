@@ -107,7 +107,7 @@ video { display: block; }
 
 .section { position: relative; }
 .section + .section { border-top: 1px solid var(--line); }
-.inner { width: 100%; max-width: 1440px; margin: 0 auto; padding: 128px var(--side); display: flex; flex-direction: column; gap: 24px; }
+.inner { width: 100%; padding: 128px var(--side); display: flex; flex-direction: column; gap: 24px; }
 
 /* Home: the clips fill the window, the character on the right; the headline sits on the shaded left. */
 .hero { height: 100vh; min-height: 640px; overflow: hidden; }
@@ -134,13 +134,13 @@ video { display: block; }
    stage holds still, the sections are scenes on top of each other in it, and the scroll gives each its --in (0 to 1 as
    it appears) and --out (as the next one does). */
 .scene { --top: 128px; --foot: 128px; }
-.pad { position: relative; display: grid; gap: 28px; width: 100%; max-width: 1640px; margin: 0 auto; padding: var(--top) var(--side) var(--foot); }
+.pad { position: relative; display: grid; gap: 28px; width: 100%; padding: var(--top) var(--side) var(--foot); }
 .scene:focus { outline: none; }
 .long.staged > .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
 /* Clear of the bar: 16px above it, 54px of it, 22px below. */
 .staged .scene { --top: 92px; --foot: 40px; position: absolute; inset: 0; border: 0; visibility: hidden; opacity: calc(1 - var(--out, 0) * 4); will-change: opacity; }
-/* --zoom sets a scene smaller that is too tall for the window; its padding stays, so it keeps clear of the bar. */
-.staged .pad { position: absolute; inset: 0; align-content: safe center; zoom: var(--zoom, 1); padding-top: calc(var(--top) / var(--zoom, 1)); padding-bottom: calc(var(--foot) / var(--zoom, 1)); }
+/* --zoom sets a scene smaller that is too tall for the window; its padding stays, so it keeps clear of the bar and to the margins. */
+.staged .pad { position: absolute; inset: 0; align-content: safe center; zoom: var(--zoom, 1); padding-top: calc(var(--top) / var(--zoom, 1)); padding-bottom: calc(var(--foot) / var(--zoom, 1)); padding-inline: calc(var(--side) / var(--zoom, 1)); }
 /* An .a element takes its own part of its scene's way in: from --d on (0.25 or later: the scene before is gone by
    then, GONE in lib/stage.ts), for --t. --s is how far it is, eased. */
 .a {
@@ -160,8 +160,7 @@ video { display: block; }
 .words { font-size: clamp(52px, 8.9vw, 128px); line-height: 1; letter-spacing: -0.045em; max-width: 1240px; }
 .w { opacity: clamp(0.14, calc(var(--lit, 1) * (var(--n) + 1) - var(--w)), 1); }
 
-/* Patches: one block, a wardrobe to a tile, between the same margins as home. */
-.patches .pad { max-width: none; }
+/* Patches: one block, a wardrobe to a tile. */
 .block { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-radius: 28px; overflow: hidden; }
 .patch { margin: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--raised); }
 .patch video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
