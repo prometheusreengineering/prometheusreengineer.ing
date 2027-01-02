@@ -226,7 +226,8 @@ video { display: block; }
 
 /* Tested: a light for each game around the words, lit clockwise from the top left corner, straight across the frame. */
 .tested { min-height: 100vh; display: grid; place-items: center; padding: 92px 88px 40px; }
-.lights { position: absolute; inset: 92px 36px 40px; }
+/* Between the same margins as home; a light is drawn around its place, so half of one further in. */
+.lights { position: absolute; inset: 92px calc(var(--side) + 5px) 40px; }
 .lights canvas { position: absolute; top: -6px; left: -6px; width: calc(100% + 12px); height: calc(100% + 12px); }
 .staged .tested { min-height: 0; }
 .centre { max-width: 720px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
@@ -336,9 +337,9 @@ video { display: block; }
   .staged .column:nth-child(4) { display: none; }
   .staged .column li { height: 17vh; }
   .tested { padding: 84px max(52px, 11vw) 24px; }
-  .lights { inset: 84px 14px 24px; }
+  .lights { inset: 84px calc(var(--side) + 3px) 24px; }
   .centre { gap: 16px; }
-  .tally { grid-template-columns: auto auto; gap: 4px 16px; font-size: 13px; }
+  .tally { grid-template-columns: auto auto; gap: 4px 12px; font-size: 13px; }
   .tree { height: 40vh; min-height: 240px; }
   .jar { width: 72px; height: 72px; border-radius: 16px; }
   .faq { --gap: 12px; }
