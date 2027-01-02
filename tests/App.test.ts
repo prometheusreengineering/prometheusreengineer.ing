@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { done, starts } from '../src/lib/stage.ts'
 import { media } from './setup.ts'
 
 const { default: App } = await import('../src/App.svelte')
-const { crypto, downloads, faq, links, montage, patches, sections, statement, steps, suites, wall } = await import('../src/content.ts')
+const { crypto, downloads, faq, links, montage, patches, sections, statement, steps, suites, unitTests, wall } = await import('../src/content.ts')
 const games = suites.reduce((sum, suite) => sum + suite.games, 0)
 
 /** An IntersectionObserver the test drives by hand; `all` keeps every one the page made. */
@@ -33,7 +34,11 @@ const observe = () => {
 }
 
 describe('App', () => {
-  afterEach(cleanup)
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+    history.replaceState(null, '', '/')
+  })
 
   it('names Prometheus Reengineering in full at the top left', () => {
     render(App)
@@ -62,11 +67,10 @@ describe('App', () => {
   it('shows each patch with its clip, and the statement a line a sentence', () => {
     render(App)
     for (const patch of patches) {
-      const figure = screen.getByText(patch.client, { selector: '.reel-client' }).closest('figure')!
+      const figure = screen.getByText(patch.client, { selector: '.patch h3' }).closest('figure')!
       expect(figure.querySelector('video')!.getAttribute('src')).toBe(patch.clip.src)
-      // Install and the download dialog link to a standalone patch's release; its card only has the tag.
-      expect(figure.querySelector('a')).toBeNull()
-      expect(figure.querySelector('.tag')?.textContent).toBe(patch.standalone && 'Standalone')
+      expect(figure.textContent).toContain(patch.text)
+      expect(figure.querySelector('a')?.getAttribute('href')).toBe(patch.standalone)
     }
     const sentences = statement.words.join(' ').split(/(?<=\.) /)
     expect(document.querySelectorAll('.words br')).toHaveLength(sentences.length - 1)
@@ -84,7 +88,7 @@ describe('App', () => {
     render(App)
     const videos = [...document.querySelectorAll<HTMLVideoElement>('.montage video')]
     // In a random order, each client once.
-    const order = videos.map((v) => montage.find((m) => m.clip.src === v.getAttribute('src'))!)
+    const order = videos.map((v) => montage.find((m) => m.clip.poster === v.getAttribute('poster'))!)
     expect(new Set(order)).toEqual(new Set(montage))
     expect(order).toHaveLength(montage.length)
     const playing = () => document.querySelector('.now-playing .mono')!.textContent
@@ -94,56 +98,208 @@ describe('App', () => {
     await fireEvent.click(screen.getByRole('button', { name: `Show ${order[2].client}` }))
     expect(playing()).toContain(order[2].client)
     expect(videos[2].classList.contains('current')).toBe(true)
+    // Only the clip that plays and the ones next to it are loaded, and none once home is off the screen.
+    const loaded = () => videos.flatMap((v, i) => (v.hasAttribute('src') ? [i] : []))
+    expect(loaded()).toEqual([1, 2, 3])
+    const home = document.getElementById('home')!
+    const observer = FakeObserver.all.find((o) => o.observed.includes(home))!
+    observer.show(home, false)
+    await waitFor(() => expect(loaded()).toEqual([]))
+    observer.show(home)
+    await waitFor(() => expect(loaded()).toEqual([1, 2, 3]))
   })
 
-  /** Puts the element at `top` on the screen (jsdom lays nothing out), scrolls, and waits for the frame that moves it. */
-  const place = async (element: Element, top: number) => {
-    element.getBoundingClientRect = () => ({ top, height: 100 }) as DOMRect
-    window.dispatchEvent(new Event('scroll'))
-    await new Promise((resolve) => requestAnimationFrame(resolve))
-  }
-  /** Puts a tall section just below the screen, so its elements wait for their own place on screen. */
-  const below = (section: Element) => (section.getBoundingClientRect = () => ({ top: window.innerHeight, height: 2000 }) as DOMRect)
-  const progress = (element: Element) => Number((element as HTMLElement).style.getPropertyValue('--p'))
-
-  it('moves everything with the scroll, both ways: an element rises in as its section comes up, and the numbers count', async () => {
+  /** Renders the page with its stage set, and a way to scroll it: `t` is in screens from the top of the stage. */
+  const staged = async () => {
     observe()
     render(App)
-    const tested = document.getElementById('tested')!
-    const lead = tested.querySelector('.lead.reveal')!
-    const num = tested.querySelector('.num')!
-    const screen = window.innerHeight
-    // A long page, so the section can scroll to the middle (jsdom's page has no height).
-    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 100 * screen })
-    /** Scrolls the section's top to `top`, its lead and number a little below it. */
-    const at = async (top: number, height = screen) => {
-      tested.getBoundingClientRect = () => ({ top, height }) as DOMRect
-      num.getBoundingClientRect = () => ({ top: top + 60, height: 100 }) as DOMRect
-      await place(lead, top + 160)
+    const scene = (id: string) => document.getElementById(id)!
+    await waitFor(() => expect(scene('patches').style.visibility).toBe('hidden'))
+    const clock = performance.now.bind(performance)
+    let skipped = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => clock() + skipped)
+    const to = async (t: number) => {
+      // jsdom lays nothing out, so the stage is at the top of the page.
+      window.scrollTo({ top: t * window.innerHeight })
+      // What shows glides after the scroll: a second later it's there.
+      skipped += 1000
+      await new Promise((resolve) => requestAnimationFrame(resolve))
     }
-    await at(screen)
-    expect(progress(lead)).toBe(0)
-    expect(num.textContent).toBe('0')
-    await at(screen * 0.6)
-    expect(progress(lead)).toBeGreaterThan(0)
-    expect(progress(lead)).toBeLessThan(1)
-    // Done just as the section's bottom edge reaches the bottom of the screen.
-    await at(screen / 2 + 40, screen / 2)
-    expect(progress(lead)).toBeLessThan(1)
-    await at(screen / 2, screen / 2)
-    expect(progress(lead)).toBe(1)
-    await at(0)
-    expect(progress(lead)).toBe(1)
-    expect(num.textContent).toBe(String(games))
-    // Scrolling back up plays it backwards.
-    await at(screen)
-    expect(progress(lead)).toBe(0)
+    const showing = () => [...document.querySelectorAll<HTMLElement>('.scene')].filter((s) => s.style.visibility === 'visible').map((s) => s.id)
+    return { scene, to, showing }
+  }
+
+  it('lights the headline with the scroll, both ways, then goes from scene to scene while the page holds still', async () => {
+    const { scene, to, showing } = await staged()
+    const lit = () => Number(scene('statement').style.getPropertyValue('--lit'))
+    expect([lit(), showing()]).toEqual([0, ['statement']])
+    await to(0.5)
+    expect(lit()).toBe(0.5)
+    await to(0.25)
+    expect(lit()).toBe(0.25)
+    for (const [i, { anchor }] of sections.entries()) {
+      const before = i ? sections[i - 1].anchor : 'statement'
+      await to((starts(i + 1) + done(i + 1)) / 2)
+      // The one before is gone by now, and stopped; only the headline still fades, under the patches dealt over it.
+      expect(showing()).toEqual(i ? [anchor] : [before, anchor])
+      for (const part of scene(anchor).querySelectorAll<HTMLElement>('.a')) expect(Number(part.style.getPropertyValue('--in'))).toBeCloseTo(0.5, 2)
+      // After the patches, two are never on screen together: the one before fades out, and only then this one starts.
+      const way = done(i + 1) - starts(i + 1)
+      await to(starts(i + 1) + way * 0.2)
+      expect(showing()).toEqual(i ? [before] : [before, anchor])
+      await to(starts(i + 1) + way * (i ? 0.27 : 0.77))
+      expect(showing()).toEqual([anchor])
+      await to(done(i + 1) + 0.01)
+      expect(showing()).toEqual([anchor])
+      // Only the scene on screen takes clicks and Tab.
+      expect([...document.querySelectorAll<HTMLElement>('.scene')].filter((s) => !s.inert).map((s) => s.id)).toEqual([anchor])
+      expect(document.querySelector('.bar [aria-current]')!.getAttribute('href')).toBe(`#${anchor}`)
+    }
+    await to(0)
+    expect(showing()).toEqual(['statement'])
+    expect(document.querySelector('.bar [aria-current]')!.getAttribute('href')).toBe('#home')
   })
 
-  it('shows the home clips and the cards in a new order on each load', () => {
+  it('counts the games and the downloads as their scenes appear', async () => {
+    const { to } = await staged()
+    const number = (section: string) => document.querySelector(`#${section} .num`)!.textContent
+    for (const [section, all] of [['tested', games], ['support', downloads]] as const) {
+      const k = sections.findIndex((s) => s.anchor === section) + 1
+      await to(starts(k))
+      expect(number(section)).toBe('0')
+      await to(starts(k) + (done(k) - starts(k)) * 0.7)
+      expect(Number(number(section)!.replace(',', ''))).toBeGreaterThan(0)
+      expect(Number(number(section)!.replace(',', ''))).toBeLessThan(all)
+      await to(done(k) + 0.01)
+      expect(number(section)).toBe(all.toLocaleString('en-US'))
+    }
+  })
+
+  it('counts a game for each light, every suite filling at once', async () => {
+    const { to } = await staged()
+    const k = sections.findIndex((s) => s.anchor === 'tested') + 1
+    const shown = () => [...document.querySelectorAll('.tally b')].map((b) => b.textContent!.split('/').map(Number))
+    for (const part of [0, 0.45, 0.55, 0.65, 0.8, 1]) {
+      await to(starts(k) + (done(k) - starts(k)) * part + (part === 1 ? 0.01 : 0))
+      const all = Number(document.querySelector('#tested .num')!.textContent)
+      const suite = shown()
+      // The words are all there before the first light goes on.
+      if (part < 0.5) expect(all).toBe(0)
+      else expect(all).toBeGreaterThan(0)
+      expect(suite.map(([, of]) => of)).toEqual(suites.map((s) => s.games))
+      expect(suite.reduce((sum, [n]) => sum + n, 0)).toBe(all)
+      // Their lights are mixed: partway, the large ones have all begun and none is full.
+      if (part === 0.65) for (const [n, of] of suite.filter(([, of]) => of > 50)) expect(n > 0 && n < of).toBe(true)
+    }
+    expect(shown()).toEqual(suites.map((s) => [s.passed, s.games]))
+  })
+
+  const at = () => window.scrollY / window.innerHeight
+
+  it('plays a wardrobe only while its tile shows', async () => {
+    const playing = new Set<HTMLMediaElement>()
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (this: HTMLMediaElement) {
+      playing.add(this)
+      return Promise.resolve()
+    })
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(function (this: HTMLMediaElement) {
+      playing.delete(this)
+    })
+    const paused = vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(function (this: HTMLMediaElement) {
+      return !playing.has(this)
+    })
+    try {
+      const { to } = await staged()
+      const count = () => [...playing].filter((video) => video.closest('.patch')).length
+      for (const [t, clips] of [[1, 0], [(starts(1) + done(1)) / 2, 3], [starts(1) + (done(1) - starts(1)) * 0.6, 4], [done(1), 6], [starts(2) - 0.1, 6], [starts(2) + 0.2, 0], [done(4), 0]]) {
+        await to(t)
+        expect(count(), `at ${t}`).toBe(clips)
+      }
+    } finally {
+      for (const mock of [play, pause, paused]) mock.mockRestore()
+    }
+  })
+
+  it('goes to a section from its link and back with the browser', async () => {
+    const { showing } = await staged()
+    const arrives = (id: string) => waitFor(() => expect(showing()).toEqual([id]), { timeout: 3000 })
+    await fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Tested' }))
+    await arrives('tested')
+    expect(location.hash).toBe('#tested')
+    // A click that came from the keyboard takes the focus along.
+    await waitFor(() => expect(document.activeElement!.id).toBe('tested'), { timeout: 3000 })
+    // The step before was the headline, where the link was clicked.
+    window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    await arrives('statement')
+  }, 15_000)
+
+  it('leaves the history alone while it scrolls: an ad blocker adds its style sheets again on every change', async () => {
+    const { to } = await staged()
+    const [replace, push] = [vi.spyOn(history, 'replaceState'), vi.spyOn(history, 'pushState')]
+    for (const t of [done(1), done(2), starts(3) + 0.5]) {
+      await to(t)
+      await new Promise((resolve) => setTimeout(resolve, 300))
+    }
+    expect(replace).not.toHaveBeenCalled()
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it('stays where the scroll stops, halfway through a change too', async () => {
+    const { to, showing } = await staged()
+    for (const t of [starts(2) + 0.5, starts(2) + 1.2, starts(1) + 0.9]) {
+      await to(t)
+      const shown = showing()
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      expect(at()).toBeCloseTo(t, 5)
+      expect(showing()).toEqual(shown)
+    }
+  })
+
+  it('glides after the scroll instead of jumping with each notch', async () => {
+    const { scene, to } = await staged()
+    await to(0.2)
+    window.scrollTo({ top: 0.6 * window.innerHeight })
+    const lit: number[] = []
+    await waitFor(() => {
+      lit.push(Number(scene('statement').style.getPropertyValue('--lit')))
+      expect(lit.at(-1)).toBe(0.6)
+    }, { timeout: 2000, interval: 15 })
+    expect(new Set(lit).size).toBeGreaterThan(5)
+    expect(lit).toEqual([...lit].sort((a, b) => a - b))
+  })
+
+  it('leaves the keys to the browser, and any input ends a glide', async () => {
+    await staged()
+    for (const key of ['ArrowDown', 'PageDown', ' ', 'End']) expect(await fireEvent.keyDown(document.body, { key })).toBe(true)
+    await fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Viewer' }))
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    await fireEvent.wheel(window)
+    const stopped = at()
+    expect(stopped).toBeLessThan(done(2))
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(at()).toBe(stopped)
+  })
+
+  it('comes back to where it was on a reload, between two scenes too', async () => {
+    const { to } = await staged()
+    await to(starts(4) + 0.6)
+    window.dispatchEvent(new Event('pagehide'))
+    cleanup()
+    await to(0)
+    await staged()
+    expect(at()).toBeCloseTo(starts(4) + 0.6, 5)
+  })
+
+  it('opens on the section the address names', async () => {
+    history.replaceState(null, '', '#support')
+    const { showing } = await staged()
+    expect(showing()).toEqual(['support'])
+  })
+
+  it('shows the home clips in a new order on each load, and the patches always in theirs', () => {
     const orders = () => {
       render(App)
-      const found = ['.montage video', '.reel video'].map((all) => [...document.querySelectorAll(all)].map((v) => v.getAttribute('src')))
+      const found = ['.montage video', '.patch video'].map((all) => [...document.querySelectorAll(all)].map((v) => v.getAttribute('poster')))
       cleanup()
       return found
     }
@@ -151,78 +307,59 @@ describe('App', () => {
     try {
       random.mockReturnValue(0.999)
       const [home, cards] = orders()
-      expect(home).toEqual(montage.map((m) => m.clip.src))
-      expect(cards).toEqual(patches.map((p) => p.clip.src))
+      expect(home).toEqual(montage.map((m) => m.clip.poster))
+      expect(cards).toEqual(patches.map((p) => p.clip.poster))
       random.mockReturnValue(0)
       const [otherHome, otherCards] = orders()
       expect(otherHome).not.toEqual(home)
-      expect(otherCards).not.toEqual(cards)
+      expect(otherCards).toEqual(cards)
       expect([...otherHome].sort()).toEqual([...home].sort())
-      expect([...otherCards].sort()).toEqual([...cards].sort())
     } finally {
       random.mockRestore()
     }
   })
 
-  it('brings every clip up in turn, the last one in full before the stage ends', async () => {
-    observe()
-    render(App)
-    const section = document.getElementById('patches')!
-    const reels = [...section.querySelectorAll<HTMLElement>('.reel')]
-    const height = 10 * window.innerHeight
-    const at = async (p: number) => {
-      section.getBoundingClientRect = () => ({ top: -p * (height - window.innerHeight), height }) as DOMRect
-      window.dispatchEvent(new Event('scroll'))
-      await new Promise((resolve) => requestAnimationFrame(resolve))
-    }
-    await at(0)
-    expect(reels.every((reel) => reel.style.visibility === 'hidden')).toBe(true)
-    await at(1)
-    expect(reels.every((reel) => reel.style.visibility === 'visible' && /\b0(\.00)?vh/.test(reel.style.translate))).toBe(true)
-    expect(reels.at(-1)!.style.filter).toBe('brightness(1)')
-    // Buried cards go dark, never below what CSS accepts.
-    expect(reels[0].style.filter).toBe('brightness(0.1)')
-    // The headline is gone, so it can't show past the shrunken cards at the back.
-    expect(section.querySelector<HTMLElement>('.statement-inner')!.style.opacity).toBe('0')
-    expect(section.querySelector<HTMLElement>('.aside')!.style.opacity).toMatch(/^1(\.000)?$/)
-  })
-
   it('links Asset Viewer, and every cosmetic on the wall to its page there, in a new tab', () => {
     render(App)
     const section = document.getElementById('viewer')!
-    const found = [...section.querySelectorAll('a')]
+    // Each column has its list twice, to go on without an end; the second is for the eyes only.
+    const found = [...section.querySelectorAll('a')].filter((a) => !a.closest('[aria-hidden]'))
     expect(found.map((a) => a.getAttribute('href'))).toEqual([links.viewer, ...wall.flat().map((c) => c.href)])
     for (const a of found) {
       expect(a.getAttribute('target')).toBe('_blank')
       expect(a.getAttribute('rel')).toContain('noopener')
     }
-    for (const { name, client, picture } of wall.flat()) {
-      const tile = within(section).getByRole('link', { name: `${name} ${client}` })
+    for (const { name, picture } of wall.flat()) {
+      const tile = within(section).getByRole('link', { name })
       expect(tile.querySelector('img')!.getAttribute('src')).toBe(picture)
       expect(tile.querySelector('img')!.getAttribute('loading')).toBe('lazy')
     }
   })
 
-  it('drifts the rows of the wall past each other, both ways, and goes on from where someone moved one', async () => {
-    observe()
+  it('says how many games of each suite passed, in red where one failed', async () => {
+    media.reduceMotion = true
+    localStorage.setItem('stats-4', JSON.stringify({ at: Date.now(), stats: { suites: suites.map((s, i) => (i ? s : { ...s, passed: s.games - 2 })), unitTests, downloads } }))
     render(App)
-    const [first, second] = [...document.querySelectorAll<HTMLElement>('.wall-row')]
-    const screen = window.innerHeight
-    const third = window.innerWidth / 3
-    for (const row of [first, second]) Object.defineProperties(row, { scrollWidth: { value: 5000 }, clientWidth: { value: 1000 } })
-    const at = async (top: number) => {
-      second.getBoundingClientRect = () => ({ top, height: 100 }) as DOMRect
-      await place(first, top)
-      return [first.scrollLeft, second.scrollLeft]
-    }
-    const near = (found: number[], wanted: number[]) => found.forEach((x, i) => expect(x).toBeCloseTo(wanted[i], 3))
-    near(await at(screen), [0, third])
-    near(await at((screen - 100) / 2), [third / 2, third / 2])
-    near(await at(-100), [third, 0])
-    near(await at(screen), [0, third])
-    // Swiped 500px along, the row keeps that and drifts on.
-    first.scrollLeft = 500
-    near(await at(-100), [500 + third, 0])
+    await waitFor(() => expect([...document.querySelectorAll('.tally b.fail')].map((b) => b.textContent)).toEqual([`${suites[0].games - 2}/${suites[0].games}`]))
+    expect(document.querySelectorAll('.tally li')).toHaveLength(suites.length)
+  })
+
+  it('answers every question in short, and the picked one in full', async () => {
+    const { scene } = await staged()
+    const rows = [...scene('questions').querySelectorAll<HTMLElement>('button.row')]
+    expect(rows.map((row) => row.querySelector('b')!.textContent)).toEqual(faq.map((item) => item.short))
+    const shown = () => [...document.querySelectorAll('#answer .on')].map((p) => p.textContent)
+    expect(shown()).toEqual([expect.stringContaining(faq[0].a)])
+    await fireEvent.click(rows[4])
+    expect(shown()).toEqual([expect.stringContaining(faq[4].a)])
+    expect(rows.map((row) => row.getAttribute('aria-expanded'))).toEqual(faq.map((_, k) => String(k === 4)))
+  })
+
+  it('draws a line from the loader to every client it has a patch for', () => {
+    render(App)
+    const loaded = patches.filter((p) => !p.standalone).map((p) => p.client)
+    expect([...document.querySelectorAll('.tree li')].map((li) => li.textContent)).toEqual(loaded)
+    expect(document.querySelectorAll('.tree path')).toHaveLength(loaded.length)
   })
 
   it('points Badlion players to their own download from Install and the download dialog', () => {
@@ -234,39 +371,35 @@ describe('App', () => {
     }
   })
 
-  it('lights a headline word by word', async () => {
-    observe()
-    render(App)
-    const headline = document.querySelector('#install h2')!
-    const words = [...headline.querySelectorAll<HTMLElement>('.w')].map((w) => w.textContent)
-    expect(words).toEqual(['Install', 'once.', "That's", 'it.'])
-    expect(headline.textContent).toBe("Install once. That's it.")
-    const install = headline.closest('.section')!
-    below(install)
-    await place(headline, window.innerHeight)
-    expect(progress(headline)).toBe(0)
-    // Once its section's bottom edge reaches the bottom of the screen it's lit, wherever the headline itself is.
-    install.getBoundingClientRect = () => ({ top: window.innerHeight - 2000, height: 2000 }) as DOMRect
-    await place(headline, window.innerHeight)
-    expect(progress(headline)).toBe(1)
-  })
-
-  it('shows everything as it ends, final numbers included, when the user asked for less motion', () => {
-    media.reduceMotion = true
-    render(App)
-    expect([...document.querySelectorAll('.reveal, .scrub-words')].every((e) => !(e as HTMLElement).style.getPropertyValue('--p'))).toBe(true)
-    expect(document.querySelector('.num')!.textContent).toBe(String(games))
-    expect([...document.querySelectorAll('.wall-row')].every((row) => row.scrollLeft === 0)).toBe(true)
+  /** An ordinary page: nothing hidden, moved or cut off, and the links are the browser's own. */
+  const still = () => {
+    expect(document.querySelector('.staged')).toBeNull()
+    for (const scene of document.querySelectorAll<HTMLElement>('.scene')) {
+      expect(scene.style.cssText).toBe('')
+      expect(scene.inert).toBeFalsy()
+    }
+    expect(document.querySelector('#tested .num')!.textContent).toBe(String(games))
     expect(document.querySelector('.count')!.textContent).toBe(downloads.toLocaleString('en-US'))
+    expect(document.querySelectorAll('.item')).toHaveLength(wall.flat().length)
+    expect([...document.querySelectorAll('.board p')].map((p) => p.textContent)).toEqual(faq.map((item) => expect.stringContaining(item.a)))
+  }
+
+  it('shows every section as it ends, one under the other, when the user asked for less motion', async () => {
+    media.reduceMotion = true
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
+    render(App)
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    still()
+    expect(play).not.toHaveBeenCalled()
+    play.mockRestore()
   })
 
-  it('shows everything when the browser has no IntersectionObserver', () => {
+  it('does the same when the browser has no IntersectionObserver', () => {
     const saved = Object.getOwnPropertyDescriptor(window, 'IntersectionObserver')
     delete (window as { IntersectionObserver?: unknown }).IntersectionObserver
     try {
       render(App)
-      expect(document.querySelector('.num')!.textContent).toBe(String(games))
-      expect(document.querySelector('.reveal')!.getAttribute('style')).not.toContain('--p')
+      still()
     } finally {
       if (saved) Object.defineProperty(window, 'IntersectionObserver', saved)
     }

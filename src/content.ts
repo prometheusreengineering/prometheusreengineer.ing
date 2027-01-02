@@ -41,45 +41,54 @@ export const montage: { client: string; clip: Clip }[] = [
   { client: 'Dawn Client', clip: clip('dawn-home') },
   { client: 'Essential', clip: clip('essential-home') },
   { client: 'PolyPlus', clip: clip('polyplus-home') },
-  { client: 'Laby Client', clip: clip('labyclient-home') },
+  { client: 'LabyClient', clip: clip('labyclient-home') },
   { client: 'Badlion Client', clip: clip('badlion-home') },
 ]
 
-/** The statement before the patches, lit word by word, a line for each sentence; the words from `accentFrom` on are in the accent. */
+/** The headline after home, lit word by word, a line for each sentence; the words from `accentFrom` on are in the accent. */
 export const statement = { words: ['Every', 'cosmetic.', 'Every', 'client', 'you', 'play.', 'For', 'free.'], accentFrom: 6 }
 
-/** `standalone` is the release of a patch the loader doesn't install: it's downloaded and started on its own. */
-export type Patch = { client: string; text: string; clip: Clip; standalone?: string }
+/**
+ * `menuAt` is where the wardrobe's character and menu are in its clip, from its left, kept in view where the clip is cut.
+ * `standalone` is the release of a patch the loader doesn't install: it's downloaded and started on its own.
+ */
+export type Patch = { client: string; text: string; clip: Clip; menuAt: string; standalone?: string }
 export const patches: Patch[] = [
-  {
-    client: 'Lunar Client',
-    text: 'Cosmetics, emotes, sprays, badges, Lunar+ colors, cloth cloaks and staff mods.',
-    clip: clip('lunar-wardrobe'),
-  },
   {
     client: 'Essential',
     text: 'Cosmetics and emotes, including legacy ones rotated out of the shop.',
     clip: clip('essential-wardrobe'),
+    menuAt: '100%',
+  },
+  {
+    client: 'Lunar Client',
+    text: 'Cosmetics, emotes, sprays, badges, Lunar+ colors, cloth cloaks and staff mods.',
+    clip: clip('lunar-wardrobe'),
+    menuAt: '100%',
   },
   {
     client: 'Dawn Client',
     text: 'Cosmetics.',
     clip: clip('dawn-wardrobe'),
+    menuAt: '82%',
   },
   {
     client: 'PolyPlus',
     text: 'Cosmetics and emotes, in OneClient or any other launcher.',
     clip: clip('polyplus-wardrobe'),
+    menuAt: '45%',
   },
   {
-    client: 'Laby Client',
+    client: 'LabyClient',
     text: 'Cosmetics, emotes, every emote wheel page and the LabyMod+ badge.',
     clip: clip('labyclient-wardrobe'),
+    menuAt: '6%',
   },
   {
     client: 'Badlion Client',
     text: 'Cosmetics and Premium+ features, such as the AFK emote. Windows, Minecraft 1.21.10.',
     clip: clip('badlion-wardrobe'),
+    menuAt: '100%',
     standalone: links.badlion,
   },
 ]
@@ -96,35 +105,39 @@ const cosmetic = (name: string, client: string, path: string): Cosmetic => ({
   picture: pictures[`./cosmetics/${path.split('/').at(-1)}.webp`],
 })
 
-/** The wall's two rows. Only clients whose catalogs are public: Essential's and Badlion Client's are read from your own files. */
+/** The wall's columns. Only clients whose catalogs are public: Essential's and Badlion Client's are read from your own files. */
 export const wall: Cosmetic[][] = [
   [
     cosmetic('Air Wings', 'Lunar Client', 'lunar/wings/air-wings'),
-    cosmetic('Alligator', 'Lunar Client', 'lunar/pets/alligator'),
-    cosmetic('Axolotl Bucket Hat', 'PolyPlus', 'polyplus/hats/axolotl-bucket-hat'),
-    cosmetic('Alien Plushy', 'Laby Client', 'laby/back/alien-plushy'),
-    cosmetic('Autumn Leaf Wings', 'Lunar Client', 'lunar/wings/autumn-leaf-wings'),
-    cosmetic('Arctic Fox', 'Lunar Client', 'lunar/pets/arctic-fox'),
     cosmetic('4th July Hat', 'Dawn Client', 'dawn/hats/4th-july-hat'),
-    cosmetic('Angel', 'Lunar Client', 'lunar/pets/angel'),
-    cosmetic('Baby Crown', 'PolyPlus', 'polyplus/hats/baby-crown'),
-    cosmetic('Alien', 'Lunar Client', 'lunar/pets/alien'),
-    cosmetic('Angel Wings (Brown)', 'Lunar Client', 'lunar/wings/angel-wings-brown'),
-    cosmetic('Acorn', 'Lunar Client', 'lunar/pets/acorn'),
+    cosmetic('Autumn Bunny', 'Lunar Client', 'lunar/pets/autumn-bunny'),
+    cosmetic('Axolotl Bucket Hat', 'PolyPlus', 'polyplus/hats/axolotl-bucket-hat'),
+    cosmetic('Astronaut (Gold)', 'Lunar Client', 'lunar/pets/astronaut-gold'),
+    cosmetic('Autumn Leaf Wings', 'Lunar Client', 'lunar/wings/autumn-leaf-wings'),
   ],
   [
-    cosmetic('Autumn Bunny', 'Lunar Client', 'lunar/pets/autumn-bunny'),
     cosmetic('Baby Dragon Wings (Red)', 'Lunar Client', 'lunar/wings/baby-dragon-wings-red'),
-    cosmetic('Alien Eyes', 'Laby Client', 'laby/headgear/alien-eyes'),
-    cosmetic('Back Candy Cane', 'PolyPlus', 'polyplus/backpacks/back-candy-cane'),
-    cosmetic('Astronaut (Gold)', 'Lunar Client', 'lunar/pets/astronaut-gold'),
-    cosmetic('Angel Wings 2025 (Pink)', 'Lunar Client', 'lunar/wings/angel-wings-2025-pink'),
-    cosmetic('Angel Boots', 'Dawn Client', 'dawn/boots/angel-boots'),
-    cosmetic('Autumn Fox', 'Lunar Client', 'lunar/pets/autumn-fox'),
     cosmetic('Basic Gauntlet', 'PolyPlus', 'polyplus/gloves/basic-gauntlet'),
-    cosmetic('Air Tornado', 'Lunar Client', 'lunar/pets/air-tornado'),
-    cosmetic('4th July Pet', 'Dawn Client', 'dawn/pets/4th-july-pet'),
+    cosmetic('Alligator', 'Lunar Client', 'lunar/pets/alligator'),
+    cosmetic('Back Candy Cane', 'PolyPlus', 'polyplus/backpacks/back-candy-cane'),
+    cosmetic('Alien', 'Lunar Client', 'lunar/pets/alien'),
+    cosmetic('Alien Eyes', 'LabyClient', 'laby/headgear/alien-eyes'),
+  ],
+  [
+    cosmetic('Arctic Fox', 'Lunar Client', 'lunar/pets/arctic-fox'),
+    cosmetic('Alien Plushy', 'LabyClient', 'laby/back/alien-plushy'),
+    cosmetic('Baby Crown', 'PolyPlus', 'polyplus/hats/baby-crown'),
+    cosmetic('Angel Wings (Brown)', 'Lunar Client', 'lunar/wings/angel-wings-brown'),
     cosmetic('Baby Dragon', 'Lunar Client', 'lunar/pets/baby-dragon'),
+    cosmetic('Angel Boots', 'Dawn Client', 'dawn/boots/angel-boots'),
+  ],
+  [
+    cosmetic('Autumn Fox', 'Lunar Client', 'lunar/pets/autumn-fox'),
+    cosmetic('Angel Wings 2025 (Pink)', 'Lunar Client', 'lunar/wings/angel-wings-2025-pink'),
+    cosmetic('Air Tornado', 'Lunar Client', 'lunar/pets/air-tornado'),
+    cosmetic('Angel', 'Lunar Client', 'lunar/pets/angel'),
+    cosmetic('Acorn', 'Lunar Client', 'lunar/pets/acorn'),
+    cosmetic('4th July Pet', 'Dawn Client', 'dawn/pets/4th-july-pet'),
   ],
 ]
 
@@ -138,7 +151,7 @@ export const suites: Suite[] = [
   { name: 'Essential', repo: 'essential', passed: 72, games: 72 },
   { name: 'Dawn Client', repo: 'dawn', passed: 76, games: 76 },
   { name: 'PolyPlus', repo: 'polyplus', passed: 14, games: 14 },
-  { name: 'Laby Client', repo: 'labyclient', passed: 88, games: 88 },
+  { name: 'LabyClient', repo: 'labyclient', passed: 88, games: 88 },
   { name: 'The loader', repo: 'prometheus', passed: 260, games: 260 },
 ]
 /** The unit tests of the same repositories and the standalone ones. */
@@ -156,14 +169,14 @@ export const steps = [
   { title: 'It keeps itself up to date', text: 'Every launch fetches the latest patches from GitHub. If anything goes wrong, the game starts without them.' },
 ]
 
-/** `link` follows the answer. */
-export const faq: { q: string; a: string; link?: { text: string; href: string } }[] = [
-  { q: 'Can other players see my cosmetics?', a: 'No. The patches are client-side only. To everyone else you look the same as before.' },
-  { q: 'Can I see the cosmetics first?', a: "Yes, in 3D on your own skin, right in your browser. Essential's and Badlion Client's are read from your own game files.", link: { text: 'Open Asset Viewer', href: links.viewer } },
-  { q: 'Is it safe?', a: 'Everything is open source, and the loader checks every patch against its published hash before it runs, so only the exact releases on GitHub ever load.' },
-  { q: 'Will it crash my game?', a: 'No. If a client update moves something a patch needs, only that feature stays locked. If anything fails at startup, the game starts without the patches.' },
-  { q: 'Does the loader install every patch?', a: "All but Badlion Client, which has no mod loader. Download launch.bat from its own release and run it instead of Lunar's launcher, then start Badlion from there. It updates itself on every launch." },
-  { q: 'Can I get banned?', a: "Using a patch may go against a client's terms of service, and that risk is yours. We won't pretend otherwise." },
-  { q: 'Does it cost anything?', a: "No. Not the loader, not the patches, not the tools. It's all free." },
-  { q: 'How does it stay up to date?', a: 'Every launch, the loader asks GitHub for the latest patches. We typically resolve issues within a day or two after breaking changes.' },
+/** `short` is the answer `a` at a glance, shown large next to the question; `link` follows the answer. */
+export const faq: { q: string; short: string; a: string; link?: { text: string; href: string } }[] = [
+  { q: 'Can other players see my cosmetics?', short: 'No.', a: 'No. The patches are client-side only. To everyone else you look the same as before.' },
+  { q: 'Can I see the cosmetics first?', short: 'Yes.', a: "Yes, in 3D on your own skin, right in your browser. Essential's and Badlion Client's are read from your own game files.", link: { text: 'Open Asset Viewer', href: links.viewer } },
+  { q: 'Is it safe?', short: 'Open source.', a: 'Everything is open source, and the loader checks every patch against its published hash before it runs, so only the exact releases on GitHub ever load.' },
+  { q: 'Will it crash my game?', short: 'No.', a: 'No. If a client update moves something a patch needs, only that feature stays locked. If anything fails at startup, the game starts without the patches.' },
+  { q: 'Does the loader install every patch?', short: 'All but one.', a: "All but Badlion Client, which has no mod loader. Download launch.bat from its own release and run it instead of Lunar's launcher, then start Badlion from there. It updates itself on every launch." },
+  { q: 'Can I get banned?', short: 'Your risk.', a: "Using a patch may go against a client's terms of service, and that risk is yours. We won't pretend otherwise." },
+  { q: 'Does it cost anything?', short: 'No.', a: "No. Not the loader, not the patches, not the tools. It's all free." },
+  { q: 'How does it stay up to date?', short: 'By itself.', a: 'Every launch, the loader asks GitHub for the latest patches. We typically resolve issues within a day or two after breaking changes.' },
 ]
