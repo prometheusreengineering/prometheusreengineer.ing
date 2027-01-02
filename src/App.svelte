@@ -6,7 +6,7 @@
   import { burn } from './lib/fire.ts'
   import Icon from './lib/Icon.svelte'
   import { drawLights, frameOfLights, type Frame } from './lib/lights.ts'
-  import { clamp, reducedMotion } from './lib/motion.ts'
+  import { clamp, reducedMotion, smooth } from './lib/motion.ts'
   import { shuffled } from './lib/shuffle.ts'
   import { done, GONE, stageScroll } from './lib/stage.ts'
   import { cached, load, type Stats } from './lib/stats.ts'
@@ -60,7 +60,8 @@
   )
   /** For each light, whether its game failed. */
   const failed = $derived(order.map((game) => game.failed))
-  // How far the numbers have counted, 0 to 1, as their section appears: the games with the lights, one for each that is lit.
+  // How far the numbers have counted, 0 to 1, as their section appears: the games with the lights, one for each that is lit,
+  // the downloads with the fire, as far as it is high.
   const counted = $state({ tested: 1, support: 1 })
   const lit = $derived(Math.round(counted.tested * games))
   /** What each suite's line says so far: how many of its lit games passed, and whether one failed. */
@@ -73,7 +74,6 @@
     return lines
   })
   const digits = new Intl.NumberFormat('en-US')
-  const count = (n: number, progress: number) => digits.format(Math.round(n * (1 - (1 - progress) ** 2)))
 
   // The home montage: one clip plays at a time, then hands over to the next; the dots pick one.
   let playing = $state(0)
@@ -169,7 +169,7 @@
           traced = trace
           showLights()
         }
-        counted.support = clamp((pos - supportAt + 0.75) / 0.75)
+        counted.support = smooth(clamp((pos - supportAt + 1 - GONE) / (1 - GONE)))
         // Someone who came by the keyboard goes on from the section they asked for.
         if (arriving === now && pos === now && t >= 0) {
           arriving = undefined
@@ -181,7 +181,7 @@
         const fireShows = pos > supportAt - 1 + GONE
         if (wallShows) columns.move(pos, time)
         else columns.rest()
-        if (fireShows) burn(fire, (pos - supportAt + 1 - GONE) / (1 - GONE), time / 1000)
+        if (fireShows) burn(fire, counted.support, time / 1000)
         return wallShows || fireShows
       },
     })
@@ -511,7 +511,7 @@
       <section class="section scene support" id="support" tabindex="-1">
         <canvas class="fire" aria-hidden="true" bind:this={fire}></canvas>
         <div class="pad">
-          <p class="count num a fade" style="--d: 0.25">{count(stats.downloads, counted.support)}</p>
+          <p class="count num a fade" style="--d: 0.25">{digits.format(Math.round(stats.downloads * counted.support))}</p>
           <h2 class="count-line a fade" style="--d: 0.32">downloads. <span class="accent">Nobody paid a thing.</span></h2>
           <p class="lead a fade" style="--d: 0.4">If you can, help keep the fire burning.</p>
           <div class="actions a fade" style="--d: 0.46">

@@ -1,7 +1,5 @@
 // A fire of squares, in the logo's colors, along the bottom of its canvas.
 
-import { smooth } from './motion.ts'
-
 const colors: [upTo: number, color: string][] = [
   [0.3, '#f8f8f8'],
   [0.6, '#c8d8e8'],
@@ -19,7 +17,7 @@ export function burn(canvas: HTMLCanvasElement, risen: number, time: number) {
   const gap = wide ? Math.max(20, width / 96) : 13
   const middle = width * (wide ? 0.76 : 0.5)
   const half = width * (wide ? 0.21 : 0.46)
-  const tallest = height * (wide ? 0.92 : 0.25) * smooth(risen)
+  const tallest = height * (wide ? 0.92 : 0.25) * risen
   context.clearRect(0, 0, width, height)
   for (let x = middle - half; x < middle + half; x += gap) {
     const side = (x - middle) / half
