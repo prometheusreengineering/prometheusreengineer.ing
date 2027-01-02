@@ -211,7 +211,7 @@ describe('App', () => {
     try {
       const { to } = await staged()
       const count = () => [...playing].filter((video) => video.closest('.patch')).length
-      for (const [t, clips] of [[1, 0], [(starts(1) + done(1)) / 2, 3], [done(1), 6], [starts(2) - 0.1, 6], [starts(2) + 0.2, 0], [done(4), 0]]) {
+      for (const [t, clips] of [[1, 0], [(starts(1) + done(1)) / 2, 1], [starts(1) + (done(1) - starts(1)) * 0.6, 3], [done(1), 6], [starts(2) - 0.1, 6], [starts(2) + 0.2, 0], [done(4), 0]]) {
         await to(t)
         expect(count(), `at ${t}`).toBe(clips)
       }
