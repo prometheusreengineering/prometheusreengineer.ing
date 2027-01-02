@@ -29,7 +29,7 @@ the rules and releasing.
       Donate image links here), and the legal notices.
 - `src/lib/stage.ts`: the scroll. `starts(k)` and `done(k)` say where scene k appears and is complete, in screens.
   It sets `--lit` on the headline, `--out` on the scenes and `--in` on each `.a` (registered as not inherited, so a frame
-  styles only what moves). A scene stops, clips too, once the next has come `GONE` far. Measure a change to what moves with a
+  styles only what moves). A scene stops, clips too, once the next has come `GONE` far, and only then does the next one show: two are never on screen together (so no `--d` under 0.25). Measure a change to what moves with a
   slowed CPU (`Emulation.setCPUThrottlingRate`, 6): a busy browser is that slow; an `.a` element in `app.css` takes its own part of
   `--in` (`--d` from, `--t` for) as `--s`. Only the scroll moves the scenes, which glide after it (`CHASE`), as a wheel goes in notches: never finish or play a change by itself when it
   stops halfway, and leave the keys to the browser. Links glide to a scene until any input. Never touch `history` while it

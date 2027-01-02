@@ -16,8 +16,9 @@ const REST = 0.4
 /** What shows gets two thirds of the way to where the scroll is in this many milliseconds. */
 const CHASE = 90
 
-/** A scene is out of sight when the next has come this far (its opacity in app.css), and stops: nothing unseen may cost a frame. */
-export const GONE = 1 / 3.3
+/** A scene is out of sight when the next has come this far (its opacity in app.css), and stops: nothing unseen may cost a frame.
+    The next one shows only from there, so two are never on screen together. */
+export const GONE = 0.25
 
 /** Where scene `k` starts to appear, in screens from the top of the stage. The headline (0) is there from the start. */
 export const starts = (k: number) => LIT + HOLD + (k - 1) * (WAY + REST)
@@ -127,7 +128,7 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
       scenes.forEach((scene, k) => {
         const appeared = k ? clamp(pos - k + 1) : 1
         const gone = clamp(pos - k)
-        const visible = appeared > 0 && gone < GONE
+        const visible = appeared > (k ? GONE : 0) && gone < GONE
         const inert = k !== current
         // The clips are fetched while the headline comes up, and play only while they show.
         for (const { clip, from } of clips[k]) {

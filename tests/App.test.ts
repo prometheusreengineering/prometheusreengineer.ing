@@ -143,8 +143,12 @@ describe('App', () => {
       // The one before is gone by now, and stopped.
       expect(showing()).toEqual([anchor])
       for (const part of scene(anchor).querySelectorAll<HTMLElement>('.a')) expect(Number(part.style.getPropertyValue('--in'))).toBeCloseTo(0.5, 2)
-      await to(starts(i + 1) + 0.2)
-      expect(showing()).toEqual([before, anchor])
+      // Two are never on screen together: the one before fades out, and only then this one starts.
+      const way = done(i + 1) - starts(i + 1)
+      await to(starts(i + 1) + way * 0.2)
+      expect(showing()).toEqual([before])
+      await to(starts(i + 1) + way * 0.27)
+      expect(showing()).toEqual([anchor])
       await to(done(i + 1) + 0.01)
       expect(showing()).toEqual([anchor])
       // Only the scene on screen takes clicks and Tab.

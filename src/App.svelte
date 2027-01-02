@@ -153,8 +153,8 @@
         onStage = t >= 0
         const now = Math.round(pos)
         current = now ? scenes[now] : 'home'
-        // The frame starts once the section is a quarter in, and is whole just before it is.
-        counted.tested = clamp((pos - testedAt + 0.75) * 1.4)
+        // The frame starts once the unlit lights are there, and is whole just before the section is.
+        counted.tested = clamp((pos - testedAt + 0.7) * 1.5)
         const trace = pos < testedAt + GONE ? counted.tested : 0
         if (trace !== traced) {
           traced = trace
@@ -168,11 +168,11 @@
         }
       },
       live(pos, time) {
-        const wallShows = pos > viewerAt - 1 && pos < viewerAt + GONE
-        const fireShows = pos > supportAt - 1
+        const wallShows = pos > viewerAt - 1 + GONE && pos < viewerAt + GONE
+        const fireShows = pos > supportAt - 1 + GONE
         if (wallShows) columns.move(pos, time)
         else columns.rest()
-        if (fireShows) burn(fire, pos - supportAt + 1, time / 1000)
+        if (fireShows) burn(fire, (pos - supportAt + 1 - GONE) / (1 - GONE), time / 1000)
         return wallShows || fireShows
       },
     })
@@ -438,7 +438,7 @@
 
       <!-- A light for each game, around the words (lib/lights.ts). -->
       <section class="section scene tested" id="tested" tabindex="-1">
-        <div class="lights" aria-hidden="true" bind:this={lightsElement}><canvas bind:this={lightsCanvas}></canvas></div>
+        <div class="lights a fade" style="--d: 0.25; --t: 0.1" aria-hidden="true" bind:this={lightsElement}><canvas bind:this={lightsCanvas}></canvas></div>
         <div class="centre a fade" style="--d: 0.3" bind:this={testedText}>
           <h2 class="headline">Tested by <span class="num" data-full={digits.format(games)}>{digits.format(lit)}</span> games, <span class="accent">every single day.</span></h2>
           <p class="lead">

@@ -138,11 +138,11 @@ video { display: block; }
 .scene:focus { outline: none; }
 .long.staged > .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
 /* Clear of the bar: 16px above it, 54px of it, 22px below. */
-.staged .scene { --top: 92px; --foot: 40px; position: absolute; inset: 0; border: 0; visibility: hidden; opacity: calc(1 - var(--out, 0) * 3.3); will-change: opacity; }
+.staged .scene { --top: 92px; --foot: 40px; position: absolute; inset: 0; border: 0; visibility: hidden; opacity: calc(1 - var(--out, 0) * 4); will-change: opacity; }
 /* --zoom sets a scene smaller that is too tall for the window; its padding stays, so it keeps clear of the bar. */
 .staged .pad { position: absolute; inset: 0; align-content: safe center; zoom: var(--zoom, 1); padding-top: calc(var(--top) / var(--zoom, 1)); padding-bottom: calc(var(--foot) / var(--zoom, 1)); }
-/* An .a element takes its own part of its scene's way in: from --d on (0.25 or later, as the scene before is gone by
-   0.3), for --t. --s is how far it is, eased. */
+/* An .a element takes its own part of its scene's way in: from --d on (0.25 or later: the scene before is gone by
+   then, GONE in lib/stage.ts), for --t. --s is how far it is, eased. */
 .a {
   --e: clamp(0, calc((var(--in, 1) - var(--d, 0.45)) / var(--t, 0.4)), 1);
   --s: calc(var(--e) * var(--e) * (3 - 2 * var(--e)));
