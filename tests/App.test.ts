@@ -175,7 +175,7 @@ describe('App', () => {
     }
   })
 
-  it('counts a game for each light, suite by suite', async () => {
+  it('counts a game for each light, every suite filling at once', async () => {
     const { to } = await staged()
     const k = sections.findIndex((s) => s.anchor === 'tested') + 1
     const shown = () => [...document.querySelectorAll('.tally b')].map((b) => b.textContent!.split('/').map(Number))
@@ -188,9 +188,8 @@ describe('App', () => {
       else expect(all).toBeGreaterThan(0)
       expect(suite.map(([, of]) => of)).toEqual(suites.map((s) => s.games))
       expect(suite.reduce((sum, [n]) => sum + n, 0)).toBe(all)
-      // One suite fills before the next begins.
-      const filling = suite.findIndex(([n, of]) => n < of)
-      if (filling >= 0) expect(suite.slice(filling + 1).every(([n]) => n === 0)).toBe(true)
+      // Their lights are mixed: partway, the large ones have all begun and none is full.
+      if (part === 0.65) for (const [n, of] of suite.filter(([, of]) => of > 50)) expect(n > 0 && n < of).toBe(true)
     }
     expect(shown()).toEqual(suites.map((s) => [s.passed, s.games]))
   })

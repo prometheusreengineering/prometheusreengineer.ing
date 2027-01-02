@@ -49,19 +49,28 @@
   const shipped: Stats = { suites, unitTests, downloads }
   let stats: Stats = $state.raw(shipped)
   const games = $derived(stats.suites.reduce((sum, suite) => sum + suite.games, 0))
+  // The game of each light, in a random order, so every suite fills along the whole frame. Each game keeps its chance, so
+  // the numbers GitHub answers with don't mix the lights again.
+  const chances: number[] = []
+  const order = $derived(
+    stats.suites
+      .flatMap((suite, of) => Array.from({ length: suite.games }, (_, k) => ({ of, failed: k >= suite.passed })))
+      .map((game, k) => ({ ...game, chance: (chances[k] ??= Math.random()) }))
+      .sort((a, b) => a.chance - b.chance),
+  )
   /** For each light, whether its game failed. */
-  const failed = $derived(stats.suites.flatMap((suite) => Array.from({ length: suite.games }, (_, k) => k >= suite.passed)))
+  const failed = $derived(order.map((game) => game.failed))
   // How far the numbers have counted, 0 to 1, as their section appears: the games with the lights, one for each that is lit.
   const counted = $state({ tested: 1, support: 1 })
   const lit = $derived(Math.round(counted.tested * games))
-  /** What each suite's line says so far. Its lights follow those of the suites before it, the failed ones last. */
+  /** What each suite's line says so far: how many of its lit games passed, and whether one failed. */
   const tally = $derived.by(() => {
-    let before = 0
-    return stats.suites.map((suite) => {
-      const shown = clamp(lit - before, 0, suite.games)
-      before += suite.games
-      return { ...suite, shown: Math.min(shown, suite.passed), failing: shown > suite.passed }
-    })
+    const lines = stats.suites.map((suite) => ({ ...suite, shown: 0, failing: false }))
+    for (const { of, failed } of order.slice(0, lit)) {
+      if (failed) lines[of].failing = true
+      else lines[of].shown++
+    }
+    return lines
   })
   const digits = new Intl.NumberFormat('en-US')
   const count = (n: number, progress: number) => digits.format(Math.round(n * (1 - (1 - progress) ** 2)))
