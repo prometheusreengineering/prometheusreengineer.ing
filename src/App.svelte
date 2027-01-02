@@ -510,7 +510,10 @@
                 {#each faq as item, i (item.q)}<p class="lead" class:on={i === asked}>{@render answer(item)}</p>{/each}
               </div>
             {/if}
-            <p class="lead a fade" style="--d: 0.35; --t: 0.3">Anything else? Ask on <a href={links.discord} target="_blank" rel="noopener">Discord</a>.</p>
+            <!-- A row like the questions', in line with the last of them. -->
+            <div class="else a fade" style="--d: 0.7; --t: 0.25">
+              <a class="row" href={links.discord} target="_blank" rel="noopener"><span>Anything else?</span> <b>Discord.</b></a>
+            </div>
           </div>
           <ul class="board">
             {#each faq as item, i (item.q)}

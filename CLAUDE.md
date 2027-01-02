@@ -25,7 +25,7 @@ the rules and releasing.
     - `#tested`: a light per game around the words, red when it failed, traced clockwise with a front that is always straight
       across the frame. The unlit lights fade in, then the words, and only then do they go on. The numbers (all games, and each suite's) count the lights that are lit; which game a light is for is random, so the suites fill together.
     - `#install`: the loader and a line to each client it has a patch for. `#questions`: each with its `short` answer, large; the picked
-      one's whole answer is under the headline (on the still page, every answer is under its question).
+      one's whole answer is under the headline (on the still page, every answer is under its question). The left is as high as the list, and its `.else` row (Discord) lines up with the list's last; on a narrow window it is the last.
     - `#support`: the downloads, counted as far as the fire is high, the fire, Ko-fi, Discord, GitHub and the crypto addresses (the organization profile's
       Donate image links here), and the legal notices.
 - `src/lib/stage.ts`: the scroll. `starts(k)` and `done(k)` say where scene k appears and is complete, in screens.

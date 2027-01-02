@@ -73,10 +73,12 @@ export function stageScroll(long: HTMLElement, hooks: Hooks) {
   /** Sets a scene that is too tall for the window smaller, since nothing in it can scroll. */
   function fit(scene: HTMLElement) {
     for (const pad of scene.querySelectorAll<HTMLElement>('.pad')) {
+      // The words' own parts too: on a narrow window the questions' have no box around them.
+      const parts = [...pad.querySelectorAll(':scope > *, :scope > .text > *')]
       let zoom = 1
       pad.style.setProperty('--zoom', '1')
       const limit = height - parseFloat(getComputedStyle(pad).paddingBottom) + 2
-      while (zoom > 0.5 && [...pad.children].some((child) => child.getBoundingClientRect().bottom - stage.getBoundingClientRect().top > limit)) {
+      while (zoom > 0.5 && parts.some((child) => child.getBoundingClientRect().bottom - stage.getBoundingClientRect().top > limit)) {
         zoom -= 0.03
         pad.style.setProperty('--zoom', zoom.toFixed(2))
       }

@@ -259,8 +259,12 @@ video { display: block; }
 
 /* Questions: each with its answer in a word or two, large; the picked one is lit, and its whole answer is under the headline. */
 .questions .pad { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 72px; }
-.long:not(.staged) .questions .text { justify-content: flex-start; }
+/* As high as the list: the headline starts with its first row, and the row for anything else ends with its last. */
+.questions .text { justify-content: flex-start; gap: clamp(16px, 4vh, 40px); padding-top: clamp(4px, 0.95vh, 12px); }
+.else { width: 100%; }
+.staged .else { margin-top: auto; }
 .answers { display: grid; }
+.questions .answers .lead { max-width: none; color: var(--white); font-size: clamp(17px, min(1.45vw, 2.9vh), 28px); line-height: 1.45; }
 .answers p { grid-area: 1 / 1; visibility: hidden; opacity: 0; translate: 0 8px; transition: opacity 0.35s var(--ease), translate 0.35s var(--ease); }
 .answers .on { visibility: visible; opacity: 1; translate: 0 0; }
 .board { margin: 0; padding: 0; list-style: none; }
@@ -270,6 +274,7 @@ video { display: block; }
   transition: color 0.25s, border-color 0.3s;
 }
 button.row { cursor: pointer; }
+a.row { text-decoration: none; }
 .row b { flex: none; color: #5c6672; font: 500 clamp(24px, min(3.7vw, 5.9vh), 64px) / 1.1 var(--display); letter-spacing: -0.045em; transition: color 0.25s; }
 .row:hover, .row.on { color: var(--white); }
 .row:hover b, .row.on b { color: var(--frost); }
@@ -342,6 +347,9 @@ button.row { cursor: pointer; }
   .tree { height: 40vh; min-height: 240px; }
   .jar { width: 72px; height: 72px; border-radius: 16px; }
   .row { gap: 12px; }
+  /* One column: anything else is the list's last row. */
+  .questions .text { display: contents; }
+  .staged .else, .else { order: 1; margin-top: -20px; }
   /* The fire is at the bottom, under the words. */
   .support .pad { padding-bottom: 27vh; }
   .staged .support .pad { align-content: start; padding-bottom: calc(27vh / var(--zoom, 1)); }
