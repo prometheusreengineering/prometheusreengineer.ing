@@ -2,13 +2,14 @@
 
 import { clamp } from './motion.ts'
 
-export type Light = { x: number; y: number }
+/** `from` and `line`: how many lights come before the straight line across the frame it is in, and how many that line has. */
+export type Light = { x: number; y: number; from: number; line: number }
 export type Frame = { lights: Light[]; size: number }
 
 /**
  * Places `count` lights in a frame around `text` (its width and height), inside an area of `width` by `height`. Of all the grids
  * that come out at that many, it takes the one that leaves the text `room` on every side, then the most even one. They
- * go around the text from the top, clockwise.
+ * trace the rectangle from its top left corner, clockwise, a whole line across the frame at a time.
  */
 export function frameOfLights(count: number, width: number, height: number, text: { width: number; height: number }, room: number): Frame {
   let best: { cost: number; cols: number; rows: number; a: number; b: number; gapX: number; gapY: number } | undefined
@@ -30,21 +31,27 @@ export function frameOfLights(count: number, width: number, height: number, text
   }
   if (!best) return { lights: [], size: 0 }
   const { cols, rows, a, b, gapX, gapY } = best
-  const spots: (Light & { turn: number })[] = []
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      if (col >= a && col < cols - a && row >= b && row < rows - b) continue
-      const angle = Math.atan2(row / rows - 0.5, col / cols - 0.5)
-      spots.push({ x: col * gapX, y: row * gapY, turn: (angle + Math.PI * 2.5) % (Math.PI * 2) })
-    }
+  // Each side runs up to the next one, which starts with the corner: the front is always straight across.
+  const lines: [col: number, row: number][][] = []
+  const side = (length: number, depth: number, spot: (along: number, inward: number) => [number, number]) => {
+    for (let along = 0; along < length; along++) lines.push(Array.from({ length: depth }, (_, inward) => spot(along, inward)))
   }
-  spots.sort((p, q) => p.turn - q.turn)
-  return { lights: spots.slice(0, count), size: Math.max(3, Math.min(11, Math.min(gapX, gapY) * 0.44)) }
+  side(cols - a, b, (along, inward) => [along, inward])
+  side(rows - b, a, (along, inward) => [cols - 1 - inward, along])
+  side(cols - a, b, (along, inward) => [cols - 1 - along, rows - 1 - inward])
+  side(rows - b, a, (along, inward) => [inward, rows - 1 - along])
+  const lights: Light[] = []
+  for (const line of lines) {
+    const from = lights.length
+    const kept = line.slice(0, count - from)
+    for (const [col, row] of kept) lights.push({ x: col * gapX, y: row * gapY, from, line: kept.length })
+  }
+  return { lights, size: Math.max(3, Math.min(11, Math.min(gapX, gapY) * 0.44)) }
 }
 
 /** The canvas reaches this far past the frame (app.css), for the halves of the outermost lights. */
 const EDGE = 6
-/** Draws the lights, `lit` of them on (the next one partly), red for a game that failed. One picture: an element for each was too slow. */
+/** Draws the lights, `lit` of them on (the line across the frame that is next, partly), red for a game that failed. One picture: an element for each was too slow. */
 export function drawLights(canvas: HTMLCanvasElement, { lights, size }: Frame, failed: boolean[], lit: number) {
   const context = canvas.getContext('2d')
   if (!context) return
@@ -56,8 +63,8 @@ export function drawLights(canvas: HTMLCanvasElement, { lights, size }: Frame, f
   const side = Math.max(1, Math.round(size * scale))
   const style = getComputedStyle(canvas)
   const [pass, fail] = [style.getPropertyValue('--pass'), style.getPropertyValue('--fail')]
-  lights.forEach(({ x, y }, k) => {
-    context.globalAlpha = clamp(lit - k, 0.1)
+  lights.forEach(({ x, y, from, line }, k) => {
+    context.globalAlpha = clamp((lit - from) / line, 0.1)
     context.fillStyle = failed[k] ? fail : pass
     context.fillRect(Math.round((x + EDGE) * scale - side / 2), Math.round((y + EDGE) * scale - side / 2), side, side)
   })

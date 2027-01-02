@@ -21,13 +21,18 @@ describe('the lights', () => {
     }
   })
 
-  it('start at the top and go around clockwise', () => {
+  it('trace the rectangle clockwise from its top left corner, straight across at every point', () => {
     const { lights } = frameOfLights(576, 1368, 768, { width: 660, height: 300 }, 56)
     const quarter = (k: number) => lights[Math.floor(lights.length * k)]
-    expect(lights[0].y).toBeLessThan(200)
-    expect(quarter(0.25).x).toBeGreaterThan(1000)
+    expect(lights[0]).toMatchObject({ x: 0, y: 0, from: 0 })
+    expect(quarter(0.25).x).toBeGreaterThan(900)
     expect(quarter(0.5).y).toBeGreaterThan(500)
     expect(quarter(0.75).x).toBeLessThan(400)
+    for (const { from, line } of lights) {
+      const across = lights.slice(from, from + line)
+      expect(across.every((light) => light.from === from && light.line === line)).toBe(true)
+      expect(Math.min(new Set(across.map(({ x }) => x)).size, new Set(across.map(({ y }) => y)).size)).toBe(1)
+    }
   })
 })
 
@@ -40,11 +45,12 @@ describe('the lights\' picture', () => {
     const context = { globalAlpha: 1, fillStyle: '', clearRect: () => {}, fillRect: (x: number, y: number) => drawn.push({ color: context.fillStyle, alpha: context.globalAlpha, at: `${x} ${y}` }) }
     const getContext = vi.spyOn(canvas, 'getContext').mockReturnValue(context as unknown as GPUCanvasContext)
     const frame = frameOfLights(576, 1368, 768, { width: 660, height: 300 }, 56)
-    drawLights(canvas, frame, frame.lights.map((_, k) => k === 3), 100.5)
+    drawLights(canvas, frame, frame.lights.map((_, k) => k === 3), frame.lights[100].from + frame.lights[100].line / 2)
     expect(getContext).toHaveBeenCalled()
     expect(new Set(drawn.map(({ at }) => at)).size).toBe(576)
     expect(drawn.flatMap(({ color }, k) => (color === 'red' ? [k] : []))).toEqual([3])
-    expect([99, 100, 101].map((k) => drawn[k].alpha)).toEqual([1, 0.5, 0.1])
+    const { from, line } = frame.lights[100]
+    expect(drawn.map(({ alpha }) => alpha)).toEqual(frame.lights.map((_, k) => (k < from ? 1 : k < from + line ? 0.5 : 0.1)))
   })
 })
 
