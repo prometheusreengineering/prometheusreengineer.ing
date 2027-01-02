@@ -157,7 +157,7 @@ video { display: block; }
 .text .lead { max-width: 560px; }
 
 /* The headline, a line a sentence: word --w of --n lights as the scroll comes to it (--lit). */
-.statement .inner { min-height: 100vh; justify-content: center; }
+.statement .inner { min-height: 100vh; align-items: center; justify-content: center; text-align: center; }
 /* The patches come over it: whole until their deck is there, gone at 0.75 (COVERED in lib/stage.ts). */
 .staged .statement { opacity: calc(1.5 - var(--out, 0) * 2); }
 .staged .statement .inner { height: 100%; min-height: 0; padding-block: 0; }
