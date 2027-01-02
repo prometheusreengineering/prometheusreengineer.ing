@@ -167,7 +167,7 @@ describe('App', () => {
       const k = sections.findIndex((s) => s.anchor === section) + 1
       await to(starts(k))
       expect(number(section)).toBe('0')
-      await to((starts(k) + done(k)) / 2)
+      await to(starts(k) + (done(k) - starts(k)) * 0.7)
       expect(Number(number(section)!.replace(',', ''))).toBeGreaterThan(0)
       expect(Number(number(section)!.replace(',', ''))).toBeLessThan(all)
       await to(done(k) + 0.01)
@@ -179,10 +179,13 @@ describe('App', () => {
     const { to } = await staged()
     const k = sections.findIndex((s) => s.anchor === 'tested') + 1
     const shown = () => [...document.querySelectorAll('.tally b')].map((b) => b.textContent!.split('/').map(Number))
-    for (const part of [0, 0.3, 0.45, 0.6, 0.8, 1]) {
+    for (const part of [0, 0.45, 0.55, 0.65, 0.8, 1]) {
       await to(starts(k) + (done(k) - starts(k)) * part + (part === 1 ? 0.01 : 0))
       const all = Number(document.querySelector('#tested .num')!.textContent)
       const suite = shown()
+      // The words are all there before the first light goes on.
+      if (part < 0.5) expect(all).toBe(0)
+      else expect(all).toBeGreaterThan(0)
       expect(suite.map(([, of]) => of)).toEqual(suites.map((s) => s.games))
       expect(suite.reduce((sum, [n]) => sum + n, 0)).toBe(all)
       // One suite fills before the next begins.

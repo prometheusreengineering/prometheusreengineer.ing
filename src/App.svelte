@@ -153,8 +153,8 @@
         onStage = t >= 0
         const now = Math.round(pos)
         current = now ? scenes[now] : 'home'
-        // The frame starts once the unlit lights are there, and is whole just before the section is.
-        counted.tested = clamp((pos - testedAt + 0.7) * 1.5)
+        // First the unlit lights fade in, then the words; once those are there, halfway, the lights go on.
+        counted.tested = clamp((pos - testedAt + 0.5) * 2.1)
         const trace = pos < testedAt + GONE ? counted.tested : 0
         if (trace !== traced) {
           traced = trace
@@ -439,8 +439,8 @@
       <!-- A light for each game, around the words (lib/lights.ts). -->
       <section class="section scene tested" id="tested" tabindex="-1">
         <div class="lights a fade" style="--d: 0.25; --t: 0.1" aria-hidden="true" bind:this={lightsElement}><canvas bind:this={lightsCanvas}></canvas></div>
-        <div class="centre a fade" style="--d: 0.3" bind:this={testedText}>
-          <h2 class="headline">Tested by <span class="num" data-full={digits.format(games)}>{digits.format(lit)}</span> games, <span class="accent">every single day.</span></h2>
+        <div class="centre a fade" style="--d: 0.35; --t: 0.15" bind:this={testedText}>
+          <h2 class="headline">Tested by <br /><span class="num">{digits.format(lit)}</span> games, <span class="accent">every single day.</span></h2>
           <p class="lead">
             Each one starts with the patch and checks it really unlocked everything. If one fails, we know that morning.
             Plus {stats.unitTests} unit tests.

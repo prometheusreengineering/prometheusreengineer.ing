@@ -55,7 +55,7 @@ video { display: block; }
 .lead { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.6; color: var(--ice); max-width: 640px; }
 .headline { font-size: clamp(36px, min(5vw, 9.5vh), 84px); line-height: 1; letter-spacing: -0.045em; text-wrap: balance; }
 .num { font-variant-numeric: tabular-nums; }
-/* As wide from the start as the number it counts to, so nothing around it moves. */
+/* As wide from the start as what it counts to, so nothing around it moves. */
 .num[data-full] { display: inline-grid; justify-items: end; }
 .num[data-full]::after { content: attr(data-full); height: 0; visibility: hidden; }
 /* The selected world's name slides in when the home clip changes. */
@@ -194,6 +194,11 @@ video { display: block; }
 .staged .tested { min-height: 0; }
 .centre { max-width: 720px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
 .centre .headline { font-size: clamp(30px, min(4.6vw, 7.4vh), 80px); }
+/* The lines break in the same places however long the number is, as it counts. */
+.tested .headline { white-space: nowrap; }
+.tested .headline .accent { display: block; }
+.tested .headline br { display: none; }
+@media (max-width: 420px) { .tested .headline br { display: inline; } }
 .centre .lead { max-width: 560px; text-wrap: balance; }
 .tally { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, auto); gap: 8px 32px; font-size: 15px; text-align: left; color: var(--ice); }
 .tally b { color: var(--pass); font-weight: 600; }
