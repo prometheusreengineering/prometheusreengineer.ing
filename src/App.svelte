@@ -393,7 +393,7 @@
         <div class="pad">
           <div class="block">
             {#each patches as patch, i (patch.client)}
-              <figure class="patch a" style="--i: {i}; --d: {(0.44 + i * 0.062).toFixed(3)}; --t: 0.25">
+              <figure class="patch a" style="--i: {i}; --d: {(0.22 + i * 0.1).toFixed(2)}; --t: 0.28">
                 <video
                   src={patch.clip.src}
                   poster={patch.clip.poster}

@@ -18,7 +18,7 @@ the rules and releasing.
     each other, and the scroll goes from one to the next. `setStage()` connects it to the bar, the links, the browser's
     history, the wall, the lights and the fire.
     - `#statement`: the headline, lit word by word. It comes up from below home like any section.
-    - `#patches`: six wardrobe clips in one block, in the order of `content.ts`, dealt from the bottom of a deck that comes up from below (so none changes its depth). Whole clips on a wide window; on a narrow one they fill the tiles, and `menuAt` in `content.ts` is the part of each clip
+    - `#patches`: six wardrobe clips in one block, in the order of `content.ts`, dealt from the bottom of a deck that comes up over the headline (so none changes its depth). Whole clips on a wide window; on a narrow one they fill the tiles, and `menuAt` in `content.ts` is the part of each clip
       that stays in view when it's cut. Badlion Client has `standalone` (the loader doesn't install it): its own
       release link is here, in `#install` and in the download dialog.
     - `#viewer`: the way to Asset Viewer: four endless columns of cosmetics, each a link to its page there.
@@ -29,7 +29,7 @@ the rules and releasing.
       Donate image links here), and the legal notices.
 - `src/lib/stage.ts`: the scroll. `starts(k)` and `done(k)` say where scene k appears and is complete, in screens.
   It sets `--lit` on the headline, `--out` on the scenes and `--in` on each `.a` (registered as not inherited, so a frame
-  styles only what moves). A scene stops, clips too, once the next has come `GONE` far, and only then does the next one show: two are never on screen together (so no `--d` under 0.25). Measure a change to what moves with a
+  styles only what moves). A scene stops, clips too, once the next has come `GONE` far, and only then does the next one show: two are never on screen together (so no `--d` under 0.25). Except the patches, which are dealt over the headline while it fades (`COVERED`). Measure a change to what moves with a
   slowed CPU (`Emulation.setCPUThrottlingRate`, 6): a busy browser is that slow; an `.a` element in `app.css` takes its own part of
   `--in` (`--d` from, `--t` for) as `--s`. Only the scroll moves the scenes, which glide after it (`CHASE`), as a wheel goes in notches: never finish or play a change by itself when it
   stops halfway, and leave the keys to the browser. Links glide to a scene until any input. Never touch `history` while it

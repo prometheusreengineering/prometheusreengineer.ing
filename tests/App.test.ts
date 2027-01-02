@@ -140,14 +140,14 @@ describe('App', () => {
     for (const [i, { anchor }] of sections.entries()) {
       const before = i ? sections[i - 1].anchor : 'statement'
       await to((starts(i + 1) + done(i + 1)) / 2)
-      // The one before is gone by now, and stopped.
-      expect(showing()).toEqual([anchor])
+      // The one before is gone by now, and stopped; only the headline still fades, under the patches dealt over it.
+      expect(showing()).toEqual(i ? [anchor] : [before, anchor])
       for (const part of scene(anchor).querySelectorAll<HTMLElement>('.a')) expect(Number(part.style.getPropertyValue('--in'))).toBeCloseTo(0.5, 2)
-      // Two are never on screen together: the one before fades out, and only then this one starts.
+      // After the patches, two are never on screen together: the one before fades out, and only then this one starts.
       const way = done(i + 1) - starts(i + 1)
       await to(starts(i + 1) + way * 0.2)
-      expect(showing()).toEqual([before])
-      await to(starts(i + 1) + way * 0.27)
+      expect(showing()).toEqual(i ? [before] : [before, anchor])
+      await to(starts(i + 1) + way * (i ? 0.27 : 0.77))
       expect(showing()).toEqual([anchor])
       await to(done(i + 1) + 0.01)
       expect(showing()).toEqual([anchor])
@@ -211,7 +211,7 @@ describe('App', () => {
     try {
       const { to } = await staged()
       const count = () => [...playing].filter((video) => video.closest('.patch')).length
-      for (const [t, clips] of [[1, 0], [(starts(1) + done(1)) / 2, 1], [starts(1) + (done(1) - starts(1)) * 0.6, 3], [done(1), 6], [starts(2) - 0.1, 6], [starts(2) + 0.2, 0], [done(4), 0]]) {
+      for (const [t, clips] of [[1, 0], [(starts(1) + done(1)) / 2, 3], [starts(1) + (done(1) - starts(1)) * 0.6, 4], [done(1), 6], [starts(2) - 0.1, 6], [starts(2) + 0.2, 0], [done(4), 0]]) {
         await to(t)
         expect(count(), `at ${t}`).toBe(clips)
       }
